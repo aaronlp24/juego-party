@@ -70,10 +70,16 @@
 .config-grupo .config-cabecera-juegos { min-height: 4.8vh; margin-bottom: 1vh; color: var(--tinta); }
 .config-grupo .segmento { padding: 0 1.3vh; font-size: 2.7vh; }
 .config-minijuegos { display: grid; gap: 1vh; padding: 0; margin: 0; list-style: none; }
-.config-minijuego { min-height: 9.6vh; display: flex; flex-direction: column; gap: .4vh; justify-content: center; padding: 1vh 1.4vh; }
+/* Tarjeta de minijuego: el icono a la izquierda y lo demás a la derecha */
+.config-minijuego { min-height: 9.6vh; display: grid; grid-template-columns: 7.4vh minmax(0, 1fr); column-gap: 1.4vh; row-gap: .4vh; align-content: center; padding: 1vh 1.4vh; }
+.config-minijuego > * { grid-column: 2; }
+.config-minijuego > .config-icono { grid-column: 1; grid-row: 1 / span 4; align-self: center; width: 7.4vh; height: 7.4vh; }
+.config-minijuego.apagado .config-icono { filter: grayscale(1); opacity: .5; }
+.sin-icono { display: grid; place-items: center; font-size: 4vh; border-radius: 1.8vh; border: .3vh dashed var(--tinta); background: #fff3f4; }
+.insignia-falta { color: #a32635; font-weight: 900; }
 .config-minijuego.apagado label, .config-minijuego.apagado .config-insignias { opacity: .65; }
 .config-editar {
-  align-self: flex-start;
+  justify-self: start;
   background: var(--sol);
   color: var(--tinta);
   font-size: min(2vh,2.65vw);

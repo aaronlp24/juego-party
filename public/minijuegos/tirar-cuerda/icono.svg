@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<!-- Icono de «Tirar la cuerda». 128×128: fondo de color con esquinas redondeadas y bordes gordos #152f59, como el resto del juego -->
+<rect x="5" y="5" width="118" height="118" rx="30" fill="#ff5d73"/>
+<ellipse cx="42" cy="24" rx="24" ry="9" fill="#fff" opacity=".22"/>
+<path d="M64 5 H93 a30 30 0 0 1 30 30 V93 a30 30 0 0 1-30 30 H64 Z" fill="#3d8bff"/>
+<path d="M12 74 C36 64 48 82 64 74 S96 64 116 74" fill="none" stroke="#152f59" stroke-width="17" stroke-linecap="round"/>
+<path d="M12 74 C36 64 48 82 64 74 S96 64 116 74" fill="none" stroke="#e9b26a" stroke-width="8" stroke-linecap="round"/>
+<path d="M24 66 l5 10 M40 68 l5 10 M80 66 l5 10 M96 66 l5 10" stroke="#a8743a" stroke-width="3" stroke-linecap="round"/>
+<path d="M64 74 V30" stroke="#152f59" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M64 30 L92 40 L64 50 Z" fill="#ffd23a" stroke="#152f59" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="5" y="5" width="118" height="118" rx="30" fill="none" stroke="#152f59" stroke-width="6"/>
+</svg>

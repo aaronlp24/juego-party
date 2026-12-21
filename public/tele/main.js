@@ -50,7 +50,7 @@ let codigoSala = null;          // código de la sala actual (null hasta que el 
 // Jugadores de la sala: id → { id, nombre, color (índice 0-7), avatar (id), conectado, puntos }
 const jugadores = new Map();
 
-let minijuegosValidos = [];     // [{ carpeta, modulo }] los que han cargado bien
+let minijuegosValidos = [];     // [{ carpeta, modulo, icono }] los que han cargado bien (icono: dirección o null)
 let minijuegosRotos = [];       // [{ carpeta, error }] los que han fallado al cargar
 
 // Configuración de la partida (⚙️ Configurar). Se recuerda en este navegador.
@@ -334,7 +334,12 @@ async function cargarMinijuegos() {
       }
       const faltan = ['empezar', 'haTerminado', 'puntos'].filter((n) => typeof modulo[n] !== 'function');
       if (faltan.length > 0) throw new Error('le falta: ' + faltan.join(', '));
-      return { carpeta, modulo };
+      // REGLA: cada minijuego tiene su icono.svg en su carpeta. Si falta, se juega igual,
+      // pero ⚙️ Configurar lo enseña con ❓ y un aviso para que alguien lo dibuje.
+      const icono = `/minijuegos/${carpeta}/icono.svg`;
+      const hayIcono = await fetch(icono, { method: 'HEAD' }).then((r) => r.ok).catch(() => false);
+      if (!hayIcono) console.warn(`🎨 Al minijuego "${carpeta}" le falta su icono.svg`);
+      return { carpeta, modulo, icono: hayIcono ? icono : null };
     } catch (error) {
       console.error(`💥 El minijuego "${carpeta}" no ha cargado:`, error);
       return { carpeta, error: mensajeDeError(error) };
@@ -769,10 +774,12 @@ function iniciarRonda() {
     }
   }
 
-  const { modulo, carpeta } = partida.lista[partida.indice];
+  const { modulo, carpeta, icono } = partida.lista[partida.indice];
   const info = infoMinijuego(modulo);
   mostrarFase('INTRO');
 
+  $('intro-icono').hidden = !icono;
+  if (icono) $('intro-icono').src = icono;
   $('intro-ronda').textContent = partida.modoPrueba
     ? '🧪 Modo prueba'
     : `Ronda ${partida.indice + 1} de ${partida.lista.length}`;

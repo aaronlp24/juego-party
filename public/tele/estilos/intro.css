@@ -13,6 +13,14 @@
   max-width: 90%;
   overflow-wrap: anywhere;
 }
+/* Icono del minijuego (su icono.svg), entra dando un saltito */
+.intro-icono {
+  width: 20vh;
+  height: 20vh;
+  filter: drop-shadow(0 1vh 1.5vh rgba(21, 47, 89, .35));
+  animation: icono-entra .6s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+@keyframes icono-entra { from { transform: scale(.2) rotate(-25deg); opacity: 0; } }
 .intro-detalles { padding: .8rem 2rem; background: #fff; border-radius: 1.8rem; }
 .intro-instrucciones {
   margin: 0;

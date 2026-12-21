@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<!-- Icono de «Reflejos». 128×128: fondo de color con esquinas redondeadas y bordes gordos #152f59, como el resto del juego -->
+<rect x="5" y="5" width="118" height="118" rx="30" fill="#5b7cfa"/>
+<ellipse cx="42" cy="24" rx="24" ry="9" fill="#fff" opacity=".22"/>
+<path d="M18 30 l10 6 M16 52 l12 0 M104 92 l12 0 M100 104 l10 8" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M76 12 L34 70 H60 L50 116 L96 50 H70 Z" fill="#ffd23a" stroke="#152f59" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="5" y="5" width="118" height="118" rx="30" fill="none" stroke="#152f59" stroke-width="6"/>
+</svg>

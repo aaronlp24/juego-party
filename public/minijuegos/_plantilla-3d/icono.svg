@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<!-- Icono de «Plantilla 3D». 128×128: fondo de color con esquinas redondeadas y bordes gordos #152f59, como el resto del juego -->
+<rect x="5" y="5" width="118" height="118" rx="30" fill="#9aa7bd"/>
+<ellipse cx="42" cy="24" rx="24" ry="9" fill="#fff" opacity=".22"/>
+<path d="M64 22 L102 44 L64 66 L26 44 Z" fill="#ffd23a" stroke="#152f59" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M26 44 L64 66 V108 L26 86 Z" fill="#ff9d3a" stroke="#152f59" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M102 44 L64 66 V108 L102 86 Z" fill="#ff5d73" stroke="#152f59" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="5" y="5" width="118" height="118" rx="30" fill="none" stroke="#152f59" stroke-width="6"/>
+</svg>

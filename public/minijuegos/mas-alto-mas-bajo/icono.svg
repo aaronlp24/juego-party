@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<!-- Icono de «Más alto o más bajo». 128×128: fondo de color con esquinas redondeadas y bordes gordos #152f59, como el resto del juego -->
+<rect x="5" y="5" width="118" height="118" rx="30" fill="#1fae6a"/>
+<ellipse cx="42" cy="24" rx="24" ry="9" fill="#fff" opacity=".22"/>
+<g transform="rotate(-9 48 64)">
+<rect x="20" y="22" width="56" height="84" rx="9" fill="#fff" stroke="#152f59" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M48 84 C28 70 26 56 36 51 C43 47 48 52 48 56 C48 52 53 47 60 51 C70 56 68 70 48 84 Z" fill="#ff5d73" stroke="#152f59" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<path d="M98 18 L116 42 H104 V56 H92 V42 H80 Z" fill="#ffd23a" stroke="#152f59" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M98 110 L116 86 H104 V72 H92 V86 H80 Z" fill="#ff6bcb" stroke="#152f59" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="5" y="5" width="118" height="118" rx="30" fill="none" stroke="#152f59" stroke-width="6"/>
+</svg>

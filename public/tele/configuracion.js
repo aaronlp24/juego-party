@@ -187,7 +187,7 @@ export function pintarConfigurador(raiz, { minijuegos, numJugadores, config, alC
   ninguno.addEventListener('click', () => cambiar({ desactivados: minijuegos.map((m) => m.carpeta) }));
   cabecera.append(titulo, todos, ninguno);
 
-  function tarjeta({ carpeta, modulo }) {
+  function tarjeta({ carpeta, modulo, icono }) {
     const info = infoMinijuego(modulo);
     const activo = !config.desactivados.includes(carpeta);
     const motivo = motivoNoCompatible(modulo, numJugadores, config);
@@ -214,6 +214,16 @@ export function pintarConfigurador(raiz, { minijuegos, numJugadores, config, alC
     );
     if (modulo.autor) insignias.append(crear('span', 'insignia insignia-autor', `✏️ ${modulo.autor}`));
 
+    // Su icono (icono.svg de su carpeta). Si no tiene: ❓ y aviso, porque es obligatorio.
+    if (icono) {
+      const imagen = crear('img', 'config-icono');
+      imagen.src = icono;
+      imagen.alt = '';
+      li.append(imagen);
+    } else {
+      li.append(crear('span', 'config-icono sin-icono', '❓'));
+      insignias.append(crear('span', 'insignia insignia-falta', '⚠️ Falta su icono.svg'));
+    }
     li.append(etiqueta, insignias);
     // Si el minijuego tiene editor (editor: { enlace, texto }), un botón para abrirlo.
     // Desde fuera del PC del servidor el editor pide la clave (CLAVE_EDITOR).

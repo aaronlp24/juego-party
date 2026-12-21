@@ -38,6 +38,7 @@ public/
   comun/frases-guardadas.js    ← juegos de frases: junta las suyas con las del editor
   minijuegos/lista.js          ← lista de minijuegos activos
   minijuegos/<carpeta>/index.js← cada minijuego
+  minijuegos/<carpeta>/icono.svg← su icono (OBLIGATORIO, ver «Plantilla de minijuego»)
   minijuegos/_plantilla-2d/    ← plantilla para copiar (2D)
   minijuegos/_plantilla-3d/    ← plantilla para copiar (3D)
   minijuegos/_plantilla-dibujo/← ejemplo de cómo usar el mando "dibujo"
@@ -146,6 +147,14 @@ La tele llama a los métodos con `this` = el propio objeto. No se llama a `actua
 - `ctx.sonido(nombre, opciones?)`: suena un efecto. `nombre` = uno común (`'entrar'`, `'tic'`, `'go'`, `'puntos'`, `'fanfarria'`) o un archivo tuyo: `new URL('./boom.mp3', import.meta.url).href`. `opciones`: `{ volumen /* 0–1 */, velocidad /* 1 = normal */ }`. Devuelve `{ parar() }`. Se corta solo al terminar.
 - `ctx.musica(ruta, opciones?)`: música en bucle mientras dura el minijuego (se para sola).
 - `ctx.confeti(opciones?)`: explosión de confeti. `opciones`: `{ colores: ['#hex', …], cantidad, x, y }` (x, y de 0 a 1).
+
+**🎨 Icono obligatorio:** cada minijuego tiene un `icono.svg` en su carpeta, con el estilo de los demás (míralos de ejemplo):
+- cuadrado, `viewBox="0 0 128 128"`;
+- fondo de **un color vivo propio** (que no se parezca al de otro juego), con esquinas redondeadas (`rx="30"`);
+- dibujo sencillo que se entienda en pequeño, con **bordes gordos** `#152f59` (como el título);
+- sin textos ni letras (no se ven bien en pequeño) y sin imágenes de fuera.
+
+Sale en ⚙️ Configurar y en la pantalla de antes de jugar. Si falta, el juego funciona, pero en ⚙️ Configurar sale con ❓ y «⚠️ Falta su icono.svg».
 
 Para que un minijuego salga en el juego, añade una línea en `public/minijuegos/lista.js`. Las carpetas que empiezan por `_` son plantillas.
 
