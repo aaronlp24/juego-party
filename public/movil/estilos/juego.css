@@ -1,0 +1,121 @@
+/* =============================================================
+   MÓVIL · JUGANDO  (cabecera con tu nombre y la zona del mando)
+   Cada tipo de mando tiene su archivo: espera.css, botones.css,
+   texto.css, joystick.css y dibujo.css.
+   ============================================================= */
+#vista-juego { padding-top: 0; }
+.cabecera {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 calc(-1 * env(safe-area-inset-right)) 0 calc(-1 * env(safe-area-inset-left));
+  padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right))
+    8px calc(17px + env(safe-area-inset-left));
+  background: var(--mi-color);
+  color: var(--mi-color-texto);
+  border-bottom: var(--borde);
+  box-shadow: inset 0 -5px #0001;
+}
+.nombre-jugador {
+  flex: 1;
+  font: 400 1.8rem var(--titulo);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #fff;
+  -webkit-text-stroke: 4px var(--tinta);
+  paint-order: stroke fill;
+  text-shadow: 0 3px var(--tinta);
+}
+.boton-salir {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--tinta);
+  font-size: 1.25rem;
+  font-weight: 1000;
+  box-shadow: inset 0 -3px #dceaff;
+}
+.boton-salir:active { transform: scale(.93); }
+.aviso-tele {
+  flex: none;
+  background: var(--sol);
+  text-align: center;
+  padding: 10px;
+}
+.zona-mando {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: var(--hueco);
+}
+.zona-mando:is([data-tipo="botones"], [data-tipo="espera"], [data-tipo="joystick"], [data-tipo="dibujo"]) {
+  touch-action: none;
+}
+.mando-titulo {
+  flex: none;
+  text-align: center;
+  font: 400 clamp(1.3rem, 6vmin, 2rem)/1.15 var(--titulo);
+  margin-bottom: var(--hueco);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.mando-espera, .mando-texto, .mando-botones, .mando-joystick, .mando-dibujo {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Bocadillo blanco con texto (mandos "espera" y "texto") */
+.espera-texto, .texto-enviado {
+  overflow-wrap: anywhere;
+  text-align: center;
+  font: 400 clamp(1.6rem, 7vmin, 2.2rem) var(--titulo);
+  text-wrap: balance;
+  padding: 18px;
+  width: min(94%, 480px);
+  background: white;
+  border: var(--borde);
+  border-radius: 24px;
+  box-shadow: var(--relieve);
+  margin-inline: auto;
+}
+
+/* Zona que ocupa todo el sitio libre (mandos "joystick" y "dibujo") */
+.mando-joystick, .mando-dibujo { gap: var(--hueco); }
+.zona-joystick, .zona-dibujo {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+}
+
+/* Temblor cuando algo no vale (mandos "texto" y "dibujo") */
+.temblor { animation: temblor .35s ease; }
+@keyframes temblor {
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+/* En la cabecera del mando, junto al nombre */
+.avatar-jugador {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--mi-color-texto);
+}
+.avatar-jugador:not([src]) { display: none; }
+
+@media (max-height: 390px) {
+  .cabecera { padding-block: calc(3px + env(safe-area-inset-top)) 3px; }
+  .mando-titulo { font-size: 1.1rem; }
+}

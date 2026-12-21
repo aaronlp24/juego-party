@@ -1,0 +1,36 @@
+/* =============================================================
+   TELE · RESULTADOS de la ronda
+   (La tarjeta blanca de la tabla está en base.css.)
+   ============================================================= */
+.tabla-resultados {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: min(106rem, 95%);
+  min-width: 60vw;
+  padding: 1.4rem 2rem 2.1rem;
+  margin-bottom: 1rem;
+  font-size: 3.05rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.tabla-resultados th { color: #475f80; font-size: 2.35rem; font-weight: 700; opacity: 0.7; padding: .8rem; }
+.tabla-resultados td { padding: .75rem 1.4rem; font-weight: 800; }
+.tabla-resultados tbody tr { animation: entrar .35s ease-out backwards; }
+.tabla-resultados tr:nth-child(odd) { background: #edf5ff; }
+.tabla-resultados td:first-child { border-radius: 1.4rem 0 0 1.4rem; }
+.tabla-resultados td:last-child { border-radius: 0 1.4rem 1.4rem 0; }
+.tabla-resultados tr.desconectado { opacity: 0.45; filter: grayscale(1); }
+.celda-nombre { display: flex; align-items: center; gap: 1.5rem; text-align: left; }
+.miembros { display: block; font-size: 2rem; font-weight: 700; }
+.mas-puntos { color: #027052; }
+.sin-puntos { color: #546683; opacity: 0.6; }
+.total { color: #164ec2; font: 400 3.6rem var(--titulo); }
+
+@media (max-aspect-ratio: 1/1), (max-width: 740px) {
+  .tabla-resultados { padding-inline: .5rem; font-size: 2.5rem; }
+  .tabla-resultados td { padding-inline: .55rem; }
+}
+@media (max-width: 480px) {
+  .tabla-resultados { font-size: 2.1rem; }
+  .celda-nombre { overflow-wrap: anywhere; }
+}

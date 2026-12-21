@@ -1,0 +1,18 @@
+/* =============================================================
+   MANDO "texto": escribir y enviar
+   ============================================================= */
+.zona-mando[data-tipo="texto"] { overflow-y: auto; }
+.mando-texto {
+  justify-content: safe center;
+  width: min(100%, 520px);
+  margin: 0 auto;
+  min-height: min-content;
+}
+.form-texto { display: flex; flex-direction: column; gap: 10px; padding: 4px 4px 12px; }
+.area-texto { resize: none; min-height: 120px; border: var(--borde); background: white; }
+.area-texto.temblor { border-color: var(--error); }
+.contador-texto { text-align: right; }
+
+@media (max-height: 390px) {
+  .area-texto { min-height: 80px; height: 90px; padding-block: 6px; }
+}

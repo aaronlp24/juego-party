@@ -1,0 +1,30 @@
+/* =============================================================
+   MANDO "botones": opciones grandes. El color de fondo lo decide
+   cada minijuego.
+   ============================================================= */
+.rejilla-botones {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: var(--hueco);
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: minmax(0, 1fr);
+}
+.rejilla-botones.en-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.boton-opcion {
+  min-height: 0;
+  border-radius: 24px;
+  padding: 7px;
+  color: white;
+  font: 400 clamp(1.45rem, 8vmin, 2.85rem)/1.12 var(--titulo);
+  -webkit-text-stroke: .15em var(--tinta);
+  paint-order: stroke fill;
+  text-shadow: 0 .11em var(--tinta);
+  overflow-wrap: anywhere;
+  box-shadow: inset 0 -8px #0002, inset 0 5px #fff5, 0 4px var(--tinta);
+}
+.boton-opcion:active, .boton-opcion.pulsado { transform: scale(.97); }
+.boton-opcion.pulsado { outline: 5px solid white; outline-offset: -10px; }
+.boton-opcion.atenuado { opacity: .42; filter: grayscale(.85); }
+.boton-opcion.destello { animation: destello .25s ease-out; }
+@keyframes destello { from { filter: brightness(1.45); transform: scale(.96); } }

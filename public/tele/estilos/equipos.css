@@ -1,0 +1,17 @@
+/* =============================================================
+   TELE · FORMAR EQUIPOS  (lo pinta tele/equipos.js)
+   ============================================================= */
+.equipos-columnas {
+  display: flex;
+  width: min(100%, 164rem);
+  gap: 2rem;
+  margin-bottom: 1rem;
+}
+.equipo-tarjeta { flex: 1; min-height: 34rem; padding: 2rem 1.8rem 3rem; border-top: 1.5rem solid var(--color); }
+.equipo-tarjeta h3 { margin: 0; font: 400 3.5rem var(--titulo); }
+.equipo-tarjeta .lista-jugadores { grid-template-columns: minmax(0, 1fr); }
+
+@media (max-aspect-ratio: 1/1), (max-width: 740px) {
+  .equipos-columnas { display: grid; grid-template-columns: repeat(2, 1fr); }
+  .equipo-tarjeta { min-height: auto; }
+}
