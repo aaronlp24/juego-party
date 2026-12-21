@@ -72,6 +72,7 @@ Todos los minijuegos del juego, explicados. **Si haces uno, añade aquí su fich
 | ⚖️ [No lo sueltes](#️-no-lo-sueltes) | Ian | 2–8 | Individual | Inclinar el móvil | 45 s |
 | 🪢 [Tirar la cuerda](#-tirar-la-cuerda) | Aaron | 2–8 | Solo equipos (2, 3 o 4) | Un botón | Hasta 30 s |
 | 🏗️ [Construid la torre](#️-construid-la-torre) | Aaron | 1–8 | Individual o equipos (2, 3 o 4) | Un botón (por turnos) | 60 s |
+| 👉 [¿Quién es más probable que…?](#-quién-es-más-probable-que) 🍺 | Aaron | 3–8 | Individual | Botones (votar) | 5 preguntas |
 
 > En **modo equipos** también salen los minijuegos individuales: cada equipo gana la **media** de lo que hacen sus jugadores.
 
@@ -116,6 +117,16 @@ Cada equipo (o cada jugador, en individual) construye su torre en su trozo de pa
 - **Cada vez más difícil:** cuanto más alta la torre, más rápido se mueve la grúa.
 - **Puntos:** la torre más alta se lleva 100, y las demás, en proporción (la mitad de pisos, 50).
 - **Se acaba:** a los 60 segundos o cuando todas las torres se quedan sin vidas.
+### 👉 ¿Quién es más probable que…?
+*Hecho por Aaron · 3 a 8 jugadores · individual · 🍺 de beber · `quien-es-mas-probable`*
+
+La tele hace una pregunta (*«¿Quién es más probable que… acabe llorando esta noche?»*) y cada uno vota a un amigo en su móvil.
+
+- **Cómo se juega:** vota a quien más pegue con la frase (vale votarte a ti). La tele marca con ✅ quién ha votado, pero no a quién… hasta el final.
+- **Quién bebe 🍺:** el más votado (si hay empate, todos los empatados). La tele enseña quién ha votado a quién.
+- **Puntos:** 20 cada vez que votas a uno de los que beben (piensas como el grupo).
+- **Se acaba:** después de 5 preguntas (20 segundos para votar cada una).
+- **Vuestras preguntas:** están en `public/minijuegos/quien-es-mas-probable/preguntas.js`. ¡Meted las bromas del grupo!
 
 ### 📐 Plantillas (ejemplos para copiar)
 No son juegos de verdad: son ejemplos cortos y muy comentados para empezar el tuyo. Cuando haya bastantes minijuegos, se quitarán de la partida.
