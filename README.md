@@ -70,6 +70,7 @@ Todos los minijuegos del juego, explicados. **Si haces uno, añade aquí su fich
 |---|---|---|---|---|---|
 | 🛒 [Carrito de supermercado](#-carrito-de-supermercado) | Ian | 2–8 | Individual | Joystick | 55 s |
 | ⚖️ [No lo sueltes](#️-no-lo-sueltes) | Ian | 2–8 | Individual | Inclinar el móvil | 45 s |
+| 🙊 [Yo nunca](#-yo-nunca) 🍺 | Aaron | 2–8 | Individual | Botones (sí / no) | 6 frases |
 
 > En **modo equipos** también salen los minijuegos individuales: cada equipo gana la **media** de lo que hacen sus jugadores.
 
@@ -93,6 +94,17 @@ Cada jugador tiene una bola en un plato redondo. ¡Que no se caiga!
 - **Puntos:** 10 por cada segundo que aguantas (como mucho, 450).
 - **Se acaba:** cuando se caen todos o a los 45 segundos.
 - **Ojo:** el sensor del móvil solo funciona con **HTTPS**, o sea, jugando en el [servidor de Jan](#-jugar-por-internet-cada-uno-desde-su-casa). En casa con `http://192.168…` el móvil dice que no tiene sensor.
+
+### 🙊 Yo nunca
+*Hecho por Aaron · 2 a 8 jugadores · individual · 🍺 de beber · `yo-nunca`*
+
+La tele dice una frase (*«Yo nunca he… mentido para no ir a un plan»*) y cada uno contesta en el móvil.
+
+- **Cómo se juega:** pulsa **«🍺 Yo sí»** si lo has hecho o **«😇 Yo nunca»** si no. Las caras de la tele se encienden cuando alguien contesta.
+- **Quién bebe 🍺:** los que han dicho que sí. La tele los enseña a todos… ¡y quien no contesta a tiempo también bebe!
+- **Puntos:** 20 por cada «Yo sí» (premio a la sinceridad).
+- **Se acaba:** después de 6 frases (15 segundos cada una). Al final, la tele dice quién es **el más pecador** de la noche 😈.
+- **Vuestras frases:** están en `public/minijuegos/yo-nunca/frases.js`.
 
 ### 📐 Plantillas (ejemplos para copiar)
 No son juegos de verdad: son ejemplos cortos y muy comentados para empezar el tuyo. Cuando haya bastantes minijuegos, se quitarán de la partida.
