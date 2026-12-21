@@ -65,7 +65,7 @@ Juego party web para **2 a 8 jugadores**: la **tele o el PC** hace de pantalla p
    jugadores: { min: 2, max: 8 },  // la tele no lo pondrá si hay menos o más gente
    equipos: 'no',                  // 'no' = individual · 'si' = individual o equipos · 'solo' = solo equipos
    ```
-   Un juego individual también vale en modo equipos: cada equipo gana la media de lo que hacen sus jugadores. Si tu juego es de equipos de verdad, mira cómo lo hace la `_plantilla-3d` con `ctx.equipos`.
+   Un juego individual también vale en modo equipos: cada equipo gana la media de lo que hacen sus jugadores. Si tu juego es de equipos de verdad, mira cómo lo hace la `_plantilla-3d` con `ctx.equipos`. Para dibujar con el dedo, mira la `_plantilla-dibujo`.
 5. Arranca el juego, abre la tele y usa el **🧪 Modo pruebas** para jugar solo tu minijuego.
 6. Durante el minijuego, la tecla **Esc** te devuelve a la sala.
 7. Para darle vidilla: `ctx.sonido('go')` suena un efecto, `ctx.musica(...)` pone música y `ctx.confeti()` lanza confeti. Tienes todos los detalles en CLAUDE.md.
@@ -135,10 +135,12 @@ public/
   movil.html, movil/      ← mandos del móvil
     mandos/               ← un archivo por tipo de mando
   comun/colores.js        ← colores de los jugadores
+  comun/dibujo.js         ← pintar los dibujos del móvil en la tele
   minijuegos/
     lista.js              ← qué minijuegos salen en el juego
     _plantilla-2d/        ← plantilla para copiar
     _plantilla-3d/        ← plantilla 3D para copiar
+    _plantilla-dibujo/    ← ejemplo del mando de dibujar con el dedo
 ```
 
 ## 🛠️ Tecnología

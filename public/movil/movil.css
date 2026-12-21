@@ -231,7 +231,8 @@ button {
 /* En los mandos de botones y joystick no queremos gestos del navegador */
 .zona-mando[data-tipo="botones"],
 .zona-mando[data-tipo="joystick"],
-.zona-mando[data-tipo="espera"] {
+.zona-mando[data-tipo="espera"],
+.zona-mando[data-tipo="dibujo"] {
   touch-action: none;
 }
 
@@ -482,4 +483,137 @@ button {
     max-height: 320px;
     align-self: center;
   }
+}
+
+/* =============================================================
+   MANDO "dibujo"
+   ============================================================= */
+.mando-dibujo {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--hueco);
+}
+
+/* El hueco donde va el papel: el papel es el cuadrado más grande que quepa */
+.zona-dibujo {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+}
+
+.papel-dibujo {
+  position: relative;
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+}
+.papel-dibujo canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+.papel-dibujo.bloqueado canvas {
+  filter: brightness(0.7);
+  cursor: default;
+}
+.papel-dibujo.temblor {
+  animation: temblor-dibujo 0.4s;
+}
+@keyframes temblor-dibujo {
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+
+/* Mensaje encima del papel ("¡Enviado!", "¡Dibuja algo primero!") */
+.aviso-dibujo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 12px 20px;
+  border-radius: 16px;
+  background: rgba(18, 18, 28, 0.85);
+  color: var(--texto);
+  font-size: clamp(1.2rem, 6vw, 1.8rem);
+  font-weight: 800;
+  text-align: center;
+  pointer-events: none;
+}
+.aviso-dibujo[hidden] { display: none; }
+
+.herramientas-dibujo {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fila-colores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(28px, 1fr));
+  gap: 5px;
+}
+.boton-color {
+  aspect-ratio: 1;
+  max-height: 52px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  font-size: 1.2rem;
+}
+.boton-color.elegido {
+  border-color: #fff;
+  transform: scale(1.12);
+  box-shadow: 0 0 0 3px var(--mi-color);
+}
+
+.fila-acciones {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.boton-herramienta {
+  height: 48px;
+  border-radius: 14px;
+  background: var(--fondo-2);
+  color: var(--texto);
+  font-size: 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid transparent;
+}
+.boton-herramienta.elegido { border-color: var(--mi-color); }
+.boton-herramienta:disabled { opacity: 0.35; }
+.punto-grosor {
+  display: block;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7); /* borde claro: se ve aunque sea negro */
+}
+
+.boton-enviar-dibujo {
+  height: clamp(60px, 11dvh, 90px);
+  font-size: clamp(1.4rem, 7vw, 2rem);
+}
+.boton-enviar-dibujo:disabled { opacity: 0.5; }
+
+/* Con el móvil tumbado: papel a la izquierda y herramientas a la derecha */
+@media (orientation: landscape) {
+  .mando-dibujo {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 42%);
+    grid-template-rows: auto 1fr auto;
+  }
+  .mando-dibujo .mando-titulo { grid-column: 1 / -1; margin-bottom: 0; }
+  .mando-dibujo .zona-dibujo { grid-column: 1; grid-row: 2 / 4; }
+  .mando-dibujo .herramientas-dibujo { grid-column: 2; grid-row: 2; align-self: center; }
+  .mando-dibujo .boton-enviar-dibujo { grid-column: 2; grid-row: 3; }
 }
