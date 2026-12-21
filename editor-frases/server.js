@@ -8,6 +8,7 @@
 import express from 'express';
 import { fileURLToPath } from 'node:url';
 import { acceso, leerDatos, guardarDatos } from '../editores/comun.js';
+import { juntarFrases } from '../public/comun/frases-guardadas.js';
 
 // Cada juego: nombre, cómo empieza la frase en la tele y dónde está su lista original
 const JUEGOS = {
@@ -25,17 +26,23 @@ for (const [id, juego] of Object.entries(JUEGOS)) {
   originales[id] = modulo[juego.lista];
 }
 
-// Lo guardado: { nuevas: [...], quitadas: [...] } en datos/<juego>.json
-const guardado = (id) => ({ nuevas: [], quitadas: [], ...leerDatos(id + '.json', {}) });
-
-// Todas las frases del juego tal y como saldrán en la tele
-function frasesDe(id) {
-  const { nuevas, quitadas } = guardado(id);
-  return [
-    ...originales[id].filter((t) => !quitadas.includes(t)).map((texto) => ({ texto, original: true })),
-    ...nuevas.map((texto) => ({ texto, original: false })),
-  ];
+// Lo guardado en datos/<juego>.json, ya con números (ver public/comun/frases-guardadas.js)
+function leer(id) {
+  const datos = leerDatos(id + '.json', {});
+  const { frases, siguiente } = juntarFrases(originales[id], datos);
+  const quitadas = originales[id].map((_, i) => i + 1).filter((n) => !frases.some((f) => f.n === n));
+  const cambiadas = {};
+  for (const f of frases) if (f.cambiada) cambiadas[f.n] = f.texto;
+  // Las quitadas que estaban cambiadas guardan su texto (por si se recuperan)
+  for (const n of quitadas) if (typeof datos.cambiadas?.[n] === 'string') cambiadas[n] = datos.cambiadas[n];
+  return {
+    frases,
+    datos: { cambiadas, quitadas, nuevas: frases.filter((f) => !f.original).map(({ n, texto }) => ({ n, texto })), siguiente },
+  };
 }
+
+// Todas las frases del juego tal y como saldrán en la tele, con su número
+const frasesDe = (id) => leer(id).frases.map(({ n, texto, original }) => ({ n, texto, original }));
 
 export const app = express();
 app.use(acceso());
@@ -46,30 +53,40 @@ app.get('/juegos', (_, res) => {
   res.json(Object.entries(JUEGOS).map(([id, j]) => ({ id, nombre: j.nombre, antes: j.antes, frases: frasesDe(id) })));
 });
 
-// Un cambio cada vez:
-//   añadir → { juego, texto }        quitar → { juego, anterior }
-//   cambiar → { juego, anterior, texto }
+// Un cambio cada vez (n = número de la frase):
+//   añadir → { juego, texto }        quitar → { juego, n, quitar: true }
+//   cambiar → { juego, n, texto }    recuperar una quitada → { juego, n, recuperar: true, texto }
 app.post('/guardar', (req, res) => {
-  const { juego, anterior, texto } = req.body || {};
+  const { juego, n, texto, quitar, recuperar } = req.body || {};
   const error = (mensaje) => res.status(400).json({ error: mensaje });
   if (!Object.hasOwn(JUEGOS, juego)) return error('Juego desconocido.');
   const limpio = typeof texto === 'string' ? texto.trim().replace(/\s+/g, ' ') : '';
-  if (texto !== undefined && (!limpio || limpio.length > MAX_LETRAS)) return error(`La frase tiene que tener entre 1 y ${MAX_LETRAS} letras.`);
+  if (!quitar && (!limpio || limpio.length > MAX_LETRAS)) return error(`La frase tiene que tener entre 1 y ${MAX_LETRAS} letras.`);
+  if (n !== undefined && !Number.isInteger(n)) return error('Número de frase raro.');
 
-  const datos = guardado(juego);
+  const { frases, datos } = leer(juego);
   const base = originales[juego];
-  const actuales = frasesDe(juego).map((f) => f.texto);
-  if (anterior !== undefined && !actuales.includes(anterior)) return error('Esa frase ya no existe. Recarga la página.');
-  if (limpio && limpio !== anterior && actuales.some((t) => t.toLowerCase() === limpio.toLowerCase())) return error('Esa frase ya está.');
+  const esta = frases.find((f) => f.n === n);
+  if ((quitar || (n !== undefined && !recuperar)) && !esta) return error('Esa frase ya no existe. Recarga la página.');
+  if (recuperar && esta) return error('Esa frase ya está.');
+  if (!quitar && frases.some((f) => f.n !== n && f.texto.toLowerCase() === limpio.toLowerCase())) return error('Esa frase ya está.');
 
-  if (anterior !== undefined) {  // quitar la de antes
-    if (datos.nuevas.includes(anterior)) datos.nuevas = datos.nuevas.filter((t) => t !== anterior);
-    else datos.quitadas.push(anterior);
-  }
-  if (limpio) {                  // poner la nueva (si era una original quitada, vuelve)
-    if (datos.quitadas.includes(limpio) && base.includes(limpio)) datos.quitadas = datos.quitadas.filter((t) => t !== limpio);
-    else if (datos.nuevas.length >= MAX_NUEVAS) return error('Ya hay demasiadas frases nuevas.');
-    else datos.nuevas.push(limpio);
+  if (quitar) {
+    if (esta.original) datos.quitadas.push(n);
+    else datos.nuevas = datos.nuevas.filter((f) => f.n !== n);
+  } else if (n === undefined) {                       // añadir
+    if (datos.nuevas.length >= MAX_NUEVAS) return error('Ya hay demasiadas frases nuevas.');
+    datos.nuevas.push({ n: datos.siguiente, texto: limpio });
+    datos.siguiente++;
+  } else if (n <= base.length) {                      // una del juego: cambiarla o recuperarla
+    datos.quitadas = datos.quitadas.filter((q) => q !== n);
+    if (limpio === base[n - 1]) delete datos.cambiadas[n];
+    else datos.cambiadas[n] = limpio;
+  } else if (recuperar) {                             // una añadida que se había quitado
+    datos.nuevas.push({ n, texto: limpio });
+    datos.siguiente = Math.max(datos.siguiente, n + 1);
+  } else {                                            // una añadida: cambiarla
+    datos.nuevas.find((f) => f.n === n).texto = limpio;
   }
   guardarDatos(juego + '.json', datos);
   res.json({ frases: frasesDe(juego) });

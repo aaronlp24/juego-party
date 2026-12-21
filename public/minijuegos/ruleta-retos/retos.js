@@ -4,6 +4,8 @@
 //  Cada línea es un reto. ¡Añadid los vuestros! Copiad una línea,
 //  cambiad el texto y dejad la coma al final.
 //  Que sean para reírse juntos, no para pasarlo mal: nada peligroso.
+//  Cada línea tiene un número (su posición) que sale en el editor:
+//  las nuevas, AL FINAL (o mejor, desde ✏️ en ⚙️ Configurar).
 // =============================================================
 
 export const RETOS = [

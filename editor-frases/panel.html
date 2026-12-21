@@ -10,23 +10,26 @@
 /* Medidas en px: el editor se usa en el PC o en el móvil, no en la tele */
 :root { --borde: 3px solid var(--tinta); --verde: #1f9d62; }
 * { box-sizing: border-box; }
-body { margin: 0 auto; padding: 24px 28px 48px; max-width: 900px; font-size: 16px; background: none; }
+/* La página entera cabe en la pantalla y NO tiene scroll: solo se mueve la lista de frases */
+html { height: 100%; overflow: hidden; }
+body { margin: 0 auto; padding: 24px 28px; max-width: 900px; height: 100%; height: 100dvh; overflow: hidden;
+  display: flex; flex-direction: column; font-size: 16px; background: none; }
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--paisaje); }
 h1, h2, p { margin: 0; }
 [hidden] { display: none !important; }
 
 /* ---------- Cabecera ---------- */
-header { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 20px; }
+header { flex: none; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 20px; }
 header .titulo-juego { --letra: 38px; }
 h1 { font: 400 34px/1.05 var(--titulo); color: #fff; -webkit-text-stroke: 7px var(--tinta); paint-order: stroke fill; text-shadow: 0 4px var(--tinta); }
 
 /* ---------- Pestañas de juegos ---------- */
-.juegos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.juegos { flex: none; display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
 .juegos button { flex: 1 1 200px; }
 .juegos button[aria-pressed=true] { background: var(--azul); color: #fff; box-shadow: inset 0 -4px #1346ae, 0 4px var(--tinta); }
 
 /* ---------- Tarjeta ---------- */
-section { padding: 22px; border-radius: 26px; background: #fff; border: var(--borde); box-shadow: 0 5px var(--tinta), 0 14px 26px #2676ac38; }
+section { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 22px; border-radius: 26px; background: #fff; border: var(--borde); box-shadow: 0 5px var(--tinta), 0 14px 26px #2676ac38; }
 h2 { font: 400 24px var(--titulo); display: flex; align-items: center; gap: 10px; }
 #cuenta { margin-left: auto; font: 900 14px Nunito, sans-serif; padding: 3px 12px; border-radius: 99px; background: #e5f3ff; border: 2px solid var(--tinta); }
 label { display: block; font-size: 14px; font-weight: 900; margin: 16px 0 6px; }
@@ -38,16 +41,27 @@ input:focus { outline: 3px solid var(--sol); outline-offset: 1px; background: #f
 .antes { flex: none; font-weight: 900; color: #3d5577; white-space: nowrap; }
 
 /* ---------- Botones como los del juego ---------- */
-button { font: inherit; font-weight: 900; font-size: 15px; color: var(--tinta); cursor: pointer; white-space: nowrap;
+button, .volver { font: inherit; font-weight: 900; font-size: 15px; color: var(--tinta); cursor: pointer; white-space: nowrap;
   padding: 10px 16px; background: #fff; border: var(--borde); border-radius: 14px;
   box-shadow: inset 0 -4px #daeaff, 0 4px var(--tinta); transition: transform .12s; }
-button:enabled:hover { transform: translateY(-2px); }
+button:enabled:hover, .volver:hover { transform: translateY(-2px); }
 button:enabled:active { transform: translateY(3px); box-shadow: inset 0 3px #152f5930; }
 button:disabled { opacity: .55; cursor: not-allowed; }
+.volver { text-decoration: none; padding: 8px 14px; font-size: 14px; }
 #anadir button { background: var(--sol); box-shadow: inset 0 -4px #ffac33, 0 4px var(--tinta); }
 
 /* ---------- Lista de frases ---------- */
-#lista { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+#lista { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; margin: 12px -8px 0 0;
+  padding: 4px 8px 6px 4px; display: grid; align-content: start; gap: 8px;
+  scrollbar-width: thin; scrollbar-color: #9fb6d6 transparent; border-top: 2px dashed #c9dcf3; }
+#lista::-webkit-scrollbar { width: 8px; }
+#lista::-webkit-scrollbar-thumb { background: #9fb6d6; border-radius: 8px; }
+/* Número fijo de cada frase */
+#lista .numero { flex: none; min-width: 42px; padding: 6px 4px; text-align: center; font: 900 13px Nunito, sans-serif; color: #3d5577;
+  background: #e5f3ff; border: 2px solid var(--tinta); border-radius: 10px; }
+#lista li.nueva .numero { background: #fff8d6; }
+#lista li.recien input { animation: recien 1.2s; }
+@keyframes recien { from { background: var(--sol); } }
 #lista li { display: flex; align-items: center; gap: 8px; }
 #lista input { box-shadow: none; background: #fff; border-width: 2px; }
 #lista li.nueva input { background: #fff8d6; }
@@ -62,18 +76,43 @@ button:disabled { opacity: .55; cursor: not-allowed; }
   background: var(--tinta); color: #fff; font-weight: 900; box-shadow: 0 6px 18px #0005; opacity: 0; transition: opacity .2s; pointer-events: none; }
 #aviso.visible { opacity: 1; }
 #aviso.error { background: #c71642; }
+/* "Frase quitada · Deshacer" (en vez de preguntar antes de quitar) */
+#deshacer { position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 20px); display: flex; align-items: center; gap: 14px;
+  padding: 8px 8px 8px 18px; border-radius: 99px; background: var(--tinta); color: #fff; font-weight: 900;
+  box-shadow: 0 6px 18px #0005; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; max-width: calc(100vw - 24px); }
+#deshacer.visible { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+#deshacer span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#deshacer button { flex: none; padding: 7px 14px; border-radius: 99px; background: var(--sol); box-shadow: inset 0 -3px #ffac33; border-width: 2px; }
 
 @media (max-width: 600px) {
-  body { padding: 14px 12px 70px; }
+  body { padding: 12px 12px 14px; }
   section { padding: 16px; border-radius: 22px; }
-  header .titulo-juego { --letra: 28px; }
-  h1 { font-size: 27px; }
   #anadir { flex-wrap: wrap; }
   #anadir .antes { width: 100%; }
   #anadir input { flex: 1; }
+  /* Las 3 pestañas en una fila, con el texto en dos líneas si hace falta */
+  .juegos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+  .juegos button { white-space: normal; font-size: 12.5px; line-height: 1.15; padding: 7px 6px; }
+  /* En el móvil, todo lo de arriba más apretado para que la lista tenga sitio */
+  header { margin-bottom: 10px; gap: 8px; flex-wrap: nowrap; }
+  header .titulo-juego { --letra: 19px; }
+  h1 { font-size: 20px; -webkit-text-stroke-width: 5px; white-space: nowrap; }
+  .volver { padding: 6px 10px; }
+  .texto-volver, label[for=nueva], label[for=buscar], .leyenda { display: none; }
+  h2 { font-size: 20px; margin-bottom: 8px; }
+  #anadir { margin-bottom: 8px; }
+  #anadir .antes { font-size: 14px; }
+  #lista .numero { min-width: 34px; font-size: 12px; }
+}
+/* Pantallas muy bajitas (móvil tumbado): mejor que se mueva la página entera */
+@media (max-height: 520px) {
+  html, body { overflow: auto; height: auto; }
+  section { flex: none; }
+  #lista { overflow: visible; }
 }
 </style>
 <header>
+  <a class="volver" href="/tele" title="Volver al juego" aria-label="Volver al juego">⬅️<span class="texto-volver"> Volver al juego</span></a>
   <div class="titulo-juego" role="img" aria-label="Juego Party"></div>
   <h1>Editor de frases</h1>
 </header>
@@ -87,12 +126,13 @@ button:disabled { opacity: .55; cursor: not-allowed; }
     <button>Añadir</button>
   </form>
   <label for="buscar">🔎 Buscar</label>
-  <input id="buscar" type="search" placeholder="Busca una frase para cambiarla o quitarla">
-  <p class="leyenda">Pincha en una frase para cambiarla (se guarda al salir de la casilla o con Enter). Las <b>amarillas</b> son las que habéis añadido vosotros.</p>
+  <input id="buscar" type="search" placeholder="Busca por texto o por número">
+  <p class="leyenda">Pincha en una frase para cambiarla (se guarda al salir de la casilla o con Enter). Cada una tiene su número fijo; las <b>amarillas</b> son las que habéis añadido vosotros.</p>
   <ul id="lista"></ul>
   <p id="vacia" hidden>No hay ninguna frase con eso.</p>
 </section>
 <div id="aviso" role="status"></div>
+<div id="deshacer" role="status"><span id="texto-deshacer"></span><button type="button" id="boton-deshacer">↩️ Deshacer</button></div>
 
 <script type="module">
 // OJO: las frases las escribe la gente. Siempre con textContent / value, nunca innerHTML.
@@ -102,6 +142,7 @@ let actual = new URLSearchParams(location.search).get('juego');
 
 function avisar(texto, error = false) {
   const aviso = $('aviso');
+  $('deshacer').classList.remove('visible');
   aviso.textContent = texto;
   aviso.classList.toggle('error', error);
   aviso.classList.add('visible');
@@ -109,15 +150,33 @@ function avisar(texto, error = false) {
   avisar.tiempo = setTimeout(() => aviso.classList.remove('visible'), error ? 4000 : 1600);
 }
 
+// Al quitar una frase no se pregunta antes: se quita y sale "Deshacer" unos segundos
+let paraDeshacer = null;
+function ofrecerDeshacer(frase) {
+  paraDeshacer = frase;
+  $('texto-deshacer').textContent = '🗑️ Quitada la ' + frase.n + ': «' + frase.texto + '»';
+  $('aviso').classList.remove('visible');
+  $('deshacer').classList.add('visible');
+  clearTimeout(ofrecerDeshacer.tiempo);
+  ofrecerDeshacer.tiempo = setTimeout(() => { $('deshacer').classList.remove('visible'); paraDeshacer = null; }, 6000);
+}
+$('boton-deshacer').onclick = async () => {
+  if (paraDeshacer === null) return;
+  const { n, texto } = paraDeshacer;
+  paraDeshacer = null;
+  $('deshacer').classList.remove('visible');
+  if (await guardar({ n, texto, recuperar: true }, false)) { avisar('↩️ Frase ' + n + ' recuperada'); enseñar(n); }
+};
+
 // Manda un cambio al servidor y repinta con la lista que devuelve
-async function guardar(cambio) {
+async function guardar(cambio, conAviso = true) {
   try {
     const r = await fetch('./guardar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ juego: actual, ...cambio }) });
     const respuesta = await r.json();
     if (!r.ok) { avisar(respuesta.error || 'No se ha podido guardar.', true); return false; }
     juegos.find((j) => j.id === actual).frases = respuesta.frases;
     pintarLista();
-    avisar('✅ Guardado');
+    if (conAviso) avisar('✅ Guardado');
     return true;
   } catch {
     avisar('No hay conexión con el servidor.', true);
@@ -139,14 +198,21 @@ function pintarPestanas() {
 function pintarLista() {
   const juego = juegos.find((j) => j.id === actual);
   const filtro = $('buscar').value.trim().toLowerCase();
-  const visibles = juego.frases.filter((f) => f.texto.toLowerCase().includes(filtro));
+  // Se puede buscar por texto o por número ("12" o "#12")
+  const numero = /^#?\d+$/.test(filtro) ? Number(filtro.replace('#', '')) : null;
+  const visibles = juego.frases.filter((f) => f.n === numero || f.texto.toLowerCase().includes(filtro));
   $('cuenta').textContent = juego.frases.length + ' frases';
   $('vacia').hidden = visibles.length > 0;
-  // Las nuevas (amarillas) primero, para encontrarlas rápido
-  const ordenadas = [...visibles.filter((f) => !f.original).reverse(), ...visibles.filter((f) => f.original)];
+  // En orden de número (las añadidas, al final)
+  const ordenadas = [...visibles].sort((a, b) => a.n - b.n);
   $('lista').replaceChildren(...ordenadas.map((frase) => {
     const li = document.createElement('li');
+    li.dataset.n = frase.n;
     li.classList.toggle('nueva', !frase.original);
+    const numero = document.createElement('span');
+    numero.className = 'numero';
+    numero.textContent = frase.n;
+    numero.title = 'Frase número ' + frase.n;
     const caja = document.createElement('input');
     caja.value = frase.texto;
     caja.maxLength = 120;
@@ -156,7 +222,7 @@ function pintarLista() {
       if (texto === frase.texto) return;
       if (!texto) { caja.value = frase.texto; return; }
       li.classList.add('guardando');
-      if (!(await guardar({ anterior: frase.texto, texto }))) { caja.value = frase.texto; li.classList.remove('guardando'); }
+      if (!(await guardar({ n: frase.n, texto }))) { caja.value = frase.texto; li.classList.remove('guardando'); }
     };
     caja.onchange = cambiar;
     caja.onkeydown = (e) => { if (e.key === 'Enter') caja.blur(); if (e.key === 'Escape') { caja.value = frase.texto; caja.blur(); } };
@@ -166,10 +232,18 @@ function pintarLista() {
     quitar.textContent = '🗑️';
     quitar.title = 'Quitar esta frase';
     quitar.setAttribute('aria-label', 'Quitar «' + frase.texto + '»');
-    quitar.onclick = () => { if (confirm('¿Quitar esta frase?\n\n' + frase.texto)) guardar({ anterior: frase.texto }); };
-    li.append(caja, quitar);
+    quitar.onclick = async () => { if (await guardar({ n: frase.n, quitar: true }, false)) ofrecerDeshacer(frase); };
+    li.append(numero, caja, quitar);
     return li;
   }));
+}
+
+// Lleva la lista hasta la frase n y la ilumina un momento (al añadir o recuperar)
+function enseñar(n) {
+  const li = $('lista').querySelector(`li[data-n="${n}"]`);
+  if (!li) return;
+  li.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  li.classList.add('recien');
 }
 
 function pintar() {
@@ -184,7 +258,13 @@ function pintar() {
 $('buscar').oninput = pintarLista;
 $('anadir').onsubmit = async (e) => {
   e.preventDefault();
-  if (await guardar({ texto: $('nueva').value })) { $('nueva').value = ''; $('buscar').value = ''; pintarLista(); }
+  if (await guardar({ texto: $('nueva').value })) {
+    $('nueva').value = '';
+    $('buscar').value = '';
+    pintarLista();
+    const juego = juegos.find((j) => j.id === actual);
+    enseñar(Math.max(...juego.frases.map((f) => f.n))); // la nueva es la del número más alto
+  }
 };
 
 try {
@@ -193,5 +273,15 @@ try {
 } catch {
   avisar('No se han podido cargar las frases.', true);
 }
+</script>
+<script>
+// ⬅️ Volver al juego. Si se ha abierto desde ⚙️ Configurar de la tele (en otra pestaña),
+// se cierra esta y queda la tele en la de antes. Si no, va a la tele.
+document.querySelector('.volver').onclick = (e) => {
+  if (!document.referrer.includes('/tele')) return; // el enlace normal: a /tele
+  e.preventDefault();
+  window.close();
+  setTimeout(() => { location.href = '/tele'; }, 200); // por si el navegador no deja cerrarla
+};
 </script>
 </html>

@@ -5,6 +5,8 @@
 //  ¡Añadid las vuestras (bromas del grupo incluidas)! Solo hay que
 //  copiar una línea, cambiar el texto y dejar la coma al final.
 //  El juego elige unas cuantas al azar cada partida.
+//  Cada línea tiene un número (su posición) que sale en el editor:
+//  las nuevas, AL FINAL (o mejor, desde ✏️ en ⚙️ Configurar).
 // =============================================================
 
 export const PREGUNTAS = [

@@ -45,10 +45,10 @@ textarea { resize: vertical; min-height: 92px; line-height: 1.35; }
 label[for=correcta] { color: var(--verde); }
 
 /* ---------- Botones (como los del juego: borde y "recorrido" al pulsar) ---------- */
-button, .boton { font: inherit; font-weight: 900; font-size: 15px; color: var(--tinta); cursor: pointer; white-space: nowrap;
+button, .boton, .volver { font: inherit; font-weight: 900; font-size: 15px; color: var(--tinta); cursor: pointer; white-space: nowrap;
   padding: 10px 16px; background: #fff; border: var(--borde); border-radius: 14px;
   box-shadow: inset 0 -4px #daeaff, 0 4px var(--tinta); transition: transform .12s; }
-button:enabled:hover, .boton:hover { transform: translateY(-2px); }
+button:enabled:hover, .boton:hover, .volver:hover { transform: translateY(-2px); }
 button:enabled:active, .boton:active { transform: translateY(3px); box-shadow: inset 0 3px #152f5930; }
 button:disabled { opacity: .55; cursor: not-allowed; }
 #guardar { width: 100%; margin-top: 20px; font: 400 22px var(--titulo); padding: 12px;
@@ -57,6 +57,7 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 #estado { color: var(--verde); margin-top: 10px; font-weight: 900; }
 
 /* ---------- Ocultar respuestas (para no spoilearse) ---------- */
+.volver { text-decoration: none; padding: 8px 14px; font-size: 14px; }
 #ocultar[aria-pressed=true] { background: var(--tinta); color: #fff; box-shadow: inset 0 -4px #000, 0 4px #0008; }
 /* Borrosas hasta que pinchas en una para editarla */
 .ocultas :is(#correcta, #otras input):not(:focus) { color: transparent; text-shadow: 0 0 9px #152f59aa; }
@@ -94,6 +95,7 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 }
 </style>
 <header>
+<a class="volver" href="/tele" title="Volver al juego" aria-label="Volver al juego">⬅️<span class="texto-volver"> Volver al juego</span></a>
 <div class="titulo-juego" role="img" aria-label="Juego Party"></div>
 <div class="cabecera-texto"><h1>Editor del Quiz</h1><small id="total"></small></div>
 <button id="ocultar" type="button" aria-pressed="false">🙈 Ocultar respuestas</button>
@@ -322,4 +324,14 @@ ocultar(localStorage.getItem('quiz-editor-ocultas')==='1');
 banco=await (await fetch('./banco')).json();
 for(const tema of ['Anime','Películas','Cultura general','España']) $('tema').add(new Option(tema));
 listar();
-</script></html>
+</script><script>
+// ⬅️ Volver al juego. Si se ha abierto desde ⚙️ Configurar de la tele (en otra pestaña),
+// se cierra esta y queda la tele en la de antes. Si no, va a la tele.
+document.querySelector('.volver').onclick = (e) => {
+  if (!document.referrer.includes('/tele')) return; // el enlace normal: a /tele
+  e.preventDefault();
+  window.close();
+  setTimeout(() => { location.href = '/tele'; }, 200); // por si el navegador no deja cerrarla
+};
+</script>
+</html>
