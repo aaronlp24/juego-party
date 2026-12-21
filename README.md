@@ -51,7 +51,7 @@ El juego está siempre encendido en el servidor de Jan, con HTTPS:
 Abre la tele **desde esa dirección** (no desde `localhost`), así el QR y la dirección que enseña son los buenos.
 
 #### 🔄 Cuándo se pone la versión nueva
-El servidor de Jan se actualiza solo cuando se junta algo en `main`, pero **nunca en mitad de una partida**:
+El servidor de Jan se actualiza solo cuando se junta algo en `main`, pero **nunca en mitad de una partida** (⚠️ pendiente de que Jan confirme los detalles en el issue #28):
 
 1. Más o menos **cada minuto** mira si hay algo nuevo en `main`.
 2. Si lo hay, pregunta al juego si hay alguna sala en uso (`/api/salas`). Una sala está en uso si **la tele o algún móvil** tiene el juego abierto.
