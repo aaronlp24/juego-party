@@ -73,6 +73,7 @@ Todos los minijuegos del juego, explicados. **Si haces uno, añade aquí su fich
 | 🪢 [Tirar la cuerda](#-tirar-la-cuerda) | Aaron | 2–8 | Solo equipos (2, 3 o 4) | Un botón | Hasta 30 s |
 | 🏗️ [Construid la torre](#️-construid-la-torre) | Aaron | 1–8 | Individual o equipos (2, 3 o 4) | Un botón (por turnos) | 60 s |
 | 👉 [¿Quién es más probable que…?](#-quién-es-más-probable-que) 🍺 | Aaron | 3–8 | Individual | Botones (votar) | 5 preguntas |
+| 🙊 [Yo nunca](#-yo-nunca) 🍺 | Aaron | 2–8 | Individual | Botones (sí / no) | 6 frases |
 
 > En **modo equipos** también salen los minijuegos individuales: cada equipo gana la **media** de lo que hacen sus jugadores.
 
@@ -127,6 +128,16 @@ La tele hace una pregunta (*«¿Quién es más probable que… acabe llorando es
 - **Puntos:** 20 cada vez que votas a uno de los que beben (piensas como el grupo).
 - **Se acaba:** después de 5 preguntas (20 segundos para votar cada una).
 - **Vuestras preguntas:** están en `public/minijuegos/quien-es-mas-probable/preguntas.js`. ¡Meted las bromas del grupo!
+### 🙊 Yo nunca
+*Hecho por Aaron · 2 a 8 jugadores · individual · 🍺 de beber · `yo-nunca`*
+
+La tele dice una frase (*«Yo nunca he… mentido para no ir a un plan»*) y cada uno contesta en el móvil.
+
+- **Cómo se juega:** pulsa **«🍺 Yo sí»** si lo has hecho o **«😇 Yo nunca»** si no. Las caras de la tele se encienden cuando alguien contesta.
+- **Quién bebe 🍺:** los que han dicho que sí. La tele los enseña a todos… ¡y quien no contesta a tiempo también bebe!
+- **Puntos:** 20 por cada «Yo sí» (premio a la sinceridad).
+- **Se acaba:** después de 6 frases (15 segundos cada una). Al final, la tele dice quién es **el más pecador** de la noche 😈.
+- **Vuestras frases:** están en `public/minijuegos/yo-nunca/frases.js`.
 
 ### 📐 Plantillas (ejemplos para copiar)
 No son juegos de verdad: son ejemplos cortos y muy comentados para empezar el tuyo. Cuando haya bastantes minijuegos, se quitarán de la partida.
