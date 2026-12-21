@@ -1,31 +1,103 @@
 <!doctype html>
 <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz Party · Editor</title>
+<!-- Estilos del juego (letras, colores, cielo y pradera): así el editor se ve como la web -->
+<link rel="stylesheet" href="../comun/estilos/fuentes.css">
+<link rel="stylesheet" href="../comun/estilos/dibujos.css">
+<link rel="stylesheet" href="../comun/estilos/marca.css">
+<link rel="stylesheet" href="../tele/estilos/fondo.css">
 <style>
-*{box-sizing:border-box}body{margin:auto;padding:28px;max-width:1280px;background:#100f25;color:#faf8ff;font:16px/1.45 system-ui}
-header,.fila{display:flex;align-items:center;gap:12px}header{justify-content:space-between;margin-bottom:24px}
-h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:-1px}h2{font-size:19px;margin-bottom:14px}
-p{overflow-wrap:anywhere}small,p,a{color:#bbb8d6;font-size:14px}a{color:#c3b0ff}strong{color:#c6aeff}
-main{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
-section{padding:22px;border-radius:20px;background:#1d1b37;border:1px solid #353251;min-width:0}
-input,select,textarea,button,.boton{font:inherit;border:1px solid #464261;border-radius:10px;padding:11px;color:inherit;background:#13122a;min-width:0;width:100%}
-button,.boton{cursor:pointer;background:#373259;width:auto;white-space:nowrap;font-weight:650;font-size:14px}
-button:hover,.boton:hover{filter:brightness(1.25)}button:disabled{opacity:.55}
-label{display:block;color:#cecae6;font-size:14px;margin:12px 0 5px}
-textarea{resize:vertical;min-height:84px}#guardar{background:#a58aff;color:#17112c;width:100%;margin-top:20px;font-size:16px}
-#correcta{border-color:#59cba0}#estado{color:#8ce4bc;margin-top:8px}
-#vista{width:100%;aspect-ratio:5/3;object-fit:contain;background:#100f25;border-radius:12px}
-#resultados{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-#resultados button{width:100%;padding:0;overflow:hidden}#resultados img{display:block;width:100%;height:88px;object-fit:cover}
-#resultados a{font-size:12px}#mensaje{margin-top:10px}.espacio{margin-top:18px}
-@media(max-width:820px){main{grid-template-columns:1fr}body{padding:14px}section{padding:16px}}
-[hidden]{display:none!important}
-#conFoto{width:20px;height:20px;accent-color:#b197ff}
-.opcionFoto{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700;color:white}
-#resultados button[aria-pressed=true]{outline:3px solid #63dcb5}
-#credito{font-size:12px;margin:6px 0}
+/* ---------- Base: medidas en px porque el editor se usa en el PC o el móvil, no en la tele ---------- */
+:root { --borde: 3px solid var(--tinta); --relieve: 0 5px var(--tinta); --verde: #1f9d62; }
+* { box-sizing: border-box; }
+body { margin: 0 auto; padding: 24px 28px 48px; max-width: 1280px; font-size: 16px; background: none; }
+/* El cielo se queda quieto al bajar por la página */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--paisaje); }
+h1, h2, p { margin: 0; }
+p { overflow-wrap: anywhere; }
+small, p { font-size: 14px; color: #3d5577; font-weight: 700; }
+a { color: var(--azul); }
+[hidden] { display: none !important; }
+
+/* ---------- Cabecera ---------- */
+header { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 22px; }
+header .titulo-juego { --letra: 38px; }
+.cabecera-texto { margin-right: auto; }
+h1 { font: 400 34px/1.05 var(--titulo); color: #fff; -webkit-text-stroke: 7px var(--tinta); paint-order: stroke fill; text-shadow: 0 4px var(--tinta); }
+#total { display: inline-block; margin-top: 6px; padding: 3px 12px; border-radius: 99px; background: #fffe; border: 2px solid var(--tinta); color: var(--tinta); }
+
+/* ---------- Tarjetas ---------- */
+main { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+section { padding: 22px; border-radius: 26px; background: #fff; border: var(--borde); box-shadow: var(--relieve), 0 14px 26px #2676ac38; min-width: 0; }
+h2 { font: 400 24px var(--titulo); margin-bottom: 14px; }
+.fila { display: flex; align-items: center; gap: 10px; }
+
+/* ---------- Campos ---------- */
+label { display: block; font-size: 14px; font-weight: 900; margin: 14px 0 6px; }
+input, select, textarea { font: inherit; font-weight: 800; color: var(--tinta); width: 100%; min-width: 0; padding: 11px 13px;
+  background: #f3f9ff; border: 2.5px solid var(--tinta); border-radius: 14px; box-shadow: inset 0 3px #d8ebff; }
+input::placeholder, textarea::placeholder { color: #7c90ad; }
+input:focus, select:focus, textarea:focus { outline: 3px solid var(--sol); outline-offset: 1px; background: #fff; }
+textarea { resize: vertical; min-height: 92px; line-height: 1.35; }
+#otras { display: grid; gap: 8px; }
+/* La correcta en verde, para distinguirla de un vistazo */
+#correcta { background: #e7fbef; border-color: var(--verde); box-shadow: inset 0 3px #c4f0d6; }
+label[for=correcta] { color: var(--verde); }
+
+/* ---------- Botones (como los del juego: borde y "recorrido" al pulsar) ---------- */
+button, .boton { font: inherit; font-weight: 900; font-size: 15px; color: var(--tinta); cursor: pointer; white-space: nowrap;
+  padding: 10px 16px; background: #fff; border: var(--borde); border-radius: 14px;
+  box-shadow: inset 0 -4px #daeaff, 0 4px var(--tinta); transition: transform .12s; }
+button:enabled:hover, .boton:hover { transform: translateY(-2px); }
+button:enabled:active, .boton:active { transform: translateY(3px); box-shadow: inset 0 3px #152f5930; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+#guardar { width: 100%; margin-top: 20px; font: 400 22px var(--titulo); padding: 12px;
+  background: var(--sol); box-shadow: inset 0 -5px #ffac33, inset 0 4px #fff492, 0 5px var(--tinta); }
+#nueva { background: var(--azul); color: #fff; box-shadow: inset 0 -4px #1346ae, 0 4px var(--tinta); }
+#estado { color: var(--verde); margin-top: 10px; font-weight: 900; }
+
+/* ---------- Ocultar respuestas (para no spoilearse) ---------- */
+#ocultar[aria-pressed=true] { background: var(--tinta); color: #fff; box-shadow: inset 0 -4px #000, 0 4px #0008; }
+/* Borrosas hasta que pinchas en una para editarla */
+.ocultas :is(#correcta, #otras input):not(:focus) { color: transparent; text-shadow: 0 0 9px #152f59aa; }
+.aviso-oculto { display: none; font-size: 13px; color: #6a7f9c; margin-top: 6px; }
+.ocultas .aviso-oculto { display: block; }
+
+/* ---------- Imagen ---------- */
+.opcionFoto { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font: 400 24px var(--titulo); cursor: pointer; }
+#conFoto { width: 24px; height: 24px; accent-color: var(--azul); }
+.auto { margin-bottom: 12px; padding: 12px 14px; border-radius: 16px; background: #fff7cf; border: 2px dashed #e0a800; }
+#vista { display: block; width: 100%; aspect-ratio: 5/3; object-fit: contain; background: #e9f4ff; border: 2.5px solid var(--tinta); border-radius: 16px; margin-top: 12px; }
+#resultados { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+#resultados > div { min-width: 0; text-align: center; }
+#resultados button { width: 100%; padding: 0; overflow: hidden; border-radius: 12px; }
+#resultados img { display: block; width: 100%; height: 92px; object-fit: cover; }
+#resultados button[aria-pressed=true] { outline: 4px solid var(--verde); outline-offset: 2px; }
+#resultados a { font-size: 12px; font-weight: 800; }
+#credito { font-size: 12px; margin: 6px 0; }
+#mensaje { margin: 10px 0 6px; }
+.espacio { margin-top: 16px; }
+.enlaces { gap: 16px; font-size: 14px; }
+
+/* ---------- Pantallas estrechas (móvil o ventana pequeña) ---------- */
+@media (max-width: 820px) {
+  main { grid-template-columns: 1fr; }
+  body { padding: 14px 12px 40px; }
+  section { padding: 16px; border-radius: 22px; }
+  header .titulo-juego { --letra: 28px; }
+  h1 { font-size: 27px; }
+  #resultados { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 480px) {
+  header { gap: 10px; }
+  #ocultar { width: 100%; }
+}
 </style>
-<header><h1>Quiz <strong>Party</strong> · Editor</h1><small id="total"></small></header>
+<header>
+<div class="titulo-juego" role="img" aria-label="Juego Party"></div>
+<div class="cabecera-texto"><h1>Editor del Quiz</h1><small id="total"></small></div>
+<button id="ocultar" type="button" aria-pressed="false">🙈 Ocultar respuestas</button>
+</header>
 <main>
 <section>
 <h2>Banco de preguntas clásicas</h2>
@@ -38,12 +110,13 @@ textarea{resize:vertical;min-height:84px}#guardar{background:#a58aff;color:#1711
 <label for="correcta">Respuesta correcta</label><input id="correcta" required maxlength="50">
 <label>Otras opciones</label>
 <div id="otras"><input aria-label="Alternativa 1" required maxlength="50"><input aria-label="Alternativa 2" required maxlength="50"><input aria-label="Alternativa 3" required maxlength="50"></div>
+<p class="aviso-oculto">Respuestas ocultas: pincha en una para verla y editarla.</p>
 <button id="guardar">Guardar pregunta</button><p role="status" id="estado"></p>
 </form>
 </section>
 <section>
 <label class="opcionFoto"><input id="conFoto" type="checkbox">Con imagen</label>
-<p>Marca la casilla y escribe el título entre ** en el enunciado. Por ejemplo, **Shrek**. La búsqueda automática guarda solo la URL.</p>
+<p class="auto">✨ <b>No hace falta:</b> el juego busca solo la imagen de lo que pongas entre <b>**</b> en el enunciado (p. ej. <b>**Shrek**</b>). Marca la casilla solo si quieres elegir una foto concreta.</p>
 <div id="zonaFoto" hidden>
 <img referrerpolicy="no-referrer" id="vista" alt="Vista previa de la pista" hidden>
 <p id="vacio">La pregunta se puede jugar sin imagen.</p>
@@ -52,7 +125,7 @@ textarea{resize:vertical;min-height:84px}#guardar{background:#a58aff;color:#1711
 <p class="espacio">Usa imágenes propias o autorizadas. Comprueba que la pista no muestre la respuesta.</p>
 <form class="fila espacio" id="busqueda"><input id="termino" placeholder="Lugar, objeto o título" aria-label="Buscar imagen" required maxlength="100"><button>Buscar</button></form>
 <p id="mensaje" role="status">Wikipedia · Commons · Openverse</p>
-<div class="fila"><a id="cine" target="_blank" rel="noreferrer">Buscar en TMDB ↗</a><a id="anime" target="_blank" rel="noreferrer">MyAnimeList ↗</a></div>
+<div class="fila enlaces"><a id="cine" target="_blank" rel="noreferrer">Buscar en TMDB ↗</a><a id="anime" target="_blank" rel="noreferrer">MyAnimeList ↗</a></div>
 <div id="resultados"></div></div>
 </section>
 </main>
@@ -238,6 +311,14 @@ $('editor').onsubmit=async e=>{
   } catch { $('estado').textContent='No se pudo guardar. Comprueba el servidor local.' }
   finally { $('guardar').disabled=false }
 };
+function ocultar(si){
+  document.body.classList.toggle('ocultas', si);
+  $('ocultar').setAttribute('aria-pressed', String(si));
+  $('ocultar').textContent = si ? '👀 Enseñar respuestas' : '🙈 Ocultar respuestas';
+  localStorage.setItem('quiz-editor-ocultas', si ? '1' : '0');
+}
+$('ocultar').onclick=()=>ocultar(!document.body.classList.contains('ocultas'));
+ocultar(localStorage.getItem('quiz-editor-ocultas')==='1');
 banco=await (await fetch('./banco')).json();
 for(const tema of ['Anime','Películas','Cultura general','España']) $('tema').add(new Option(tema));
 listar();

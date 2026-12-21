@@ -24,6 +24,10 @@ app.use((req, res, next) => {
 app.use(express.json({limit:'3mb'}));
 app.get('/', (_, res) => res.sendFile(fileURLToPath(new URL('panel.html', import.meta.url))));
 app.use('/imagenes', express.static(fileURLToPath(new URL('imagenes/', carpeta))));
+// Estilos del juego (letras, colores, cielo) para cuando el editor se abre solo, sin el juego
+const publico = new URL('../public/', import.meta.url);
+app.use('/comun/estilos', express.static(fileURLToPath(new URL('comun/estilos/', publico))));
+app.use('/tele/estilos', express.static(fileURLToPath(new URL('tele/estilos/', publico))));
 app.get('/banco', (_, res) => {
   const propias = leer();
   const base = Object.entries(preguntas).flatMap(([tema, lista]) => lista.map((f, i) => ({
