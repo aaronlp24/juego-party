@@ -1,0 +1,133 @@
+/* =============================================================
+   MÓVIL · ENTRAR  (código de sala, nombre y avatar)
+   Los márgenes automáticos ceden el sitio al teclado.
+   ============================================================= */
+#vista-entrar {
+  /* "safe": centrado, pero si no cabe empieza arriba (así se puede hacer scroll hasta el título) */
+  justify-content: safe center;
+  align-items: center;
+  overflow-y: auto; /* por si el teclado tapa algo en móviles pequeños */
+  padding-block: 16px;
+  align-items: center;
+  overflow-y: auto;
+  padding-top: calc(20px + env(safe-area-inset-top));
+  padding-bottom: calc(30px + env(safe-area-inset-bottom));
+  scroll-padding: 12px;
+}
+.titulo-juego {
+  --letra: min(11.9vw, 8.6dvh, 68px);
+  margin: auto 0 clamp(16px, 2.6dvh, 30px);
+}
+.subtitulo {
+  text-align: center;
+  width: min(80%, 330px);
+  font-size: clamp(1.05rem, 4.65vw, 1.3rem);
+  font-weight: 900;
+  text-wrap: balance;
+  margin-bottom: clamp(12px, 2.3dvh, 24px);
+}
+.form-entrar {
+  --alto-amigos: min(34vw, 16dvh, 146px);
+  flex: none;
+  position: relative;
+  width: min(90%, 418px);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: var(--alto-amigos) 0 auto;
+  background: white;
+  border-radius: 28px;
+  border: var(--borde);
+  padding: clamp(18px, 3.2dvh, 30px) clamp(18px, 5.7vw, 28px) clamp(26px, 4dvh, 36px);
+  box-shadow: inset 0 -7px #dceeff, var(--relieve);
+}
+.form-entrar::before {
+  content: "";
+  position: absolute;
+  height: var(--alto-amigos);
+  inset: auto 0 calc(100% + 3px);
+  background: var(--amigos) center top / auto 116% no-repeat;
+  pointer-events: none;
+}
+.form-entrar label { font-size: 1.125rem; font-weight: 950; }
+.form-entrar .input-codigo {
+  text-align: center;
+  font: 400 2.35rem/1.1 var(--titulo);
+  text-transform: uppercase;
+  letter-spacing: .28em;
+  padding: 11px 0 11px .28em;
+  color: var(--azul);
+  margin-bottom: 11px;
+}
+#boton-entrar { margin-top: 16px; }
+#boton-entrar::after {
+  content: "";
+  display: inline-block;
+  margin-left: .5em;
+  width: .78em;
+  height: .78em;
+  vertical-align: -.05em;
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 12H20M13 5L20 12 13 19" fill="none" stroke="%23152f59" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>') center / contain no-repeat;
+}
+.error { color: var(--error); margin-top: 12px; font-size: 1.05rem; text-align: center; }
+.error:empty { display: none; }
+@media (max-height: 650px) {
+  .form-entrar { --alto-amigos: 12dvh; gap: 5px; padding-block: 15px 25px; }
+  .form-entrar .input-codigo { padding-block: 7px; margin-bottom: 6px; }
+  .titulo-juego { margin-bottom: 10px; }
+  .subtitulo { margin-bottom: 10px; }
+  #boton-entrar { margin-top: 10px; }
+}
+@media (max-height: 520px) {
+  .form-entrar { --alto-amigos: 0px; }
+  #vista-entrar { padding-block: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-bottom)); }
+  .titulo-juego { --letra: min(10vw, 7dvh); margin-bottom: 5px; }
+  .subtitulo { font-size: 1rem; width: 94%; margin-bottom: 6px; }
+}
+@media (orientation: landscape) and (max-height: 560px) and (min-width: 510px) {
+  #vista-entrar {
+    display: grid;
+    grid-template-columns: 44% 56%;
+    grid-template-rows: 1fr 1fr;
+    justify-items: center;
+    padding-block: calc(12px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-bottom));
+  }
+  .titulo-juego { --letra: 5vw; align-self: end; margin-top: 0; }
+  .subtitulo { align-self: start; }
+  .form-entrar { --alto-amigos: 0px; grid-area: 1 / 2 / 3; margin: auto; }
+}
+
+/* Al entrar: rejilla con todos los avatares para elegir uno */
+.selector-avatar {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+.opcion-avatar {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid transparent;
+  opacity: 0.55;
+  transition: transform 0.12s, opacity 0.12s;
+}
+.opcion-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.opcion-avatar.elegido {
+  opacity: 1;
+  border-color: #fff;
+  transform: scale(1.12);
+  box-shadow: 0 0 0 3px var(--mi-color);
+}
+
+
+@media (max-height: 390px) {
+  .form-entrar input { padding-block: 7px; }
+  .form-entrar .boton-grande { min-height: 50px; padding-block: 7px; }
+}

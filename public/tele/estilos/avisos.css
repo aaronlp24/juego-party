@@ -1,0 +1,30 @@
+/* =============================================================
+   TELE · AVISOS que salen por encima de todo
+   (errores arriba; "Reconectando…" abajo a la derecha)
+   ============================================================= */
+.aviso-error, .aviso-conexion {
+  position: fixed;
+  z-index: 100;
+  padding: 1.6rem 2.5rem;
+  border-radius: 2rem;
+  color: #fff;
+  background: var(--tinta);
+  box-shadow: var(--relieve);
+}
+.aviso-error {
+  top: 2vh;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90vw;
+  background: #b8173c;
+  font-size: 3vh;
+  font-weight: 800;
+  cursor: pointer;
+  animation: aparecer 0.3s ease;
+}
+.aviso-conexion {
+  bottom: 2rem;
+  right: 2vw;
+  font-size: 2.6vh;
+  font-weight: 700;
+}

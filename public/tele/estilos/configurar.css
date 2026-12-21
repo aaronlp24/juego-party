@@ -1,0 +1,98 @@
+/* =============================================================
+   TELE · CONFIGURAR PARTIDA  (lo pinta tele/configuracion.js)
+   ============================================================= */
+.fase[data-fase="CONFIGURAR"] { justify-content: flex-start; gap: 1.7vh; padding: 3vh 4vw 4vh; }
+.fase[data-fase="CONFIGURAR"] .titulo-fase { font: 400 min(5.5vh,6vw)/1.1 var(--titulo); text-shadow: 0 .08em var(--tinta); margin: 0; }
+#boton-config-listo { font-size: 3vh; padding: 1vh 6vh; }
+#resumen-config-configurar { font-size: min(2.2vh,2.6vw); margin: 0; background: #fffe; padding: .7vh 2vh; }
+.configurador {
+  --letra: min(2.5vh, 3vw);
+  display: flex;
+  flex-direction: column;
+  gap: 2vh;
+  width: min(100%, 136vh);
+  flex: 1;
+  min-height: 0;
+  text-align: left;
+}
+/* Menú de arriba (Partida / Minijuegos) */
+.config-menu { display: flex; align-items: center; justify-content: center; gap: 1vh; }
+.configurador .config-menu { align-self: center; padding: .55vh; border-radius: 4vh; background: #ffffffa8; }
+.config-menu .segmento { border-color: transparent; min-width: min(23vh,39vw); }
+.config-opciones, .config-columna {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.4vh;
+  flex: 1;
+}
+.config-opciones { max-width: 110vh; width: 100%; align-self: center; }
+.config-bloque, .config-minijuego {
+  background: #fff;
+  border: var(--borde);
+  box-shadow: inset 0 -.5rem #d8ebff, 0 .38rem var(--tinta);
+  border-radius: 2.2vh;
+  padding: 1.6vh 2vh;
+}
+.config-bloque {
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  align-items: center;
+  gap: .7vh;
+  min-height: 8.4vh;
+}
+.configurador h3 { margin: 0; font: 400 var(--letra) var(--titulo); }
+.config-bloque .casilla, .config-limite { grid-column: 2; }
+.config-limite { color: #995000; font-size: min(1.95vh,2.4vw); }
+.segmentos { display: flex; gap: .7vh; }
+.segmento {
+  font: inherit;
+  font-size: min(2.3vh,2.65vw);
+  font-weight: 800;
+  padding: .95vh min(1.7vh,1.3vw);
+  border-radius: 4vh;
+  border: .25rem solid var(--tinta);
+  box-shadow: inset 0 -.3rem #daeaff;
+  background: white;
+  color: var(--tinta);
+  cursor: pointer;
+}
+.segmento:hover { background: #e1f4ff; }
+.segmento.elegido { background: var(--azul); color: white; box-shadow: inset 0 -.3rem #1346ae; }
+.segmento:disabled { opacity: .4; cursor: default; }
+.casilla, .config-minijuego label { display: flex; align-items: center; gap: 1.2vh; cursor: pointer; font-size: min(2.2vh,2.65vw); }
+.configurador input { width: 2.7vh; height: 2.7vh; accent-color: var(--azul); flex: none; cursor: pointer; margin: 0; }
+/* Pestaña de minijuegos */
+.config-cabecera-juegos { display: flex; align-items: center; gap: 1vh; }
+.config-cabecera-juegos h3 { margin-right: auto; }
+.config-cabecera-juegos button { font-size: min(2vh,2.6vw); padding: .75vh 1.7vh; }
+.config-grupos { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2vw; }
+.config-grupo .config-cabecera-juegos { min-height: 4.8vh; margin-bottom: 1vh; color: var(--tinta); }
+.config-grupo .segmento { padding: 0 1.3vh; font-size: 2.7vh; }
+.config-minijuegos { display: grid; gap: 1vh; padding: 0; margin: 0; list-style: none; }
+.config-minijuego { min-height: 9.6vh; display: flex; flex-direction: column; gap: .4vh; justify-content: center; padding: 1vh 1.4vh; }
+.config-minijuego.apagado label, .config-minijuego.apagado .config-insignias { opacity: .65; }
+.config-editar-quiz {
+  align-self: flex-start;
+  background: var(--sol);
+  color: var(--tinta);
+  font-size: min(2vh,2.65vw);
+  font-weight: 800;
+  padding: .65vh 1.4vh;
+  border-radius: 1.4vh;
+  text-decoration: none;
+}
+.config-editar-quiz:hover, .config-editar-quiz:focus-visible { background: #fff2a4; }
+.config-nombre { font-size: var(--letra); font-weight: 800; }
+.config-insignias { display: flex; flex-wrap: wrap; gap: .7vh; }
+.insignia { font-size: min(1.85vh,2.25vw); color: var(--tinta); }
+.insignia-autor { opacity: .8; }
+.config-motivo { font-size: min(1.9vh,2.4vw); color: #a32635; }
+
+@media (max-aspect-ratio: 3/4) {
+  .config-bloque { grid-template-columns: 1fr; padding: 1vh 1.5vh; }
+  .config-bloque .casilla, .config-limite { grid-column: 1; }
+  .config-grupo .config-cabecera-juegos { gap: .4vw; }
+  .config-grupo .segmento { padding: 0 1vw; }
+  .configurador input { width: 3.6vw; height: 3.6vw; }
+}

@@ -1,0 +1,49 @@
+/* =============================================================
+   TELE · JUGANDO
+   El minijuego ocupa toda la pantalla. Encima va el HUD: la barra
+   pequeña de arriba con los mensajes (ctx.mensaje) y las cuentas
+   atrás (ctx.cuentaAtras).
+   ============================================================= */
+
+/* Durante la ronda se mantienen las unidades del minijuego y el HUD usa vh. */
+html:has(body[data-fase="JUGANDO"]) { font-size: 100%; }
+body[data-fase="JUGANDO"] .boton-sonido {
+  top: 2vh;
+  width: 7vh;
+  font-size: 3.3vh;
+  border-width: .35vh;
+  box-shadow: 0 .4vh var(--tinta);
+}
+body[data-fase="JUGANDO"] .boton-sonido:not(:hover, :focus-visible) { opacity: .35; }
+
+.fase[data-fase="JUGANDO"] {
+  overflow: hidden;
+  padding: 0;
+  background: #142a50;
+  color: white;
+  font: 2.6vh system-ui, sans-serif;
+}
+#contenedor-minijuego { position: absolute; inset: 0; overflow: hidden; }
+
+/* HUD: pequeño, arriba, encima del minijuego, sin bloquear clics */
+#hud {
+  position: absolute;
+  top: 1.5vh;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+#hud-mensaje:empty, #hud-cuentas:empty { display: none; }
+#hud-mensaje, .hud-cuenta {
+  font: 1000 3vh Nunito, sans-serif;
+  white-space: nowrap;
+  background: #132849e8;
+  border-radius: 1.8rem;
+  padding: .7vh 2vh;
+}
+#hud-cuentas { display: flex; gap: 1vh; }
+.hud-cuenta.urgente { background: #c71642; box-shadow: 0 0 2vh #ff4757; }

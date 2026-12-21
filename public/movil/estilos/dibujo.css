@@ -1,0 +1,83 @@
+/* =============================================================
+   MANDO "dibujo". Todo el lienzo sigue disponible para el puntero.
+   ============================================================= */
+.papel-dibujo {
+  position: relative;
+  width: min(98cqw, 97cqh);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 13px;
+  box-shadow: 0 0 0 3px var(--tinta), 0 6px var(--tinta);
+}
+.papel-dibujo canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+.papel-dibujo.bloqueado canvas { filter: brightness(.7); cursor: default; }
+.aviso-dibujo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: 90%;
+  background: var(--tinta);
+  padding: 12px;
+  color: white;
+  font-size: clamp(1.2rem, 5vmin, 1.8rem);
+  border-radius: 16px;
+  text-align: center;
+  pointer-events: none;
+}
+.herramientas-dibujo { container-type: inline-size; flex: none; display: flex; flex-direction: column; gap: 9px; }
+.fila-colores, .fila-acciones { display: grid; gap: 6px; }
+.fila-colores { grid-template-columns: repeat(auto-fit, minmax(27px, 1fr)); }
+.boton-color {
+  aspect-ratio: 1;
+  max-height: 50px;
+  border-radius: 50%;
+  border-width: 2px;
+  font-size: 1.1rem;
+}
+@container (width < 324px) {
+  .fila-colores:has(> :nth-child(10):last-child) { grid-template-columns: repeat(5, 1fr); justify-items: center; }
+  .boton-color { width: min(100%, 36px); }
+}
+.boton-color.elegido { box-shadow: 0 0 0 2px white, 0 0 0 4px var(--tinta); }
+.fila-acciones { grid-template-columns: repeat(5, 1fr); }
+.boton-herramienta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+  border-radius: 14px;
+  font-size: 1.4rem;
+}
+.boton-herramienta.elegido { background: var(--sol); }
+.punto-grosor { display: block; border-radius: 50%; box-shadow: 0 0 0 2px #fff; }
+.boton-enviar-dibujo { height: clamp(60px, 10dvh, 90px); font-size: clamp(1.4rem, 7vmin, 2rem); }
+
+/* En horizontal: lienzo a la izquierda y herramientas a la derecha */
+@media (orientation: landscape) {
+  .mando-dibujo {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 42%);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .mando-dibujo .mando-titulo {
+    grid-area: 1 / 1 / 2 / -1;
+    margin-bottom: 0;
+  }
+  .mando-dibujo { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .mando-dibujo .zona-dibujo { grid-area: 2 / 1 / 4; }
+  .mando-dibujo .herramientas-dibujo { grid-area: 2 / 2; align-self: center; }
+  .mando-dibujo .boton-enviar-dibujo { grid-area: 3 / 2; }
+}
+@media (max-height: 390px) {
+  .boton-herramienta { height: 36px; }
+  .boton-color { max-height: 34px; }
+  .boton-enviar-dibujo { min-height: 45px; height: 46px; }
+}
