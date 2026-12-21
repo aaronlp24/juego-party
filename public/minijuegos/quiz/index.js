@@ -57,6 +57,7 @@ export default {
         .quiz {height:100%; display:grid; align-content:center; justify-items:center;
           gap:2vh; padding-top:5vh; text-align:center; color:white; background:radial-gradient(ellipse at top,#49278a,#111330 85%)}
         .quiz h2 {max-width:90vw; margin:0; font-size:min(5.7vh,5vw); line-height:1.15; text-wrap:balance}
+        .quiz h2 strong {color:#ffdc69; font-weight:900; text-shadow:0 .12em .5em #ffb00030}
         .quiz section {width:86vw; display:grid; grid-template-columns:1fr 1fr; gap:2vh}
         .quiz article {display:flex; align-items:center; gap:2vh; padding:2vh; min-height:12vh;
           font-size:min(4vh,3vw); font-weight:900; border-radius:2.5vh; text-align:left;
@@ -97,7 +98,15 @@ export default {
     const votacion = this.numero === 0;
     const mensaje = votacion ? 'Vota un tema' : `${this.tema} · ${this.numero}/5`;
     this.ctx.mensaje(votacion ? mensaje : mensaje + " · " + this.ficha.tipo);
-    this.panel.querySelector('h2').textContent = titulo;
+    // Los títulos entre ** se resaltan sin interpretar HTML del editor.
+    const enunciado = this.panel.querySelector('h2');
+    enunciado.replaceChildren();
+    titulo.split(/\*\*([^*]+)\*\*/).forEach((parte, i) => {
+      if (i % 2 === 0) return enunciado.append(parte);
+      const obra = document.createElement('strong');
+      obra.textContent = parte;
+      enunciado.append(obra);
+    });
     const rejilla = this.panel.querySelector('section');
     rejilla.replaceChildren();
     opciones.forEach((texto, i) => {

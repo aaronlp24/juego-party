@@ -3,10 +3,10 @@
 export const extras = {
   Anime: {
     visuales: [
-      ['¿Qué mecánica de Resembool repara este tipo de prótesis a Edward?', '🦾', 'Winry', 'Riza', 'Izumi', 'Olivier'],
-      ['¿Cómo se llama el local favorito de Naruto para comer esto?', '🍜', 'Ichiraku', 'Baratie', 'Yukihira', 'Anteiku'],
-      ['En One Piece, ¿quién le entrega a Luffy su versión de este objeto?', '👒', 'Shanks', 'Roger', 'Ace', 'Garp'],
-      ['¿Qué instituto representa Hinata en el anime de este deporte?', '🏐', 'Karasuno', 'Nekoma', 'Aoba Jōsai', 'Shiratorizawa'],
+      ['En **Fullmetal Alchemist**, ¿qué mecánica de Resembool repara este tipo de prótesis a Edward?', '🦾', 'Winry', 'Riza', 'Izumi', 'Olivier'],
+      ['En **Naruto**, ¿cómo se llama el local donde el protagonista suele comer esto?', '🍜', 'Ichiraku', 'Baratie', 'Yukihira', 'Anteiku'],
+      ['En **One Piece**, ¿quién le entrega a Luffy su versión de este objeto?', '👒', 'Shanks', 'Roger', 'Ace', 'Garp'],
+      ['En **Haikyū!!**, ¿qué instituto representa Hinata?', '🏐', 'Karasuno', 'Nekoma', 'Aoba Jōsai', 'Shiratorizawa'],
     ],
     emojis: [
       ['📻 ⏳ 🍌 🧪', 'Steins;Gate', 'Erased', 'Dr. Stone', 'Tokyo Revengers'],
@@ -14,32 +14,32 @@ export const extras = {
     ],
     frase: [
       ['¿Con qué hermanos asocias el principio del «intercambio equivalente»?', 'Elric', 'Uchiha', 'Zoldyck', 'Kamado'],
-      ['¿Quién declara que será el dios del nuevo mundo en Death Note?', 'Light', 'Mikami', 'Mello', 'Near'],
+      ['¿Quién declara que será el dios del nuevo mundo en **Death Note**?', 'Light', 'Mikami', 'Mello', 'Near'],
     ],
     binaria: [
-      ['En Naruto, Minato fue el cuarto Hokage.', true],
-      ['En Dragon Ball Z, Goku aprende la teletransportación en Namek.', false],
+      ['En **Naruto**, Minato fue el cuarto Hokage.', true],
+      ['En **Dragon Ball Z**, Goku aprende la teletransportación en Namek.', false],
     ],
     memoria: ['🍜', '🍙', '🍥', '🍣', '🥟', '🍱'],
   },
   Películas: {
     visuales: [
-      ['¿Cómo se llama el barco que sale a cazar a este animal en la película de Spielberg?', '🦈', 'Orca', 'Pequod', 'Nautilus', 'Poseidón'],
-      ['¿Quién roba los embriones de estas criaturas en el parque de Hammond?', '🦖', 'Dennis Nedry', 'Ian Malcolm', 'Alan Grant', 'Ray Arnold'],
-      ['En Coco, ¿de quién era originalmente el instrumento que Miguel toma del mausoleo?', '🎸', 'Héctor', 'Ernesto', 'Miguel', 'Julio'],
-      ['En la película de Pixar donde esto hace volar una casa, ¿cuál es el destino?', '🎈', 'Cataratas Paraíso', 'Cataratas del Iguazú', 'Salto Ángel', 'Cataratas Victoria'],
+      ['En **Tiburón**, ¿cómo se llama el barco que sale a cazar a este animal?', '🦈', 'Orca', 'Pequod', 'Nautilus', 'Poseidón'],
+      ['En **Jurassic Park**, ¿quién roba los embriones de estas criaturas?', '🦖', 'Dennis Nedry', 'Ian Malcolm', 'Alan Grant', 'Ray Arnold'],
+      ['En **Coco**, ¿de quién era originalmente el instrumento que Miguel toma del mausoleo?', '🎸', 'Héctor', 'Ernesto', 'Miguel', 'Julio'],
+      ['En **Up**, ¿a qué lugar quiere llevar Carl su casa?', '🎈', 'Cataratas Paraíso', 'Cataratas del Iguazú', 'Salto Ángel', 'Cataratas Victoria'],
     ],
     emojis: [
       ['🧼 ✊ 🏢 💥', 'El club de la lucha', 'Snatch', 'American Psycho', 'Trainspotting'],
       ['📷 📝 🧠 🔙', 'Memento', 'Shutter Island', 'Origen', 'El efecto mariposa'],
     ],
     frase: [
-      ['¿Quién pronuncia «Yo he visto cosas que vosotros no creeríais» en Blade Runner?', 'Roy Batty', 'Deckard', 'Tyrell', 'Gaff'],
-      ['¿Quién le dice a Neo que no hay cuchara en Matrix?', 'Un niño', 'Morfeo', 'El Oráculo', 'Trinity'],
+      ['¿Quién pronuncia «Yo he visto cosas que vosotros no creeríais» en **Blade Runner**?', 'Roy Batty', 'Deckard', 'Tyrell', 'Gaff'],
+      ['¿Quién le dice a Neo que no hay cuchara en **Matrix**?', 'Un niño', 'Morfeo', 'El Oráculo', 'Trinity'],
     ],
     binaria: [
-      ['Alien, el octavo pasajero y Aliens, el regreso tuvieron el mismo director.', false],
-      ['El retorno del rey ganó los once Óscar a los que estaba nominada.', true],
+      ['**Alien, el octavo pasajero** y **Aliens, el regreso** tuvieron el mismo director.', false],
+      ['**El retorno del rey** ganó los once Óscar a los que estaba nominada.', true],
     ],
     memoria: ['🎞️', '🎬', '📽️', '🎥', '📺', '📷'],
   },

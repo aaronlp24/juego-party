@@ -27,7 +27,7 @@ textarea{resize:vertical;min-height:84px}#guardar{background:#a58aff;color:#1711
 <div class="fila"><select id="tema" aria-label="Tema"></select><button id="nueva">+ Nueva</button></div>
 <label for="lista">Pregunta del banco</label><select id="lista"></select>
 <form id="editor">
-<label for="texto">Enunciado</label><textarea id="texto" maxlength="150" required></textarea>
+<label for="texto">Enunciado · Usa **título** para destacarlo en dorado</label><textarea id="texto" maxlength="150" required></textarea>
 <label for="correcta">Respuesta correcta</label><input id="correcta" required maxlength="50">
 <label>Otras opciones</label>
 <div id="otras"><input aria-label="Alternativa 1" required maxlength="50"><input aria-label="Alternativa 2" required maxlength="50"><input aria-label="Alternativa 3" required maxlength="50"></div>
@@ -68,7 +68,7 @@ function elegir() {
   $('estado').textContent = '';
 }
 function listar(id) {
-  const opciones = banco.filter(f=>f.tema===$('tema').value).map(f=>new Option((f.imagen?'▣ ':'')+f.datos[0],f.id));
+  const opciones = banco.filter(f=>f.tema===$('tema').value).map(f=>new Option((f.imagen?'▣ ':'')+f.datos[0].replaceAll('**',''),f.id));
   $('lista').replaceChildren(new Option('Nueva pregunta',''),...opciones);
   $('lista').value = id ?? opciones[0]?.value ?? '';
   $('total').textContent = banco.length + ' preguntas';
