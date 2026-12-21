@@ -12,21 +12,22 @@ import { COLORES } from '/comun/colores.js';
 // Cada tipo de pantalla que puede mandar la tele tiene su archivo
 // en /movil/mandos/<tipo>.js.
 //
-// CÓMO AÑADIR UN TIPO NUEVO (por ejemplo "dibujo"):
-//   1. Crea public/movil/mandos/dibujo.js con:
+// CÓMO AÑADIR UN TIPO NUEVO:
+//   1. Crea public/movil/mandos/<tipo>.js con:
 //        export default function (contenedor, pantalla, enviar) {
 //          // ...crea tus elementos dentro de "contenedor"...
 //          return { destruir() { /* quita intervalos, listeners... */ } };
 //        }
-//   2. Impórtalo aquí arriba:   import dibujo from './mandos/dibujo.js';
-//   3. Añádelo al objeto MANDOS: { espera, botones, texto, joystick, dibujo }
+//   2. Impórtalo aquí arriba:   import miMando from './mandos/mi-mando.js';
+//   3. Añádelo al objeto MANDOS: { espera, botones, ..., miMando }
 //   4. Apúntalo en la tabla de mandos de CLAUDE.md (¡avisa al grupo!).
 import espera from './mandos/espera.js';
 import botones from './mandos/botones.js';
 import texto from './mandos/texto.js';
 import joystick from './mandos/joystick.js';
+import dibujo from './mandos/dibujo.js';
 
-const MANDOS = { espera, botones, texto, joystick };
+const MANDOS = { espera, botones, texto, joystick, dibujo };
 
 // ---------- Elementos de la página ----------
 const vistaEntrar = document.getElementById('vista-entrar');
