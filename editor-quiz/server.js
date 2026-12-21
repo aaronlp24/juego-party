@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { preguntas } from '../public/minijuegos/quiz/preguntas.js';
 
-const app = express();
+export const app = express();
 const puerto = 39473;
 const host = '127.0.0.1:' + puerto;
 const carpeta = new URL('../public/minijuegos/quiz/', import.meta.url);
@@ -13,7 +13,9 @@ const archivo = new URL('personalizadas.json', carpeta);
 const leer = () => JSON.parse(readFileSync(archivo, 'utf8'));
 
 app.use((req, res, next) => {
-  if (req.headers.host !== host || (req.headers.origin && req.headers.origin !== 'http://' + host)) return res.sendStatus(403);
+  const local = ['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
+  if (!local || !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host)) return res.sendStatus(403);
+  if (req.headers.origin && req.headers.origin !== 'http://' + req.headers.host) return res.sendStatus(403);
   res.set({ 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff' });
   next();
 });
@@ -36,6 +38,7 @@ app.get('/buscar', async (req, res) => {
     const url = new URL('https://api.openverse.org/v1/images/');
     url.search = new URLSearchParams({ q, license:'cc0,pdm', page_size: '12', mature:'false' });
     const respuesta = await fetch(url, { signal: AbortSignal.timeout(10000) });
+    if (respuesta.status === 429) return res.status(429).json({error:'Límite de Openverse alcanzado. Puedes subir una imagen local.'});
     if (!respuesta.ok) throw Error();
     const { results } = await respuesta.json();
     res.json(results.filter(r => ['cc0','pdm'].includes(r.license)).map(r => ({
@@ -58,7 +61,7 @@ app.get('/foto/:id', async (req,res) => {
 });
 
 app.post('/guardar', (req,res) => {
-  if (req.headers.origin !== 'http://' + host || !req.is('application/json')) return res.sendStatus(403);
+  if (req.headers.origin !== 'http://' + req.headers.host || !req.is('application/json')) return res.sendStatus(403);
   const {id, tema, datos, foto, fuente} = req.body;
   const error = texto => res.status(400).json({error:texto});
   if (!Object.hasOwn(preguntas,tema) || !Array.isArray(datos) || datos.length !== 5 ||
@@ -86,4 +89,4 @@ app.post('/guardar', (req,res) => {
   renameSync(temporal, archivo);
   res.json(ficha);
 });
-app.listen(puerto,'127.0.0.1',() => console.log('Editor del quiz en http://' + host));
+if (process.argv[1] === fileURLToPath(import.meta.url)) app.listen(puerto,'127.0.0.1',() => console.log('Editor del quiz en http://' + host));

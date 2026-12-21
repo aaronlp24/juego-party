@@ -66,7 +66,7 @@ export function infoMinijuego(modulo) {
 // Devuelve null si SÍ, o un texto que explica por qué NO.
 export function motivoNoCompatible(modulo, numJugadores, config) {
   const info = infoMinijuego(modulo);
-  if (numJugadores < info.min) return `Necesita al menos ${info.min} jugadores`;
+  if (numJugadores < info.min) return `Necesita al menos ${info.min} ${info.min === 1 ? "jugador" : "jugadores"}`;
   if (numJugadores > info.max) return `Es para ${info.max} jugadores como mucho`;
   if (config.modo === 'individual' && info.equipos === 'solo') return 'Solo se juega por equipos';
   if (config.modo === 'equipos') {
@@ -118,12 +118,22 @@ export function resumenConfig(config, numJugables, numJugadores, numActivados) {
 // =============================================================
 export function pintarConfigurador(raiz, { minijuegos, numJugadores, config, alCambiar }) {
   const cambiar = (cambios) => alCambiar({ ...config, ...cambios });
-  // Recordamos dónde estaba el scroll de cada columna para que no salte arriba al repintar
-  const scrolls = [...raiz.children].map((c) => c.scrollTop);
+  // El cambio de pestaña no cambia las preferencias de la partida.
+  const juegos = raiz.dataset.vista === 'juegos';
+  function navegar(vista, pagina = 0) {
+    raiz.dataset.vista = vista;
+    raiz.dataset.pagina = pagina;
+    pintarConfigurador(raiz, { minijuegos, numJugadores, config, alCambiar });
+  }
   raiz.replaceChildren();
+  const menu = segmentos([
+    { valor: 'partida', texto: '🎲 Partida' },
+    { valor: 'juegos', texto: '🧩 Minijuegos' },
+  ], juegos ? 'juegos' : 'partida', vista => navegar(vista));
+  menu.classList.add('config-menu');
+  raiz.append(menu);
 
-  // ---------------- Columna izquierda: opciones ----------------
-  const opciones = crear('div', 'config-columna');
+  const opciones = crear('div', 'config-opciones');
 
   opciones.append(bloque('Modo de juego',
     segmentos(
@@ -144,26 +154,38 @@ export function pintarConfigurador(raiz, { minijuegos, numJugadores, config, alC
         config.formarEquipos,
         (formarEquipos) => cambiar({ formarEquipos }),
       ),
-      casilla('Incluir minijuegos individuales (tu equipo gana la media de sus jugadores)',
+      casilla('Incluir individuales · puntúa la media del equipo',
         config.individualesEnEquipos, (individualesEnEquipos) => cambiar({ individualesEnEquipos })),
     ));
   }
 
+  const disponibles = minijuegos.filter(({ carpeta, modulo }) =>
+    !config.desactivados.includes(carpeta) && (!numJugadores || !motivoNoCompatible(modulo, numJugadores, config))
+  ).length;
   opciones.append(bloque('Rondas',
     segmentos(OPCIONES_RONDAS.map((n) => ({ valor: n, texto: n === 0 ? 'Todos' : String(n) })), config.rondas,
       (rondas) => cambiar({ rondas })),
+    ...(config.rondas > disponibles ? [crear('small', 'config-limite', 'Se jugarán hasta ' + disponibles + ' según los minijuegos disponibles.')] : []),
   ));
 
   opciones.append(bloque('Extras',
     casilla('⭐ La última ronda vale el doble', config.finalDoble, (finalDoble) => cambiar({ finalDoble })),
   ));
 
-  // ---------------- Columna derecha: minijuegos ----------------
+  if (!juegos) {
+    raiz.append(opciones);
+    return;
+  }
+
+  // Cuatro juegos por página para que se vean las acciones desde el sofá.
+  const porPagina = 4;
+  const paginas = Math.max(1, Math.ceil(minijuegos.length / porPagina));
+  const pagina = Math.min(Number(raiz.dataset.pagina || 0), paginas - 1);
   const columnaJuegos = crear('div', 'config-columna');
   const activos = minijuegos.filter((m) => !config.desactivados.includes(m.carpeta));
 
   const cabecera = crear('div', 'config-cabecera-juegos');
-  const titulo = crear('h3', '', `Minijuegos (${activos.length} de ${minijuegos.length})`);
+  const titulo = crear('h3', '', `${activos.length} de ${minijuegos.length} activos`);
   const todos = crear('button', 'boton boton-pequeno', 'Todos');
   todos.addEventListener('click', () => cambiar({ desactivados: [] }));
   const ninguno = crear('button', 'boton boton-pequeno', 'Ninguno');
@@ -171,7 +193,7 @@ export function pintarConfigurador(raiz, { minijuegos, numJugadores, config, alC
   cabecera.append(titulo, todos, ninguno);
 
   const lista = crear('ul', 'config-minijuegos');
-  for (const { carpeta, modulo } of minijuegos) {
+  for (const { carpeta, modulo } of minijuegos.slice(pagina * porPagina, (pagina + 1) * porPagina)) {
     const info = infoMinijuego(modulo);
     const activo = !config.desactivados.includes(carpeta);
     const motivo = motivoNoCompatible(modulo, numJugadores, config);
@@ -199,14 +221,31 @@ export function pintarConfigurador(raiz, { minijuegos, numJugadores, config, alC
     if (modulo.autor) insignias.append(crear('span', 'insignia insignia-autor', `✏️ ${modulo.autor}`));
 
     li.append(etiqueta, insignias);
-    if (activo && motivo) li.append(crear('div', 'config-motivo', `⚠️ Ahora no saldrá: ${motivo}`));
+    if (carpeta === 'quiz' && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+      const editar = crear('a', 'config-editar-quiz', '✏️ Editar preguntas');
+      editar.href = '/editor-quiz/';
+      editar.target = '_blank';
+      editar.rel = 'noopener';
+      li.append(editar);
+    }
+    if (activo && motivo && numJugadores > 0) li.append(crear('div', 'config-motivo', `⚠️ ${motivo}`));
     lista.append(li);
   }
   if (minijuegos.length === 0) lista.append(crear('li', 'config-motivo', 'No hay minijuegos que funcionen.'));
 
   columnaJuegos.append(cabecera, lista);
-  raiz.append(opciones, columnaJuegos);
-  [opciones, columnaJuegos].forEach((columna, i) => { columna.scrollTop = scrolls[i] || 0; });
+  if (paginas > 1) {
+    const pie = crear('div', 'config-paginas');
+    const anterior = crear('button', 'segmento', '← Anterior');
+    const siguiente = crear('button', 'segmento', 'Siguiente →');
+    anterior.disabled = pagina === 0;
+    siguiente.disabled = pagina === paginas - 1;
+    anterior.onclick = () => navegar('juegos', pagina - 1);
+    siguiente.onclick = () => navegar('juegos', pagina + 1);
+    pie.append(anterior, crear('span', '', (pagina + 1) + ' / ' + paginas), siguiente);
+    columnaJuegos.append(pie);
+  }
+  raiz.append(columnaJuegos);
 }
 
 // ---------------- Piezas pequeñas para pintar ----------------
@@ -230,6 +269,7 @@ function segmentos(opciones, actual, alElegir) {
   for (const { valor, texto } of opciones) {
     const boton = crear('button', 'segmento', texto);
     boton.classList.toggle('elegido', valor === actual);
+    boton.setAttribute('aria-pressed', String(valor === actual));
     boton.addEventListener('click', () => alElegir(valor));
     fila.append(boton);
   }

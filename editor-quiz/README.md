@@ -1,6 +1,6 @@
 # Editor de Quiz Party
 
-Desde la raíz del proyecto con las dependencias instaladas, ejecuta `node --use-system-ca editor-quiz/server.js` (Node 26) y abre http://127.0.0.1:39473/. El servidor del juego se inicia por separado con `npm start`.
+Al iniciar el juego con `npm start`, abre la tele en localhost y entra en **Configurar partida → Minijuegos → Quiz Party → Editar preguntas**. El panel se abre en una pestaña aparte en `/editor-quiz/`. Solo se permite editar desde el propio PC. También se puede iniciar de forma independiente con `node --use-system-ca editor-quiz/server.js` (Node 26) en http://127.0.0.1:39473/.
 
 El panel edita las preguntas clásicas de las cuatro temáticas. Escribe la respuesta correcta primero. El juego mezcla las opciones. Openverse busca recursos CC0 y de dominio público. Comprueba la fuente y el contenido antes de guardar. TMDB y MyAnimeList abren búsquedas externas. Importa archivos propios o autorizados desde el equipo.
 

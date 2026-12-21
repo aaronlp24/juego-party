@@ -507,103 +507,103 @@ body {
 .resumen-config:empty { display: none; }
 
 /* ---------------------- Configurar partida ---------------------- */
-.fase[data-fase="CONFIGURAR"] { justify-content: flex-start; }
+.fase[data-fase="CONFIGURAR"] { gap: 1.7vh; padding: 3vh 4vw 4vh; }
+.fase[data-fase="CONFIGURAR"] .titulo-fase { font-size: min(5vh,6vw); margin: 0; }
+#boton-config-listo { font-size: 3vh; padding: 1vh 6vh; }
+#resumen-config-configurar { font-size: min(2.2vh,2.6vw); margin: 0; }
 .configurador {
-  display: grid;
-  grid-template-columns: 1fr 1.3fr;
-  gap: 3vw;
-  width: 100%;
-  max-width: 170vh;
+  --letra: min(2.5vh, 3vw);
+  display: flex;
+  flex-direction: column;
+  gap: 2vh;
+  width: min(100%, 126vh);
   flex: 1;
   min-height: 0;
   text-align: left;
 }
-.config-columna {
-  display: flex;
-  flex-direction: column;
-  gap: 2vh;
-  min-height: 0;
-  overflow: auto;
+.config-menu, .config-paginas { display:flex; align-items:center; justify-content:center; gap:1vh; }
+.configurador .config-menu { align-self:center; padding:.55vh; border-radius:4vh; background:#140e466b; }
+.config-menu .segmento { border-color:transparent; min-width:min(23vh,39vw); }
+.config-opciones, .config-columna {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:1.4vh;
+  flex:1;
+}
+.config-opciones { max-width:110vh; width:100%; align-self:center; }
+.config-bloque, .config-minijuego {
+  background:#ffffff10;
+  border:.2vh solid #ffffff27;
+  border-radius:2.2vh;
+  padding:1.6vh 2vh;
 }
 .config-bloque {
-  background: rgba(255, 255, 255, 0.08);
-  border: 0.3vh solid rgba(255, 255, 255, 0.15);
-  border-radius: 2.5vh;
-  padding: 2vh 2.5vh;
+  display:grid;
+  grid-template-columns:30% 1fr;
+  align-items:center;
+  gap:.7vh;
+  min-height:8.4vh;
 }
-.config-columna h3 { margin: 0 0 1.2vh; font-size: 2.8vh; }
-
-/* Botones de "elige uno" */
-.segmentos { display: flex; flex-wrap: wrap; gap: 1vh; }
+.configurador h3 { margin:0; font-size:var(--letra); }
+.config-bloque .casilla, .config-limite { grid-column:2; }
+.config-limite { color:#ffe190; font-size:min(1.95vh,2.4vw); }
+.segmentos { display:flex; gap:.7vh; }
 .segmento {
-  font-family: inherit;
-  font-size: 2.6vh;
-  font-weight: 800;
-  padding: 1vh 2.5vh;
-  border-radius: 999px;
-  border: 0.3vh solid rgba(255, 255, 255, 0.4);
-  background: transparent;
-  color: #ffffff;
-  cursor: pointer;
-  transition: transform 0.15s, background 0.15s;
+  font:inherit;
+  font-size:min(2.3vh,2.65vw);
+  font-weight:800;
+  padding:.95vh min(1.7vh,1.3vw);
+  border-radius:4vh;
+  border:.2vh solid #ffffff52;
+  background:#130b442e;
+  color:white;
+  cursor:pointer;
 }
-.segmento:hover { transform: scale(1.05); }
-.segmento.elegido {
-  background: linear-gradient(135deg, #ffd32a, #ff9f1a);
-  border-color: transparent;
-  color: #2b1055;
-}
-
-.casilla {
-  display: flex;
-  align-items: center;
-  gap: 1.2vh;
-  margin-top: 1.2vh;
-  font-size: 2.4vh;
-  cursor: pointer;
-}
-.casilla input, .config-minijuego input {
-  width: 3vh;
-  height: 3vh;
-  accent-color: #ffd32a;
-  flex: none;
-  cursor: pointer;
-}
-
-.config-cabecera-juegos { display: flex; align-items: center; gap: 1.5vh; }
-.config-cabecera-juegos h3 { margin: 0 auto 0 0; }
-
+.segmento:hover { background:#ffffff26; }
+.segmento.elegido { background:linear-gradient(135deg,#ffe666,#ffaf28); color:#2b1055; border-color:transparent; }
+.segmento:disabled { opacity:.4; cursor:default; }
+.casilla, .config-minijuego label { display:flex; align-items:center; gap:1.2vh; cursor:pointer; font-size:min(2.2vh,2.65vw); }
+.configurador input { width:2.7vh; height:2.7vh; accent-color:#ffd32a; flex:none; cursor:pointer; margin:0; }
+.config-cabecera-juegos { display:flex; align-items:center; gap:1vh; }
+.config-cabecera-juegos h3 { margin-right:auto; }
+.config-cabecera-juegos button { font-size:min(2vh,2.6vw); padding:.75vh 1.7vh; }
 .config-minijuegos {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1.2vh;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:1.5vh;
+  padding:0;
+  margin:0;
+  list-style:none;
 }
-.config-minijuego {
-  background: rgba(0, 0, 0, 0.25);
-  border-radius: 2vh;
-  padding: 1.4vh 2vh;
-  transition: opacity 0.2s;
+.config-minijuego { min-height:16vh; display:flex; flex-direction:column; gap:.65vh; justify-content:center; }
+.config-minijuego:not(.apagado) { background:#2416538a; border-color:#ab9fff91; }
+.config-minijuego.apagado label, .config-minijuego.apagado .config-insignias { opacity:.65; }
+.config-editar-quiz {
+  align-self:flex-start;
+  background:#ffdf80;
+  color:#281741;
+  font-size:min(2vh,2.65vw);
+  font-weight:800;
+  padding:.65vh 1.4vh;
+  border-radius:1.4vh;
+  text-decoration:none;
 }
-.config-minijuego.apagado { opacity: 0.45; }
-.config-minijuego label {
-  display: flex;
-  align-items: center;
-  gap: 1.5vh;
-  cursor: pointer;
+.config-editar-quiz:hover, .config-editar-quiz:focus-visible { background:white; }
+.config-nombre { font-size:var(--letra); font-weight:800; }
+.config-insignias { display:flex; flex-wrap:wrap; gap:.7vh; }
+.insignia { font-size:min(1.85vh,2.25vw); color:#e7e1ff; }
+.insignia-autor { opacity:.8; }
+.config-motivo { font-size:min(1.9vh,2.4vw); color:#ffda8b; }
+@media (max-aspect-ratio: 3/4) {
+  .config-bloque { grid-template-columns:1fr; padding:1vh 1.5vh; }
+  .config-bloque .casilla, .config-limite { grid-column:1; }
+  .config-minijuegos { grid-template-columns:1fr; gap:1vh; }
+  .config-minijuego { display:grid; grid-template-columns:1fr auto; min-height:0; padding:1vh; }
+  .config-insignias,.config-motivo { grid-column:1/-1; }
+  .config-editar-quiz { grid-row:1; grid-column:2; }
+  .configurador input { width:3.6vw; height:3.6vw; }
 }
-.config-nombre { font-size: 3vh; font-weight: 800; }
-.config-insignias { display: flex; flex-wrap: wrap; gap: 0.8vh; margin: 0.8vh 0 0 4.5vh; }
-.insignia {
-  font-size: 2vh;
-  padding: 0.3vh 1.2vh;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.15);
-}
-.insignia-autor { background: transparent; opacity: 0.75; }
-.config-motivo { margin: 0.6vh 0 0 4.5vh; font-size: 2.1vh; color: #ffc078; }
 
 /* ---------------------- Formar equipos ---------------------- */
 .equipos-columnas {

@@ -25,7 +25,9 @@ textarea{resize:vertical;min-height:84px}#guardar{background:#a58aff;color:#1711
 <section>
 <h2>Banco de preguntas clásicas</h2>
 <div class="fila"><select id="tema" aria-label="Tema"></select><button id="nueva">+ Nueva</button></div>
-<label for="lista">Pregunta del banco</label><select id="lista"></select>
+<label for="filtro">Buscar en esta temática</label>
+<input id="filtro" type="search" placeholder="Título o palabras del enunciado">
+<label for="lista" id="cuenta">Pregunta del banco</label><select id="lista"></select>
 <form id="editor">
 <label for="texto">Enunciado · Usa **título** para destacarlo en dorado</label><textarea id="texto" maxlength="150" required></textarea>
 <label for="correcta">Respuesta correcta</label><input id="correcta" required maxlength="50">
@@ -67,14 +69,18 @@ function elegir() {
   mostrar(ficha?.imagen);
   $('estado').textContent = '';
 }
+function normalizar(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('**','')}
 function listar(id) {
-  const opciones = banco.filter(f=>f.tema===$('tema').value).map(f=>new Option((f.imagen?'▣ ':'')+f.datos[0].replaceAll('**',''),f.id));
+  const filtro=normalizar($('filtro').value.trim());
+  const opciones = banco.filter(f=>f.tema===$('tema').value && normalizar(f.datos[0]).includes(filtro)).map(f=>new Option((f.imagen?'▣ ':'')+f.datos[0].replaceAll('**',''),f.id));
+  $('cuenta').textContent='Preguntas encontradas · '+opciones.length;
   $('lista').replaceChildren(new Option('Nueva pregunta',''),...opciones);
   $('lista').value = id ?? opciones[0]?.value ?? '';
   $('total').textContent = banco.length + ' preguntas';
   elegir();
 }
-$('tema').onchange=()=>listar();
+$('filtro').oninput=()=>listar();
+$('tema').onchange=()=>{$('filtro').value='';listar()};
 $('lista').onchange=elegir;
 $('nueva').onclick=()=>{listar('');$('texto').focus()};
 $('quitar').onclick=()=>{generacion++;foto=null;fuente='';mostrar(null)};
@@ -113,7 +119,8 @@ $('busqueda').onsubmit=async e=>{
   const boton=e.target.querySelector('button');
   boton.disabled=true;
   try {
-    const r=await fetch('/buscar?q='+encodeURIComponent($('termino').value));
+    const r=await fetch('./buscar?q='+encodeURIComponent($('termino').value));
+    if(r.status===429){$('mensaje').textContent=(await r.json()).error;return}
     if(!r.ok) throw Error();
     const resultados=await r.json();
     $('mensaje').textContent=resultados.length?'Elige una imagen y revisa su fuente.':'Sin resultados. Prueba otro término.';
@@ -122,7 +129,7 @@ $('busqueda').onsubmit=async e=>{
       const b=document.createElement('button');
       const img=new Image();
       img.alt=item.titulo || 'Imagen';
-      img.src='/foto/'+item.id;
+      img.src='./foto/'+item.id;
       img.onerror=()=>{b.disabled=true;img.alt='No disponible'};
       b.append(img);
       b.onclick=async()=>{
@@ -147,16 +154,17 @@ $('editor').onsubmit=async e=>{
   const ficha={id:$('lista').value,tema:$('tema').value,datos:campos.map(c=>c.value.trim()),foto,fuente};
   $('guardar').disabled=true;
   try {
-    const r=await fetch('/guardar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ficha)});
+    const r=await fetch('./guardar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ficha)});
     const guardada=await r.json();
     if(!r.ok){$('estado').textContent=guardada.error;return}
     banco=[guardada,...banco.filter(f=>f.id!==guardada.id)];
+    $('filtro').value='';
     listar(guardada.id);
     $('estado').textContent='Guardada. Entrará en el sorteo de la próxima ronda.';
   } catch { $('estado').textContent='No se pudo guardar. Comprueba el servidor local.' }
   finally { $('guardar').disabled=false }
 };
-banco=await (await fetch('/banco')).json();
+banco=await (await fetch('./banco')).json();
 for(const tema of ['Anime','Películas','Cultura general','España']) $('tema').add(new Option(tema));
 listar();
 </script></html>

@@ -6,6 +6,7 @@
 //  El contrato de mensajes está explicado en CLAUDE.md.
 // =============================================================
 import express from 'express';
+import { app as editorQuiz } from './editor-quiz/server.js';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
@@ -25,6 +26,8 @@ const io = new Server(servidor);
 // ---------- Páginas y archivos ----------
 app.get('/', (req, res) => res.sendFile(path.join(CARPETA, 'public', 'movil.html')));
 app.get('/tele', (req, res) => res.sendFile(path.join(CARPETA, 'public', 'tele.html')));
+app.get('/editor-quiz', (req, res, next) => req.path.endsWith('/') ? next() : res.redirect('/editor-quiz/'));
+app.use('/editor-quiz', editorQuiz);
 app.use(express.static(path.join(CARPETA, 'public')));
 
 // Librerías 3D servidas desde node_modules (así el juego funciona sin internet)
