@@ -544,6 +544,21 @@ async function pintarUrls() {
 let urlEntrada = null;
 pintarUrls();
 
+// Versión del servidor arriba a la izquierda: "v·a1b2c3 · 21/12 23:40" (huella del código y
+// cuándo arrancó). Si en tu PC con main sale el mismo número, el servidor ya está al día.
+async function pintarVersion() {
+  try {
+    const { version, arrancado } = await (await fetch('/api/info')).json();
+    if (!version) return;
+    const fecha = new Date(arrancado);
+    const cuando = fecha.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' }) + ' '
+      + fecha.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+    $('version').textContent = `v·${version} · ${cuando}`;
+    $('version').title = 'Versión del servidor (huella del código) y cuándo arrancó';
+  } catch { /* sin versión no pasa nada */ }
+}
+pintarVersion();
+
 // QR que lleva al móvil a la página de entrar con el código de sala ya puesto
 // (la librería está en node_modules y la sirve el servidor: funciona sin internet)
 async function pintarQr() {

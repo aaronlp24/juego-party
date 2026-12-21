@@ -91,6 +91,19 @@ body { font-size: 2.6rem; }
   flex-wrap: wrap;
   gap: 3vh;
 }
+/* Versión del servidor: muy pequeña arriba a la izquierda. En mitad de un minijuego no sale */
+.version {
+  position: fixed;
+  top: .8rem;
+  left: 1.2rem;
+  z-index: 900;
+  font: 800 max(10px, 1.3rem) Nunito, sans-serif;
+  color: var(--tinta);
+  opacity: .45;
+  pointer-events: none;
+  user-select: none;
+}
+body[data-fase="JUGANDO"] .version { display: none; }
 .boton-sonido {
   position: fixed;
   top: 2.6rem;
