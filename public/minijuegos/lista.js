@@ -1,0 +1,15 @@
+// =============================================================
+//  LISTA DE MINIJUEGOS
+//  Para añadir un minijuego nuevo:
+//    1. Copia la carpeta _plantilla-2d o _plantilla-3d
+//    2. Ponle un nombre (sin espacios ni tildes), p. ej. "mi-juego"
+//    3. Añade aquí una línea:  { carpeta: 'mi-juego' },
+//  Cuando tengamos minijuegos de verdad, quitad las plantillas de la lista.
+// =============================================================
+export const MINIJUEGOS = [
+  { carpeta: '_plantilla-2d' },
+  { carpeta: '_plantilla-3d' },
+];
+
+// Cuántos minijuegos se juegan en una partida (si hay menos, se juegan todos).
+export const RONDAS_POR_PARTIDA = 6;

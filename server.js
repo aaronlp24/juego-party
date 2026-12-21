@@ -1,0 +1,280 @@
+// =============================================================
+//  SERVIDOR DEL JUEGO PARTY
+//  Solo hace de "cartero": crea salas, une jugadores y pasa
+//  mensajes entre la tele y los móviles.
+//  La lógica del juego NO va aquí: va en la tele (public/tele/).
+//  El contrato de mensajes está explicado en CLAUDE.md.
+// =============================================================
+import express from 'express';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Server } from 'socket.io';
+
+const CARPETA = path.dirname(fileURLToPath(import.meta.url));
+const PUERTO = Number(process.env.PORT) || 3000;
+const MAX_JUGADORES = 8;
+const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // sin I ni O, para no confundirlas con 1 y 0
+const ESPERA_TELE_MS = 60_000; // si la tele se desconecta, guardamos la sala 1 minuto
+
+const app = express();
+const servidor = http.createServer(app);
+const io = new Server(servidor);
+
+// ---------- Páginas y archivos ----------
+app.get('/', (req, res) => res.sendFile(path.join(CARPETA, 'public', 'movil.html')));
+app.get('/tele', (req, res) => res.sendFile(path.join(CARPETA, 'public', 'tele.html')));
+app.use(express.static(path.join(CARPETA, 'public')));
+
+// Librerías 3D servidas desde node_modules (así el juego funciona sin internet)
+app.use('/libs/three', express.static(path.join(CARPETA, 'node_modules', 'three')));
+app.use('/libs/rapier', express.static(path.join(CARPETA, 'node_modules', '@dimforge', 'rapier3d-compat')));
+
+// La tele pregunta aquí qué dirección tienen que escribir los móviles
+app.get('/api/info', (req, res) => res.json({ puerto: PUERTO, ips: ipsLocales() }));
+
+// ---------- Salas ----------
+// codigo -> { codigo, teleToken, teleSocketId, teleConectada, abierta, jugadores, temporizadorBorrado }
+// jugadores: Map de id -> { id, nombre, token, color, socketId, conectado, ultimaPantalla }
+const salas = new Map();
+let contadorJugadores = 0;
+
+// Direcciones IP del PC en la red de casa (para que los móviles sepan dónde entrar)
+function ipsLocales() {
+  const ips = [];
+  for (const lista of Object.values(os.networkInterfaces())) {
+    for (const red of lista ?? []) {
+      if (red.family === 'IPv4' && !red.internal) ips.push(red.address);
+    }
+  }
+  return ips;
+}
+
+function nuevoCodigo() {
+  let codigo;
+  do {
+    codigo = Array.from({ length: 4 }, () => LETRAS[Math.floor(Math.random() * LETRAS.length)]).join('');
+  } while (salas.has(codigo));
+  return codigo;
+}
+
+// Primer color (0-7) que no esté usando nadie en la sala
+function colorLibre(sala) {
+  const usados = new Set([...sala.jugadores.values()].map((j) => j.color));
+  for (let i = 0; i < MAX_JUGADORES; i++) if (!usados.has(i)) return i;
+  return 0;
+}
+
+// Lo que la tele puede saber de un jugador (el token es secreto)
+function datosPublicos(j) {
+  return { id: j.id, nombre: j.nombre, color: j.color, conectado: j.conectado };
+}
+
+function avisarTele(sala, evento, datos) {
+  if (sala.teleConectada) io.to(sala.teleSocketId).emit(evento, datos);
+}
+
+function avisarMoviles(sala, evento, datos) {
+  for (const j of sala.jugadores.values()) {
+    if (j.conectado) io.to(j.socketId).emit(evento, datos);
+  }
+}
+
+// Devuelve la sala si este socket es su tele; si no, null
+function salaDeLaTele(socket) {
+  const { rol, codigo } = socket.data ?? {};
+  const sala = salas.get(codigo);
+  return rol === 'tele' && sala?.teleSocketId === socket.id ? sala : null;
+}
+
+// Devuelve { sala, jugador } si este socket es un móvil activo; si no, null
+function jugadorDelMovil(socket) {
+  const { rol, codigo, idJugador } = socket.data ?? {};
+  if (rol !== 'movil') return null;
+  const sala = salas.get(codigo);
+  const jugador = sala?.jugadores.get(idJugador);
+  return jugador && jugador.socketId === socket.id ? { sala, jugador } : null;
+}
+
+function quitarJugador(sala, jugador) {
+  if (sala.abierta) {
+    // En la sala de espera no hay puntos que guardar: lo quitamos del todo
+    sala.jugadores.delete(jugador.id);
+    avisarTele(sala, 'jugador-sale', { id: jugador.id, eliminado: true });
+  } else {
+    // En mitad de una partida lo guardamos para que pueda volver
+    jugador.conectado = false;
+    avisarTele(sala, 'jugador-sale', { id: jugador.id, eliminado: false });
+  }
+}
+
+function borrarSala(codigo) {
+  const sala = salas.get(codigo);
+  if (!sala) return;
+  avisarMoviles(sala, 'sala-cerrada');
+  salas.delete(codigo);
+  console.log(`🗑️  Sala ${codigo} cerrada`);
+}
+
+// ---------- Mensajes ----------
+io.on('connection', (socket) => {
+  // ===== La TELE crea (o recupera) una sala =====
+  socket.on('crear-sala', (datos, responder) => {
+    if (typeof responder !== 'function') return;
+    const token = String(datos?.token ?? '');
+    const anterior = salas.get(String(datos?.codigoAnterior ?? '').toUpperCase());
+    let sala;
+
+    if (anterior && token && anterior.teleToken === token) {
+      // Es la misma tele que se ha recargado o reconectado
+      sala = anterior;
+      clearTimeout(sala.temporizadorBorrado);
+      sala.teleSocketId = socket.id;
+      sala.teleConectada = true;
+      avisarMoviles(sala, 'tele-vuelve');
+      console.log(`📺 La tele ha vuelto a la sala ${sala.codigo}`);
+    } else {
+      const codigo = nuevoCodigo();
+      sala = {
+        codigo,
+        teleToken: token,
+        teleSocketId: socket.id,
+        teleConectada: true,
+        abierta: true,
+        jugadores: new Map(),
+        temporizadorBorrado: null,
+      };
+      salas.set(codigo, sala);
+      console.log(`📺 Sala ${codigo} creada`);
+    }
+
+    socket.data = { rol: 'tele', codigo: sala.codigo };
+    responder({
+      codigo: sala.codigo,
+      jugadores: [...sala.jugadores.values()].map(datosPublicos),
+      abierta: sala.abierta,
+    });
+  });
+
+  // ===== Un MÓVIL se une a una sala =====
+  socket.on('unirse', (datos, responder) => {
+    if (typeof responder !== 'function') return;
+    const codigo = String(datos?.codigo ?? '').trim().toUpperCase();
+    const nombre = String(datos?.nombre ?? '').trim().slice(0, 12);
+    const token = String(datos?.token ?? '');
+    const sala = salas.get(codigo);
+
+    if (!sala) return responder({ ok: false, error: 'Esa sala no existe. Revisa el código.' });
+    if (!nombre) return responder({ ok: false, error: 'Escribe tu nombre.' });
+
+    let jugador = [...sala.jugadores.values()].find((j) => j.nombre.toLowerCase() === nombre.toLowerCase());
+
+    if (jugador) {
+      // Alguien con ese nombre ya existe: solo puede ser él mismo volviendo (mismo token)
+      if (!token || jugador.token !== token) {
+        return responder({ ok: false, error: 'Ese nombre ya está cogido en esta sala.' });
+      }
+      if (jugador.conectado && jugador.socketId !== socket.id) {
+        // Estaba abierto en otra pestaña o móvil: avisamos a la antigua
+        io.to(jugador.socketId).emit('reemplazado');
+      }
+      jugador.socketId = socket.id;
+      jugador.conectado = true;
+      avisarTele(sala, 'jugador-vuelve', datosPublicos(jugador));
+    } else {
+      if (!sala.abierta) return responder({ ok: false, error: 'La partida ya ha empezado. Espera a la siguiente.' });
+      if (sala.jugadores.size >= MAX_JUGADORES) return responder({ ok: false, error: 'La sala está llena (máximo 8).' });
+      jugador = {
+        id: `j${++contadorJugadores}`,
+        nombre,
+        token,
+        color: colorLibre(sala),
+        socketId: socket.id,
+        conectado: true,
+        ultimaPantalla: null,
+      };
+      sala.jugadores.set(jugador.id, jugador);
+      avisarTele(sala, 'jugador-entra', datosPublicos(jugador));
+      console.log(`📱 ${nombre} ha entrado en la sala ${codigo}`);
+    }
+
+    socket.data = { rol: 'movil', codigo, idJugador: jugador.id };
+    responder({
+      ok: true,
+      codigo,
+      id: jugador.id,
+      nombre: jugador.nombre,
+      color: jugador.color,
+      teleConectada: sala.teleConectada,
+    });
+    // Si vuelve, le enseñamos otra vez la última pantalla que tenía
+    if (jugador.ultimaPantalla) socket.emit('pantalla', jugador.ultimaPantalla);
+  });
+
+  // ===== Móvil -> tele: "he pulsado esto" =====
+  socket.on('input', (datos) => {
+    const encontrado = jugadorDelMovil(socket);
+    if (!encontrado) return;
+    avisarTele(encontrado.sala, 'input', { id: encontrado.jugador.id, datos });
+  });
+
+  // ===== El móvil sale de la sala a propósito =====
+  socket.on('salir', () => {
+    const encontrado = jugadorDelMovil(socket);
+    if (!encontrado) return;
+    quitarJugador(encontrado.sala, encontrado.jugador);
+    socket.data = {};
+  });
+
+  // ===== Tele -> móviles: "enseña esta pantalla" =====
+  socket.on('pantalla', (datos) => {
+    const sala = salaDeLaTele(socket);
+    if (!sala || !datos?.pantalla) return;
+    const { para, pantalla } = datos;
+    const destinos = para === 'todos' ? [...sala.jugadores.values()] : [sala.jugadores.get(para)].filter(Boolean);
+    for (const j of destinos) {
+      j.ultimaPantalla = pantalla;
+      if (j.conectado) io.to(j.socketId).emit('pantalla', pantalla);
+    }
+  });
+
+  // ===== La tele abre o cierra la sala (sala de espera / partida) =====
+  socket.on('estado-sala', (datos) => {
+    const sala = salaDeLaTele(socket);
+    if (!sala) return;
+    sala.abierta = Boolean(datos?.abierta);
+    if (sala.abierta) {
+      // Volvemos a la sala de espera: fuera los que se fueron durante la partida
+      for (const j of [...sala.jugadores.values()]) {
+        if (!j.conectado) {
+          sala.jugadores.delete(j.id);
+          avisarTele(sala, 'jugador-sale', { id: j.id, eliminado: true });
+        }
+      }
+    }
+  });
+
+  // ===== Alguien se desconecta =====
+  socket.on('disconnect', () => {
+    const tele = salaDeLaTele(socket);
+    if (tele) {
+      tele.teleConectada = false;
+      avisarMoviles(tele, 'tele-desconectada');
+      tele.temporizadorBorrado = setTimeout(() => borrarSala(tele.codigo), ESPERA_TELE_MS);
+      console.log(`📺 La tele de la sala ${tele.codigo} se ha desconectado`);
+      return;
+    }
+    const encontrado = jugadorDelMovil(socket);
+    if (encontrado) quitarJugador(encontrado.sala, encontrado.jugador);
+  });
+});
+
+servidor.listen(PUERTO, () => {
+  console.log('\n🎉 Juego Party arrancado\n');
+  console.log(`📺 Tele:    http://localhost:${PUERTO}/tele`);
+  const ips = ipsLocales();
+  if (ips.length === 0) console.log(`📱 Móviles: http://localhost:${PUERTO}  (no se ha encontrado la red WiFi)`);
+  for (const ip of ips) console.log(`📱 Móviles: http://${ip}:${PUERTO}`);
+  console.log('');
+});

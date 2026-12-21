@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <!-- Sin zoom: el móvil es un mando, no una página para leer -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <!-- Color de la barra del navegador (oscuro, como el fondo) -->
+  <meta name="theme-color" content="#12121c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Juego Party · Mando</title>
+  <link rel="stylesheet" href="/movil/movil.css">
+</head>
+<body>
+
+  <!-- ============ VISTA 1: ENTRAR EN UNA SALA ============ -->
+  <main id="vista-entrar" class="vista">
+    <h1 class="titulo-juego">🎉 Juego Party</h1>
+    <p class="subtitulo">Mira el código en la tele y escríbelo aquí</p>
+
+    <form id="form-entrar" class="form-entrar" autocomplete="off">
+      <label for="input-codigo">Código de la sala</label>
+      <input id="input-codigo" class="input-codigo" type="text" maxlength="4"
+             inputmode="text" autocapitalize="characters" autocorrect="off"
+             spellcheck="false" placeholder="ABCD">
+
+      <label for="input-nombre">Tu nombre</label>
+      <input id="input-nombre" type="text" maxlength="12"
+             autocorrect="off" spellcheck="false" placeholder="Máx. 12 letras">
+
+      <button id="boton-entrar" class="boton-grande" type="submit">Entrar</button>
+      <p id="error-entrar" class="error" role="alert"></p>
+    </form>
+  </main>
+
+  <!-- ============ VISTA 2: JUGANDO (el mando) ============ -->
+  <main id="vista-juego" class="vista oculto">
+    <!-- Cabecera con el nombre del jugador sobre su color -->
+    <header class="cabecera">
+      <span id="nombre-jugador" class="nombre-jugador"></span>
+      <button id="boton-salir" class="boton-salir" type="button" aria-label="Salir">✕</button>
+    </header>
+
+    <!-- Aviso que sale cuando la tele se desconecta -->
+    <div id="aviso-tele" class="aviso-tele oculto">📺 La tele se ha desconectado… esperando</div>
+
+    <!-- Aquí dentro se dibuja el mando que mande la tele -->
+    <section id="zona-mando" class="zona-mando"></section>
+  </main>
+
+  <!-- Primero Socket.IO (crea la función global io) y luego nuestro código -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/movil/main.js"></script>
+</body>
+</html>

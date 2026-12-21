@@ -1,0 +1,485 @@
+/* =============================================================
+   ESTILOS DEL MANDO DEL MÓVIL
+   Pensado para jugar mirando la tele: botones ENORMES, sin scroll,
+   sin zoom, sin seleccionar texto. Fondo oscuro y colores vivos.
+   ============================================================= */
+
+:root {
+  --fondo: #12121c;
+  --fondo-2: #1e1e2e;
+  --texto: #f5f5fa;
+  --texto-suave: #a0a0b8;
+  --error: #ff6b6b;
+  --mi-color: #8b5cf6;        /* main.js lo cambia por el color del jugador */
+  --mi-color-texto: #fff;     /* texto que se lee bien encima de --mi-color */
+  --hueco: 12px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent; /* sin recuadro azul al tocar */
+}
+
+html, body {
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;      /* sin rebote ni "tirar para recargar" */
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Sin selección de texto ni menú de mantener pulsado */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;     /* sin zoom con doble toque */
+}
+
+body {
+  position: fixed;  /* evita que iOS mueva la página */
+  inset: 0;
+}
+
+/* Los campos de texto sí se tienen que poder seleccionar/escribir */
+input, textarea {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: none;
+  cursor: pointer;
+}
+
+.oculto {
+  display: none !important;
+}
+
+/* Cada vista ocupa toda la pantalla, respetando el notch (safe-area) */
+.vista {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding:
+    env(safe-area-inset-top)
+    env(safe-area-inset-right)
+    env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+/* Botón grande genérico (Entrar, Enviar) */
+.boton-grande {
+  width: 100%;
+  min-height: 72px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--mi-color);
+  color: var(--mi-color-texto);
+  font-size: 1.7rem;
+  font-weight: 800;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
+  transition: transform 0.08s;
+}
+.boton-grande:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+.boton-grande:disabled {
+  opacity: 0.5;
+}
+
+/* =============================================================
+   VISTA "ENTRAR"
+   ============================================================= */
+#vista-entrar {
+  justify-content: center;
+  align-items: center;
+  overflow-y: auto; /* por si el teclado tapa algo en móviles pequeños */
+}
+
+.titulo-juego {
+  font-size: clamp(2.2rem, 10vw, 3.4rem);
+  font-weight: 900;
+  text-align: center;
+  margin: 0 20px 6px;
+}
+
+.subtitulo {
+  color: var(--texto-suave);
+  text-align: center;
+  margin: 0 20px 24px;
+  font-size: 1.1rem;
+}
+
+.form-entrar {
+  width: min(92vw, 420px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.form-entrar label {
+  font-weight: 700;
+  color: var(--texto-suave);
+  margin-top: 6px;
+}
+
+.form-entrar input {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 3px solid #34344a;
+  background: var(--fondo-2);
+  color: var(--texto);
+  font-size: 1.6rem;    /* > 16px: así iOS no hace zoom al escribir */
+  font-weight: 700;
+  outline: none;
+}
+.form-entrar input:focus {
+  border-color: var(--mi-color);
+}
+
+.input-codigo {
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.4em;
+  font-size: 2.4rem !important;
+  padding-left: 0.4em !important; /* compensa el letter-spacing para que quede centrado */
+}
+
+.form-entrar .boton-grande {
+  margin-top: 16px;
+}
+
+.error {
+  min-height: 1.4em;
+  color: var(--error);
+  font-weight: 700;
+  text-align: center;
+  font-size: 1.1rem;
+}
+
+/* =============================================================
+   VISTA "JUEGO"
+   ============================================================= */
+#vista-juego {
+  padding-top: 0; /* la cabecera ya se encarga del notch */
+}
+
+.cabecera {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* margen negativo para que el color llegue hasta los bordes */
+  margin: 0 calc(-1 * env(safe-area-inset-right)) 0 calc(-1 * env(safe-area-inset-left));
+  padding:
+    calc(8px + env(safe-area-inset-top))
+    calc(10px + env(safe-area-inset-right))
+    8px
+    calc(16px + env(safe-area-inset-left));
+  background: var(--mi-color);
+  color: var(--mi-color-texto);
+}
+
+.nombre-jugador {
+  flex: 1;
+  font-size: 1.5rem;
+  font-weight: 900;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.boton-salir {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.25);
+  color: inherit;
+  font-size: 1.3rem;
+  font-weight: 900;
+}
+
+.aviso-tele {
+  flex: none;
+  padding: 10px 14px;
+  background: #ffb020;
+  color: #111;
+  font-weight: 800;
+  text-align: center;
+  font-size: 1.05rem;
+}
+
+/* Zona donde se dibuja el mando: ocupa todo lo que queda */
+.zona-mando {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: var(--hueco);
+}
+
+/* En los mandos de botones y joystick no queremos gestos del navegador */
+.zona-mando[data-tipo="botones"],
+.zona-mando[data-tipo="joystick"],
+.zona-mando[data-tipo="espera"] {
+  touch-action: none;
+}
+
+/* Título común de los mandos */
+.mando-titulo {
+  flex: none;
+  text-align: center;
+  font-size: clamp(1.3rem, 6vw, 2rem);
+  font-weight: 800;
+  margin-bottom: var(--hueco);
+  overflow-wrap: anywhere;
+}
+
+/* =============================================================
+   MANDO "espera"
+   ============================================================= */
+.mando-espera {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.espera-emoji {
+  font-size: clamp(5rem, 30vw, 9rem);
+  line-height: 1;
+  animation: flotar 2.4s ease-in-out infinite;
+}
+
+.espera-texto {
+  font-size: clamp(1.4rem, 7vw, 2.2rem);
+  font-weight: 800;
+  color: var(--texto-suave);
+  padding: 0 16px;
+  overflow-wrap: anywhere;
+}
+
+@keyframes flotar {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+/* =============================================================
+   MANDO "botones"
+   ============================================================= */
+.mando-botones {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.rejilla-botones {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: var(--hueco);
+}
+.rejilla-botones.en-rejilla {             /* 4 opciones → 2x2 */
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+.rejilla-botones.en-columna {             /* el resto → una columna */
+  grid-template-columns: 1fr;
+  grid-auto-rows: 1fr;
+}
+
+.boton-opcion {
+  min-height: 0;
+  border-radius: 22px;
+  padding: 10px;
+  color: #fff;
+  font-size: clamp(1.4rem, 7vw, 2.6rem);
+  font-weight: 900;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
+  overflow-wrap: anywhere;
+  box-shadow: inset 0 -8px 0 rgba(0, 0, 0, 0.25);
+  transition: opacity 0.2s, transform 0.08s, filter 0.2s;
+}
+.boton-opcion:active {
+  transform: scale(0.97);
+}
+.boton-opcion.pulsado {
+  outline: 6px solid #fff;
+  outline-offset: -6px;
+  transform: scale(0.97);
+}
+.boton-opcion.atenuado {
+  opacity: 0.25;
+  filter: grayscale(0.7);
+}
+.boton-opcion.destello {
+  animation: destello 0.25s ease-out;
+}
+
+@keyframes destello {
+  0% { filter: brightness(1.6); transform: scale(0.95); }
+  100% { filter: brightness(1); transform: scale(1); }
+}
+
+/* =============================================================
+   MANDO "texto"
+   ============================================================= */
+.mando-texto {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: min(100%, 520px);
+  margin: 0 auto;
+}
+
+.form-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.area-texto {
+  width: 100%;
+  min-height: 120px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 3px solid #34344a;
+  background: var(--fondo-2);
+  color: var(--texto);
+  font: inherit;
+  font-size: 1.4rem;   /* mínimo 18px para que iOS no haga zoom */
+  resize: none;
+  outline: none;
+}
+.area-texto:focus {
+  border-color: var(--mi-color);
+}
+.area-texto.temblor {
+  animation: temblor 0.35s;
+  border-color: var(--error);
+}
+
+@keyframes temblor {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+
+.contador-texto {
+  text-align: right;
+  color: var(--texto-suave);
+  font-size: 0.95rem;
+}
+
+.texto-enviado {
+  text-align: center;
+  font-size: clamp(2rem, 10vw, 3rem);
+  font-weight: 900;
+}
+
+/* =============================================================
+   MANDO "joystick"
+   ============================================================= */
+.mando-joystick {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--hueco);
+}
+
+.zona-joystick {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;  /* para que la base se ajuste al hueco que hay */
+}
+
+.base-joystick {
+  position: relative;
+  /* el círculo más grande que quepa (con un tope) */
+  width: min(92cqw, 92cqh, 460px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #2a2a40 0%, #1a1a2a 70%);
+  border: 6px solid #3a3a55;
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.6);
+  touch-action: none;
+}
+.base-joystick.activa {
+  border-color: var(--mi-color);
+}
+
+.palanca-joystick {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--mi-color);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5), inset 0 -6px 0 rgba(0, 0, 0, 0.25);
+  transform: translate(-50%, -50%);
+  pointer-events: none; /* los toques los recibe la base */
+}
+
+.boton-accion {
+  flex: none;
+  height: clamp(90px, 22dvh, 160px);
+  border-radius: 24px;
+  background: var(--mi-color);
+  color: var(--mi-color-texto);
+  font-size: clamp(1.6rem, 8vw, 2.6rem);
+  font-weight: 900;
+  box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.25);
+  touch-action: none;
+  overflow-wrap: anywhere;
+}
+.boton-accion.pulsado {
+  filter: brightness(0.8);
+  transform: scale(0.97);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* Con el móvil tumbado: joystick a la izquierda y botón a la derecha */
+@media (orientation: landscape) {
+  .mando-joystick:has(.boton-accion) {
+    display: grid;
+    grid-template-columns: 1fr 38%;
+    grid-template-rows: auto 1fr;   /* fila 1: título (si hay), fila 2: mando */
+  }
+  .mando-joystick:has(.boton-accion) .mando-titulo {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin-bottom: 0;
+  }
+  .mando-joystick:has(.boton-accion) .zona-joystick {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .mando-joystick .boton-accion {
+    grid-column: 2;
+    grid-row: 2;
+    height: 100%;
+    max-height: 320px;
+    align-self: center;
+  }
+}

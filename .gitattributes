@@ -1,0 +1,8 @@
+# Todos los archivos de texto con saltos de línea LF (así no hay líos entre Windows y Mac)
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.mp3 binary
+*.ogg binary
+*.wav binary
+*.glb binary

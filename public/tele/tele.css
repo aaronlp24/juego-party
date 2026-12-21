@@ -1,0 +1,451 @@
+/* =============================================================
+   TELE — estilos
+   Pensado para verse en una tele desde el sofá: letras muy grandes,
+   fondo oscuro alegre y colores vivos. Usamos unidades vh/vw para que
+   todo crezca con el tamaño de la pantalla.
+   ============================================================= */
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #ffffff;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(255, 107, 203, 0.25), transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(23, 192, 235, 0.25), transparent 45%),
+    linear-gradient(135deg, #2b1055 0%, #3a1c8f 45%, #1b3a8f 100%);
+  font-size: 2.6vh;
+}
+
+/* ---------------------- Fases ---------------------- */
+/* Todas las secciones están una encima de otra; solo se ve la "activa" */
+.fase {
+  position: fixed;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5vh;
+  padding: 4vh 4vw;
+  text-align: center;
+}
+.fase.activa {
+  display: flex;
+  animation: aparecer 0.4s ease;
+}
+
+@keyframes aparecer {
+  from { opacity: 0; transform: scale(0.97); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* ---------------------- Cargando ---------------------- */
+.spinner {
+  width: 10vh;
+  height: 10vh;
+  border: 1.2vh solid rgba(255, 255, 255, 0.2);
+  border-top-color: #ffd32a;
+  border-radius: 50%;
+  animation: girar 1s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+
+.texto-grande { font-size: 4vh; margin: 0; }
+
+/* ---------------------- Botones ---------------------- */
+.boton {
+  font-family: inherit;
+  font-weight: 800;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  color: #2b1055;
+  transition: transform 0.15s ease, filter 0.15s ease, opacity 0.15s;
+}
+.boton:hover:not(:disabled) { transform: scale(1.05); filter: brightness(1.1); }
+.boton:active:not(:disabled) { transform: scale(0.97); }
+.boton:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.boton-principal {
+  font-size: 4.5vh;
+  padding: 1.6vh 5vh;
+  background: linear-gradient(135deg, #ffd32a, #ff9f1a);
+  box-shadow: 0 0.8vh 0 #c46a00, 0 1vh 3vh rgba(0, 0, 0, 0.4);
+}
+.boton-secundario {
+  font-size: 2.8vh;
+  padding: 1.4vh 3.5vh;
+  background: rgba(255, 255, 255, 0.85);
+}
+.boton-pequeno {
+  font-size: 2.2vh;
+  padding: 1vh 2.5vh;
+  background: #17c0eb;
+}
+
+/* ---------------------- Sala de espera ---------------------- */
+.titulo-juego {
+  font-size: 9vh;
+  margin: 0;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0.6vh 0 #ff6bcb, 0 1.2vh 3vh rgba(0, 0, 0, 0.5);
+  animation: flotar 3s ease-in-out infinite;
+}
+@keyframes flotar {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-1vh); }
+}
+
+.sala-columnas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3vw;
+  width: 100%;
+  max-width: 160vh;
+}
+
+.tarjeta {
+  background: rgba(255, 255, 255, 0.08);
+  border: 0.3vh solid rgba(255, 255, 255, 0.15);
+  border-radius: 3vh;
+  padding: 3vh 3vw;
+  backdrop-filter: blur(6px);
+  min-height: 40vh;
+}
+
+.etiqueta {
+  margin: 0 0 1vh;
+  font-size: 3vh;
+  opacity: 0.85;
+  font-weight: 700;
+}
+.etiqueta-pequena { margin: 1.5vh 0 0.5vh; font-size: 2vh; opacity: 0.8; }
+
+.codigo-sala {
+  margin: 0 0 2vh;
+  font-size: 17vh;
+  font-weight: 900;
+  letter-spacing: 0.15em;
+  line-height: 1;
+  color: #ffd32a;
+  text-shadow: 0 0.8vh 0 #c46a00, 0 0 4vh rgba(255, 211, 42, 0.5);
+}
+
+.lista-urls {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 3.6vh;
+  font-weight: 700;
+  color: #7ee8fa;
+}
+.lista-urls li { margin: 0.5vh 0; }
+
+.contador {
+  display: inline-block;
+  margin-left: 1vh;
+  padding: 0.3vh 1.5vh;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.lista-jugadores {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5vh;
+}
+
+.jugador {
+  display: flex;
+  align-items: center;
+  gap: 1.5vh;
+  padding: 1.2vh 2vh;
+  border-radius: 2vh;
+  background: rgba(0, 0, 0, 0.25);
+  border-left: 1vh solid var(--color);
+  font-size: 3.6vh;
+  font-weight: 800;
+  text-align: left;
+  animation: entrar-jugador 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes entrar-jugador {
+  from { opacity: 0; transform: scale(0.5) translateY(2vh); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+.jugador .nombre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.jugador.desconectado {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+.jugador.desconectado::after { content: '💤'; margin-left: auto; }
+
+/* Bolita con el color del jugador (se usa en varias pantallas) */
+.bola {
+  flex: none;
+  display: inline-block;
+  width: 3vh;
+  height: 3vh;
+  border-radius: 50%;
+  background: var(--color);
+  box-shadow: 0 0 1.5vh var(--color);
+}
+
+.sala-vacia { font-size: 3vh; opacity: 0.7; margin: 3vh 0 0; }
+
+.sala-botones {
+  display: flex;
+  align-items: center;
+  gap: 3vh;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.pista { margin: 0; min-height: 3vh; font-size: 2.5vh; opacity: 0.8; }
+
+/* Modo pruebas: discreto, abajo a la izquierda */
+.modo-pruebas {
+  position: absolute;
+  left: 2vw;
+  bottom: 2vh;
+  max-width: 50vw;
+  text-align: left;
+  font-size: 2.2vh;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 1.5vh;
+  padding: 1vh 2vh;
+}
+.modo-pruebas summary { cursor: pointer; font-weight: 700; }
+.modo-pruebas-fila { display: flex; gap: 1vh; margin-top: 1vh; align-items: center; }
+.modo-pruebas select {
+  font-family: inherit;
+  font-size: 2.2vh;
+  padding: 0.8vh 1vh;
+  border-radius: 1vh;
+  border: none;
+  max-width: 30vw;
+}
+.lista-rotos { margin: 0; padding-left: 2.5vh; color: #ff9aa5; max-height: 20vh; overflow: auto; }
+
+/* ---------------------- Intro ---------------------- */
+.intro-ronda {
+  margin: 0;
+  font-size: 4vh;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #7ee8fa;
+}
+.intro-nombre {
+  margin: 0;
+  font-size: 11vh;
+  font-weight: 900;
+  line-height: 1.05;
+  text-shadow: 0 0.6vh 0 #ff6bcb, 0 1.2vh 3vh rgba(0, 0, 0, 0.5);
+}
+.intro-instrucciones {
+  margin: 0;
+  max-width: 80vw;
+  font-size: 5vh;
+  font-weight: 600;
+}
+.intro-autor { margin: 0; font-size: 2.8vh; opacity: 0.75; }
+.intro-cuenta {
+  margin: 2vh 0 0;
+  font-size: 22vh;
+  font-weight: 900;
+  line-height: 1;
+  color: #ffd32a;
+  text-shadow: 0 1vh 0 #c46a00, 0 0 5vh rgba(255, 211, 42, 0.6);
+}
+
+/* Latido (se reinicia cada segundo desde main.js) */
+.late { animation: latir 0.6s ease-out; }
+@keyframes latir {
+  0%   { transform: scale(1.4); }
+  60%  { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+
+/* ---------------------- Jugando ---------------------- */
+.fase[data-fase="JUGANDO"] { padding: 0; }
+
+#contenedor-minijuego {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* HUD: pequeño, arriba, encima del minijuego, sin bloquear clics */
+#hud {
+  position: absolute;
+  top: 1.5vh;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 1.5vh;
+  pointer-events: none;
+}
+#hud-mensaje:empty, #hud-cuentas:empty { display: none; }
+#hud-mensaje, .hud-cuenta {
+  padding: 0.8vh 2.2vh;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  font-size: 3vh;
+  font-weight: 800;
+  white-space: nowrap;
+}
+#hud-cuentas { display: flex; gap: 1vh; }
+.hud-cuenta.urgente {
+  background: #ff4757;
+  box-shadow: 0 0 2vh #ff4757;
+}
+
+/* ---------------------- Resultados ---------------------- */
+.titulo-fase {
+  margin: 0;
+  font-size: 7vh;
+  font-weight: 900;
+  text-shadow: 0 0.5vh 0 #ff6bcb;
+}
+.subtitulo { margin: 0; font-size: 3.5vh; opacity: 0.85; }
+
+.tabla-resultados {
+  border-collapse: separate;
+  border-spacing: 0 1vh;
+  font-size: 3.6vh;
+  min-width: 60vw;
+}
+.tabla-resultados th {
+  font-size: 2.4vh;
+  opacity: 0.7;
+  font-weight: 700;
+  padding: 0 2vh;
+}
+.tabla-resultados td {
+  padding: 1vh 2.5vh;
+  background: rgba(0, 0, 0, 0.25);
+  font-weight: 800;
+}
+.tabla-resultados tbody tr { animation: entrar-jugador 0.5s ease both; }
+.tabla-resultados td:first-child { border-radius: 2vh 0 0 2vh; border-left: 1vh solid var(--color); }
+.tabla-resultados td:last-child { border-radius: 0 2vh 2vh 0; }
+.tabla-resultados tr.desconectado { opacity: 0.45; filter: grayscale(1); }
+.celda-nombre { display: flex; align-items: center; gap: 1.5vh; text-align: left; }
+.mas-puntos { color: #2ed573; }
+.sin-puntos { opacity: 0.6; }
+.total { color: #ffd32a; font-size: 4.2vh; }
+
+/* ---------------------- Podio ---------------------- */
+.podio {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2vw;
+  min-height: 50vh;
+}
+.escalon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 22vw;
+  animation: entrar-jugador 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.escalon-1 { animation-delay: 0.6s; }
+.escalon-2 { animation-delay: 0.3s; }
+.escalon-3 { animation-delay: 0s; }
+
+.medalla { font-size: 9vh; line-height: 1; }
+.nombre-podio {
+  font-size: 4.5vh;
+  font-weight: 900;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.puntos-podio { font-size: 3vh; opacity: 0.85; margin-bottom: 1vh; }
+.bloque {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 1.5vh;
+  border-radius: 2vh 2vh 0 0;
+  background: linear-gradient(180deg, var(--color), rgba(0, 0, 0, 0.35));
+  font-size: 8vh;
+  font-weight: 900;
+  box-shadow: 0 0 4vh var(--color);
+}
+.escalon-1 .bloque { height: 32vh; }
+.escalon-2 .bloque { height: 22vh; }
+.escalon-3 .bloque { height: 15vh; }
+
+.resto-podio {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5vh 3vh;
+  font-size: 3vh;
+  font-weight: 700;
+}
+.resto-podio li {
+  display: flex;
+  align-items: center;
+  gap: 1vh;
+  padding: 0.8vh 2vh;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.25);
+}
+.resto-podio .pos { opacity: 0.7; }
+.resto-podio .puntos-resto { color: #ffd32a; }
+
+/* ---------------------- Avisos ---------------------- */
+.aviso-error {
+  position: fixed;
+  top: 2vh;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  max-width: 90vw;
+  padding: 2vh 3vh;
+  border-radius: 2vh;
+  background: #ff4757;
+  color: #fff;
+  font-size: 3vh;
+  font-weight: 800;
+  box-shadow: 0 1vh 4vh rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  animation: aparecer 0.3s ease;
+}
+.aviso-conexion {
+  position: fixed;
+  bottom: 2vh;
+  right: 2vw;
+  z-index: 100;
+  padding: 1.2vh 2.5vh;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.7);
+  font-size: 2.6vh;
+  font-weight: 700;
+}
+[hidden] { display: none !important; }

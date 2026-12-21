@@ -1,0 +1,338 @@
+// =============================================================
+//  MANDO DEL MÓVIL (main.js)
+//  - Vista "entrar": escribir código de sala + nombre.
+//  - Vista "juego": enseña el mando que le diga la tele.
+//  El móvil NO tiene lógica de juego: solo envía lo que pulsa el
+//  jugador y enseña lo que la tele le manda (ver CLAUDE.md).
+// =============================================================
+
+import { COLORES } from '/comun/colores.js';
+
+// ---------- Registro de mandos ----------
+// Cada tipo de pantalla que puede mandar la tele tiene su archivo
+// en /movil/mandos/<tipo>.js.
+//
+// CÓMO AÑADIR UN TIPO NUEVO (por ejemplo "dibujo"):
+//   1. Crea public/movil/mandos/dibujo.js con:
+//        export default function (contenedor, pantalla, enviar) {
+//          // ...crea tus elementos dentro de "contenedor"...
+//          return { destruir() { /* quita intervalos, listeners... */ } };
+//        }
+//   2. Impórtalo aquí arriba:   import dibujo from './mandos/dibujo.js';
+//   3. Añádelo al objeto MANDOS: { espera, botones, texto, joystick, dibujo }
+//   4. Apúntalo en la tabla de mandos de CLAUDE.md (¡avisa al grupo!).
+import espera from './mandos/espera.js';
+import botones from './mandos/botones.js';
+import texto from './mandos/texto.js';
+import joystick from './mandos/joystick.js';
+
+const MANDOS = { espera, botones, texto, joystick };
+
+// ---------- Elementos de la página ----------
+const vistaEntrar = document.getElementById('vista-entrar');
+const vistaJuego = document.getElementById('vista-juego');
+const formEntrar = document.getElementById('form-entrar');
+const inputCodigo = document.getElementById('input-codigo');
+const inputNombre = document.getElementById('input-nombre');
+const botonEntrar = document.getElementById('boton-entrar');
+const errorEntrar = document.getElementById('error-entrar');
+const nombreJugador = document.getElementById('nombre-jugador');
+const botonSalir = document.getElementById('boton-salir');
+const avisoTele = document.getElementById('aviso-tele');
+const zonaMando = document.getElementById('zona-mando');
+
+// ---------- Estado ----------
+// La sesión se guarda en sessionStorage: es POR PESTAÑA. Así sobrevive a recargar
+// o bloquear el móvil, y en el PC cada pestaña puede ser un jugador distinto para probar.
+// El nombre, además, se recuerda en localStorage para rellenarlo la próxima vez.
+const CLAVE_SESION = 'juegoparty-sesion';
+const CLAVE_NOMBRE = 'juegoparty-nombre';
+let sesion = leerSesion();      // { codigo, nombre, token } o null
+let unido = false;              // ¿estamos dentro de una sala ahora mismo?
+let primeraConexion = true;     // la primera vez que conecta el socket
+let mandoActual = null;         // el mando que se está enseñando ({ destruir })
+let wakeLock = null;            // para que la pantalla no se apague
+
+// Código que viene en la dirección: http://...:3000/?sala=ABCD
+const salaDeLaURL = limpiarCodigo(new URLSearchParams(location.search).get('sala') || '');
+
+// ---------- Conexión con el servidor ----------
+// "io" lo crea /socket.io/socket.io.js (cargado antes en movil.html).
+const socket = io();
+
+// Lo que usan los mandos para mandar cosas a la tele.
+const enviar = (datos) => socket.emit('input', datos);
+
+// =============================================================
+//  SESIÓN (se guarda en el móvil para poder volver si se recarga)
+// =============================================================
+function leerSesion() {
+  try {
+    const guardada = JSON.parse(sessionStorage.getItem(CLAVE_SESION));
+    if (guardada && typeof guardada === 'object') return guardada;
+    // Pestaña nueva: solo recordamos el nombre (sin token ni sala).
+    const nombre = localStorage.getItem(CLAVE_NOMBRE);
+    if (nombre) return { codigo: '', nombre, token: '' };
+  } catch (e) {
+    // Si no se puede leer (modo privado, datos raros...) no pasa nada.
+  }
+  return null;
+}
+
+function guardarSesion(datos) {
+  sesion = datos;
+  try {
+    sessionStorage.setItem(CLAVE_SESION, JSON.stringify(datos));
+    if (datos.nombre) localStorage.setItem(CLAVE_NOMBRE, datos.nombre);
+  } catch (e) {
+    // Sin localStorage no podremos reconectar solos, pero se puede jugar.
+  }
+}
+
+// Olvida la sala, pero recuerda el nombre y el token para la próxima vez.
+function olvidarSala() {
+  if (sesion) guardarSesion({ ...sesion, codigo: '' });
+}
+
+// Texto aleatorio que identifica a este móvil.
+// (No usamos crypto.randomUUID porque no funciona en http dentro del WiFi.)
+function crearToken() {
+  return Math.random().toString(36).slice(2) +
+         Math.random().toString(36).slice(2) +
+         Date.now().toString(36);
+}
+
+function miToken() {
+  return (sesion && sesion.token) || crearToken();
+}
+
+// =============================================================
+//  VISTA "ENTRAR"
+// =============================================================
+
+// Deja solo letras A-Z, en mayúsculas y como mucho 4.
+function limpiarCodigo(texto) {
+  return String(texto).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+}
+
+// Rellenar el formulario: código de la URL o de la última vez, y el nombre.
+inputCodigo.value = salaDeLaURL || (sesion && sesion.codigo) || '';
+inputNombre.value = (sesion && sesion.nombre) || '';
+
+// Mientras escribe el código, lo vamos limpiando.
+inputCodigo.addEventListener('input', () => {
+  inputCodigo.value = limpiarCodigo(inputCodigo.value);
+});
+
+formEntrar.addEventListener('submit', (evento) => {
+  evento.preventDefault(); // que no recargue la página
+
+  const codigo = limpiarCodigo(inputCodigo.value);
+  const nombre = inputNombre.value.trim().slice(0, 12);
+
+  if (codigo.length !== 4) return enseñarError('El código tiene 4 letras');
+  if (!nombre) return enseñarError('Escribe tu nombre');
+  if (!socket.connected) return enseñarError('Conectando con el servidor… prueba otra vez en un momento');
+
+  unirse(codigo, nombre, false);
+});
+
+function enseñarError(texto) {
+  errorEntrar.textContent = texto || '';
+}
+
+// Volver a la pantalla de entrar (al salir, si se cierra la sala, etc.)
+function volverAEntrar(mensajeError) {
+  unido = false;
+  quitarMando();
+  liberarWakeLock();
+  avisoTele.classList.add('oculto');
+  vistaJuego.classList.add('oculto');
+  vistaEntrar.classList.remove('oculto');
+  botonEntrar.disabled = false;
+  if (sesion) {
+    inputNombre.value = sesion.nombre || inputNombre.value;
+    if (sesion.codigo) inputCodigo.value = sesion.codigo;
+  }
+  enseñarError(mensajeError || '');
+}
+
+// =============================================================
+//  UNIRSE A LA SALA
+//  silencioso = true → es un reintento automático (recarga o
+//  reconexión): si falla no enseñamos el error.
+// =============================================================
+function unirse(codigo, nombre, silencioso) {
+  const token = miToken();
+  botonEntrar.disabled = true;
+  if (!silencioso) enseñarError('');
+
+  // timeout: si en 8 s no contesta el servidor, nos avisa con "err".
+  socket.timeout(8000).emit('unirse', { codigo, nombre, token }, (err, res) => {
+    botonEntrar.disabled = false;
+
+    if (err || !res || !res.ok) {
+      const mensaje = err
+        ? 'El servidor no contesta. Prueba otra vez.'
+        : (res && res.error) || 'No se ha podido entrar';
+      volverAEntrar(silencioso ? '' : mensaje);
+      return;
+    }
+
+    // ¡Dentro! Guardamos la sesión para poder volver si se recarga.
+    guardarSesion({ codigo: res.codigo || codigo, nombre: res.nombre || nombre, token });
+    unido = true;
+
+    ponerMiColor(res.color);
+    nombreJugador.textContent = res.nombre || nombre;
+    avisoTele.classList.toggle('oculto', res.teleConectada !== false);
+
+    vistaEntrar.classList.add('oculto');
+    vistaJuego.classList.remove('oculto');
+    enseñarError('');
+
+    // Si la tele todavía no nos ha mandado nada, enseñamos "Mira la tele".
+    if (!mandoActual) mostrarPantalla({ tipo: 'espera' });
+
+    pedirWakeLock();
+  });
+}
+
+// Pone el color del jugador en la variable CSS --mi-color
+// (y un color de texto que se lea bien encima).
+function ponerMiColor(indice) {
+  const color = COLORES[indice] || COLORES[0];
+  const raiz = document.documentElement.style;
+  raiz.setProperty('--mi-color', color.hex);
+  raiz.setProperty('--mi-color-texto', esColorClaro(color.hex) ? '#111' : '#fff');
+}
+
+// ¿Es un color claro? (para decidir si el texto encima va negro o blanco)
+function esColorClaro(hex) {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return (r * 299 + g * 587 + b * 114) / 1000 > 150;
+}
+
+// =============================================================
+//  EVENTOS DEL SERVIDOR
+// =============================================================
+socket.on('connect', () => {
+  if (unido && sesion) {
+    // Se había caído la conexión y ha vuelto: volvemos a entrar solos.
+    unirse(sesion.codigo, sesion.nombre, true);
+  } else if (primeraConexion && sesion && sesion.codigo && sesion.nombre &&
+             (!salaDeLaURL || salaDeLaURL === sesion.codigo)) {
+    // Acabamos de abrir/recargar la página y estábamos en una sala.
+    unirse(sesion.codigo, sesion.nombre, true);
+  }
+  primeraConexion = false;
+});
+
+// La tele nos manda qué mando enseñar.
+socket.on('pantalla', (pantalla) => mostrarPantalla(pantalla));
+
+socket.on('tele-desconectada', () => avisoTele.classList.remove('oculto'));
+socket.on('tele-vuelve', () => avisoTele.classList.add('oculto'));
+
+socket.on('sala-cerrada', () => {
+  olvidarSala();
+  volverAEntrar('La sala se ha cerrado');
+});
+
+// Este mismo jugador se ha conectado desde otra pestaña/móvil.
+// Volvemos a entrar y NO reintentamos solos (si no, se pelearían).
+socket.on('reemplazado', () => {
+  volverAEntrar('Te has conectado desde otro sitio');
+});
+
+// =============================================================
+//  BOTÓN SALIR
+// =============================================================
+botonSalir.addEventListener('click', () => {
+  if (!confirm('¿Seguro que quieres salir de la partida?')) return;
+  socket.emit('salir');
+  olvidarSala();
+  volverAEntrar('');
+});
+
+// =============================================================
+//  MANDOS: enseñar la pantalla que manda la tele
+// =============================================================
+function quitarMando() {
+  if (mandoActual) {
+    try {
+      mandoActual.destruir();
+    } catch (e) {
+      console.error('Error al destruir el mando:', e);
+    }
+  }
+  mandoActual = null;
+  zonaMando.replaceChildren(); // vacía la zona
+}
+
+function mostrarPantalla(pantalla) {
+  quitarMando();
+
+  let datos = pantalla && typeof pantalla === 'object' ? pantalla : { tipo: 'espera' };
+  let crearMando = MANDOS[datos.tipo];
+
+  // Tipo que no conocemos → enseñamos "espera" con un aviso.
+  if (!crearMando) {
+    console.warn('Tipo de mando desconocido:', datos.tipo);
+    crearMando = MANDOS.espera;
+    datos = {
+      tipo: 'espera',
+      emoji: '🤔',
+      texto: 'Este mando todavía no existe ("' + datos.tipo + '"). Mira la tele',
+    };
+  }
+
+  // Para poder cambiar estilos según el tipo (data-tipo="botones"...).
+  zonaMando.dataset.tipo = datos.tipo;
+
+  try {
+    mandoActual = crearMando(zonaMando, datos, enviar);
+  } catch (e) {
+    console.error('Error al crear el mando "' + datos.tipo + '":', e);
+    zonaMando.replaceChildren();
+    mandoActual = MANDOS.espera(zonaMando, { emoji: '⚠️', texto: 'Algo ha fallado. Mira la tele' }, enviar);
+  }
+
+  // Pequeña vibración para avisar de que ha cambiado el mando.
+  // (Solo si el jugador ya ha tocado la pantalla: si no, el navegador lo bloquea.)
+  if (navigator.userActivation?.hasBeenActive ?? true) navigator.vibrate?.(25);
+}
+
+// =============================================================
+//  PANTALLA SIEMPRE ENCENDIDA (Wake Lock)
+//  En http (sin "s") no funciona y no pasa nada.
+// =============================================================
+async function pedirWakeLock() {
+  try {
+    if (navigator.wakeLock && !wakeLock) {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    }
+  } catch (e) {
+    wakeLock = null;
+  }
+}
+
+function liberarWakeLock() {
+  try {
+    if (wakeLock) wakeLock.release();
+  } catch (e) {
+    // da igual
+  }
+  wakeLock = null;
+}
+
+// Al volver a la pestaña el navegador suelta el Wake Lock: lo pedimos otra vez.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && unido) pedirWakeLock();
+});
+
+// Sin menú de "mantener pulsado" (copiar, guardar imagen...) en el mando.
+document.addEventListener('contextmenu', (evento) => evento.preventDefault());

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Juego Party — Tele</title>
+  <link rel="stylesheet" href="/tele/tele.css">
+
+  <!-- Import map: dice dónde están las librerías 3D para que los minijuegos
+       puedan hacer  import * as THREE from 'three'  sin poner la ruta entera. -->
+  <script type="importmap">
+  { "imports": {
+    "three": "/libs/three/build/three.module.js",
+    "three/addons/": "/libs/three/examples/jsm/",
+    "@dimforge/rapier3d-compat": "/libs/rapier/dist/rapier.mjs"
+  } }
+  </script>
+
+  <!-- Cliente de Socket.IO (crea la función global "io") -->
+  <script src="/socket.io/socket.io.js"></script>
+  <!-- Toda la lógica de la tele -->
+  <script type="module" src="/tele/main.js"></script>
+</head>
+<body data-fase="CARGANDO">
+
+  <!-- ===================== CARGANDO ===================== -->
+  <section class="fase activa" data-fase="CARGANDO">
+    <div class="spinner"></div>
+    <p class="texto-grande" id="texto-cargando">Cargando minijuegos…</p>
+  </section>
+
+  <!-- ===================== SALA DE ESPERA ===================== -->
+  <section class="fase" data-fase="SALA_ESPERA">
+    <h1 class="titulo-juego">🎉 Juego Party 🎉</h1>
+
+    <div class="sala-columnas">
+      <!-- Columna izquierda: cómo entrar -->
+      <div class="tarjeta sala-entrar">
+        <p class="etiqueta">Código de sala</p>
+        <p class="codigo-sala" id="codigo-sala">----</p>
+        <p class="etiqueta">Entra desde el móvil en:</p>
+        <ul class="lista-urls" id="lista-urls"></ul>
+      </div>
+
+      <!-- Columna derecha: jugadores -->
+      <div class="tarjeta sala-jugadores">
+        <p class="etiqueta">Jugadores <span class="contador" id="contador-jugadores">0/8</span></p>
+        <ul class="lista-jugadores" id="lista-jugadores"></ul>
+        <p class="sala-vacia" id="sala-vacia">Esperando jugadores… 📱</p>
+      </div>
+    </div>
+
+    <div class="sala-botones">
+      <button class="boton boton-principal" id="boton-empezar" disabled>¡Empezar!</button>
+      <button class="boton boton-secundario" id="boton-pantalla-completa">⛶ Pantalla completa</button>
+    </div>
+    <p class="pista" id="pista-empezar"></p>
+
+    <details class="modo-pruebas" id="modo-pruebas">
+      <summary>🧪 Modo pruebas</summary>
+      <div class="modo-pruebas-fila">
+        <select id="select-minijuego"></select>
+        <button class="boton boton-pequeno" id="boton-probar" disabled>Probar solo este</button>
+      </div>
+      <p class="etiqueta-pequena" id="titulo-rotos" hidden>Minijuegos que no han cargado:</p>
+      <ul class="lista-rotos" id="lista-rotos"></ul>
+    </details>
+  </section>
+
+  <!-- ===================== INTRO (antes de cada minijuego) ===================== -->
+  <section class="fase" data-fase="INTRO">
+    <p class="intro-ronda" id="intro-ronda">Ronda 1 de 6</p>
+    <h2 class="intro-nombre" id="intro-nombre">Minijuego</h2>
+    <p class="intro-instrucciones" id="intro-instrucciones"></p>
+    <p class="intro-autor" id="intro-autor"></p>
+    <p class="intro-cuenta" id="intro-cuenta">5</p>
+  </section>
+
+  <!-- ===================== JUGANDO ===================== -->
+  <section class="fase" data-fase="JUGANDO">
+    <!-- Aquí dibuja el minijuego (ocupa toda la pantalla) -->
+    <div id="contenedor-minijuego"></div>
+    <!-- HUD: barra pequeña de arriba con mensajes y cuentas atrás -->
+    <div id="hud">
+      <div id="hud-mensaje"></div>
+      <div id="hud-cuentas"></div>
+    </div>
+  </section>
+
+  <!-- ===================== RESULTADOS de la ronda ===================== -->
+  <section class="fase" data-fase="RESULTADOS">
+    <h2 class="titulo-fase" id="resultados-titulo">Resultados</h2>
+    <p class="subtitulo" id="resultados-subtitulo"></p>
+    <table class="tabla-resultados">
+      <thead>
+        <tr><th>#</th><th>Jugador</th><th>Ronda</th><th>Total</th></tr>
+      </thead>
+      <tbody id="tabla-resultados"></tbody>
+    </table>
+    <div class="sala-botones">
+      <button class="boton boton-principal" id="boton-siguiente">Siguiente ▶</button>
+      <button class="boton boton-secundario" id="boton-volver-resultados">Volver a la sala</button>
+    </div>
+  </section>
+
+  <!-- ===================== PODIO FINAL ===================== -->
+  <section class="fase" data-fase="PODIO_FINAL">
+    <h2 class="titulo-fase">🏆 ¡Fin de la partida! 🏆</h2>
+    <div class="podio" id="podio"></div>
+    <ol class="resto-podio" id="resto-podio"></ol>
+    <button class="boton boton-principal" id="boton-volver-podio">Volver a la sala</button>
+  </section>
+
+  <!-- Avisos que salen por encima de todo -->
+  <div class="aviso-error" id="aviso-error" hidden></div>
+  <div class="aviso-conexion" id="aviso-conexion" hidden>🔌 Reconectando con el servidor…</div>
+
+</body>
+</html>

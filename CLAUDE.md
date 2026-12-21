@@ -1,0 +1,114 @@
+# Juego Party — reglas del proyecto
+
+Juego party web para 2–8 jugadores: la **tele/PC** es la pantalla principal y los **móviles** son mandos desde el navegador (sin instalar nada). Lo desarrolla un equipo de 5 amigos principiantes: **código y comentarios en español, sencillo y bien comentado**.
+
+## Reglas generales
+- **Sin paso de compilación.** HTML + CSS + JavaScript con módulos ES (`import`/`export`). Nada de React/Vue/TypeScript/Vite.
+- **Toda la lógica del juego va en la tele.** El servidor solo hace de cartero. El móvil solo envía lo que pulsa el jugador y muestra lo que la tele le dice.
+- Las **físicas** de los juegos de acción se calculan **solo en la tele**.
+- Cada minijuego vive en **su propia carpeta** y no toca archivos de otros.
+- **Archivos compartidos** (no se tocan sin avisar al grupo): `server.js`, `public/tele.html`, `public/tele/*`, `public/movil.html`, `public/movil/*`, `public/comun/*`, `public/minijuegos/lista.js` (en este último solo se añaden líneas).
+- Nunca uses `innerHTML` con texto que venga de jugadores (nombres, respuestas): usa `textContent`.
+
+## Estructura
+```
+server.js                      ← servidor (Express + Socket.IO), solo cartero
+public/
+  tele.html                    ← pantalla grande  (se abre en /tele)
+  tele/main.js, tele/tele.css  ← lógica del juego, fases, puntos
+  movil.html                   ← mando del móvil (se abre en /)
+  movil/main.js, movil/movil.css
+  movil/mandos/<tipo>.js       ← un archivo por tipo de mando
+  comun/colores.js             ← colores de los jugadores (compartido)
+  minijuegos/lista.js          ← lista de minijuegos activos
+  minijuegos/<carpeta>/index.js← cada minijuego
+  minijuegos/_plantilla-2d/    ← plantilla para copiar (2D)
+  minijuegos/_plantilla-3d/    ← plantilla para copiar (3D)
+```
+Librerías 3D (instaladas con npm y servidas por el servidor, funcionan sin internet). La tele tiene este import map:
+```json
+{ "imports": {
+  "three": "/libs/three/build/three.module.js",
+  "three/addons/": "/libs/three/examples/jsm/",
+  "@dimforge/rapier3d-compat": "/libs/rapier/dist/rapier.mjs"
+} }
+```
+El cliente de Socket.IO se carga con `<script src="/socket.io/socket.io.js"></script>` (crea la función global `io`).
+
+## Jugadores y colores
+- Cada jugador tiene `id` (texto, p. ej. `"j3"`, lo pone el servidor), `nombre` (máx. 12 letras) y `color` (índice 0–7 en `COLORES` de `public/comun/colores.js`, cada uno `{ nombre, hex }`).
+
+## Mensajes de Socket.IO (el contrato)
+**Tele → servidor**
+| Evento | Datos | Respuesta / efecto |
+|---|---|---|
+| `crear-sala` | `{ codigoAnterior, token }` + callback | callback `{ codigo, jugadores:[{id,nombre,color,conectado}], abierta }`. Si `codigoAnterior` existe y `token` coincide, recupera esa sala (recarga o reconexión de la tele). Si no, crea una nueva. |
+| `pantalla` | `{ para, pantalla }` | `para` = id de jugador o `"todos"`. El servidor se la manda a esos móviles y la guarda como su "última pantalla" (se reenvía si el móvil se reconecta). |
+| `estado-sala` | `{ abierta }` | `false` al empezar partida (ya no entra gente nueva, solo pueden volver los que estaban). `true` al volver a la sala de espera (el servidor borra a los desconectados y avisa con `jugador-sale` + `eliminado:true`). |
+
+**Servidor → tele**
+| Evento | Datos |
+|---|---|
+| `jugador-entra` | `{ id, nombre, color, conectado:true }` |
+| `jugador-sale` | `{ id, eliminado }`: `eliminado:true` → quitarlo de la lista; `false` → marcarlo como desconectado (puede volver). |
+| `jugador-vuelve` | `{ id, nombre, color, conectado:true }` (conserva sus puntos en la tele) |
+| `input` | `{ id, datos }`: lo que ha enviado ese móvil |
+
+**Móvil → servidor**
+| Evento | Datos | Respuesta |
+|---|---|---|
+| `unirse` | `{ codigo, nombre, token }` + callback | `{ ok:true, codigo, id, nombre, color, teleConectada }` o `{ ok:false, error:"texto para enseñar" }`. Si ya hay alguien con ese nombre y el mismo `token`, es el mismo jugador volviendo. |
+| `input` | cualquier objeto (ver mandos) | se reenvía a la tele |
+| `salir` | — | sale de la sala |
+
+**Servidor → móvil**: `pantalla` (objeto pantalla), `tele-desconectada`, `tele-vuelve`, `sala-cerrada`, `reemplazado` (se ha conectado el mismo jugador desde otra pestaña).
+
+El `token` es un texto aleatorio que guarda cada pestaña en `sessionStorage` (tanto la tele como el móvil), así en el PC cada pestaña puede ser un jugador distinto para probar. El móvil recuerda además el nombre en `localStorage` para rellenarlo la próxima vez. Genéralo con `Math.random().toString(36)…` (no con `crypto.randomUUID`, que no funciona en http dentro del WiFi).
+
+## Pantallas del móvil (mandos)
+La tele manda `{ tipo, ...opciones }`. Cada tipo es un archivo `public/movil/mandos/<tipo>.js` que exporta por defecto `function (contenedor, pantalla, enviar)` y devuelve `{ destruir() }`. `enviar(datos)` manda un `input` a la tele.
+
+| tipo | opciones | envía |
+|---|---|---|
+| `espera` | `texto`, `emoji` | nada |
+| `botones` | `titulo?`, `opciones`: `["A","B"]` o `[{texto, color?}]`, `unaVez?` (por defecto `true`: tras pulsar se bloquean) | `{ accion:"boton", indice }` |
+| `texto` | `titulo?`, `placeholder?`, `maxLongitud?` (80) | `{ accion:"texto", valor }` |
+| `joystick` | `titulo?`, `boton?` (texto de un botón de acción opcional) | `{ accion:"joystick", x, y }` (−1..1; x: izq→der, y: arriba −1 → abajo +1, como la pantalla), unas 20 veces/s solo si cambia, y `{x:0,y:0}` al soltar. Si hay botón: `{ accion:"boton", pulsado:true/false }` |
+
+## Plantilla de minijuego
+`public/minijuegos/<carpeta>/index.js` exporta por defecto un objeto:
+```js
+export default {
+  nombre: 'Nombre bonito',
+  autor: 'Quién lo ha hecho',
+  instrucciones: 'Frase corta que sale en la tele antes de empezar',
+  empezar(jugadores, ctx) {},        // puede ser async (p. ej. para cargar Rapier). Reinicia aquí TODO el estado.
+  alRecibirInput(idJugador, datos) {},
+  actualizar(dt) {},                 // ~60 veces/s, dt en segundos
+  haTerminado() { return false; },
+  puntos() { return { j1: 100 } },   // puntos ganados en ESTA ronda, por id
+  limpiar() {},                      // quitar listeners, liberar 3D/físicas
+  // opcionales: alDesconectarseJugador(id), alVolverJugador(id)
+};
+```
+La tele llama a los métodos con `this` = el propio objeto. No se llama a `actualizar`/`alRecibirInput` hasta que `empezar` ha terminado.
+
+`jugadores` = `[{ id, nombre, color /* hex */, indiceColor }]` (los conectados al empezar).
+
+`ctx`:
+- `ctx.contenedor`: `<div>` a pantalla completa donde el minijuego dibuja lo que quiera (DOM, canvas, Three.js). Se vacía solo al terminar.
+- `ctx.jugadores`: lo mismo que `jugadores`.
+- `ctx.colores`: `COLORES`.
+- `ctx.mandarPantalla(para, pantalla)`: `para` = id o `"todos"`.
+- `ctx.cuentaAtras(segundos, alAcabar)`: enseña un contador en la tele; devuelve `{ parar(), restante() }`.
+- `ctx.esperar(ms, fn)`: como `setTimeout`, pero se cancela solo al terminar el minijuego.
+- `ctx.mensaje(texto)`: texto en la barra de arriba de la tele.
+
+Para que un minijuego salga en el juego, añade una línea en `public/minijuegos/lista.js`. Las carpetas que empiezan por `_` son plantillas.
+
+## Fases de la tele
+`CARGANDO → SALA_ESPERA → INTRO (5 s) → JUGANDO → RESULTADOS → … → PODIO_FINAL → SALA_ESPERA`.
+Modo pruebas en la sala de espera: elegir un minijuego y jugarlo solo (vale con 1 jugador). `Esc` durante un minijuego vuelve a la sala.
+
+## Probar
+`npm install` y luego `npm start` (o `npm run dev`, que reinicia solo al cambiar `server.js`). Tele: `http://localhost:3000/tele`. Móviles: `http://<IP-del-PC>:3000` (en el mismo WiFi). Para probar sin móviles, abre varias pestañas en `http://localhost:3000`.

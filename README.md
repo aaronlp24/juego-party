@@ -1,10 +1,138 @@
 # 🎉 Juego Party
 
-Juego party web: la **tele o el PC** hace de pantalla principal y los **móviles** de los jugadores son los mandos, desde el navegador y sin instalar nada. Para grupos de 2 a 8 jugadores.
+Juego party web para **2 a 8 jugadores**: la **tele o el PC** hace de pantalla principal y los **móviles** de los jugadores son los mandos, desde el navegador y sin instalar nada.
 
-🚧 **En construcción.** Pronto estarán aquí las instrucciones para instalarlo, arrancarlo y crear minijuegos.
+> Las reglas técnicas del proyecto (cómo se hablan la tele, los móviles y los minijuegos) están en [CLAUDE.md](CLAUDE.md). Si usas Claude Code, las lee solo.
 
-## Tecnología
+---
+
+## 🚀 Instalar y arrancar (la primera vez)
+
+1. Instala **Node.js** (versión LTS) desde https://nodejs.org
+2. Instala **Git** desde https://git-scm.com
+3. Descarga el proyecto (solo la primera vez). Abre PowerShell en la carpeta donde lo quieras y escribe:
+   ```powershell
+   git clone https://github.com/aaronlp24/juego-party.git
+   ```
+4. Entra en la carpeta e instala las librerías:
+   ```powershell
+   cd juego-party
+   npm install
+   ```
+5. Arranca el juego:
+   ```powershell
+   npm start
+   ```
+   Saldrá algo así:
+   ```
+   📺 Tele:    http://localhost:3000/tele
+   📱 Móviles: http://192.168.1.12:3000
+   ```
+
+## 🎮 Jugar
+
+1. En el PC (o en la tele conectada al PC), abre **http://localhost:3000/tele**
+2. Cada jugador abre en su móvil la dirección que pone en la tele (la de `📱 Móviles`) y escribe el **código de sala**.
+3. Los móviles tienen que estar en el **mismo WiFi** que el PC.
+4. Cuando estéis todos, pulsad **¡Empezar!**
+
+**Probar sin móviles:** abre varias pestañas en `http://localhost:3000` y cada una hará de jugador.
+
+### Si los móviles no consiguen entrar
+- La primera vez que arrancas, **Windows pregunta si deja que Node.js use la red**: marca **"Redes privadas"** y acepta.
+- Si dijiste que no, busca en Windows **"Permitir una aplicación a través del Firewall"** y activa **Node.js** en "Privada".
+- Comprueba que el WiFi de casa está configurado como **red privada** en Windows (no "pública").
+- Algunas redes (de institutos, de bibliotecas…) no dejan que los dispositivos se vean entre sí. En casa no suele haber problema.
+
+---
+
+## 🧩 Crear un minijuego
+
+1. Copia la carpeta `public/minijuegos/_plantilla-2d` (o `_plantilla-3d` si es en 3D).
+2. Cambia el nombre de la copia, sin espacios ni tildes: por ejemplo `mi-juego`.
+3. Abre `public/minijuegos/lista.js` y añade una línea:
+   ```js
+   { carpeta: 'mi-juego' },
+   ```
+4. Arranca el juego, abre la tele y usa el **🛠️ Modo pruebas** para jugar solo tu minijuego.
+5. Durante el minijuego, la tecla **Esc** te devuelve a la sala.
+
+Las plantillas están muy comentadas: léelas para entender cada parte. Si usas Claude Code, puedes pedirle *"crea un minijuego nuevo a partir de la plantilla 3D que haga…"*.
+
+**Para ver los errores:** en la tele, pulsa **F12** y mira la pestaña **Console**.
+
+---
+
+## 👥 Trabajar en equipo con GitHub
+
+Así no nos pisamos el trabajo los unos a los otros:
+
+### Cada vez que vayas a ponerte a trabajar
+```powershell
+git checkout main
+git pull
+```
+(Esto descarga lo último que han subido los demás.)
+
+### 1. Crea una rama para lo que vas a hacer
+Una rama es una "copia" del proyecto donde haces tus cambios sin romper lo de los demás:
+```powershell
+git checkout -b minijuego-mi-juego
+```
+
+### 2. Trabaja y guarda tus cambios (commit)
+Cuando algo funcione, guárdalo con un mensaje que explique qué has hecho:
+```powershell
+git add .
+git commit -m "Añado el minijuego mi-juego"
+```
+
+### 3. Sube tu rama a GitHub
+```powershell
+git push -u origin minijuego-mi-juego
+```
+
+### 4. Pide que lo junten (pull request)
+1. Entra en https://github.com/aaronlp24/juego-party
+2. Saldrá un aviso amarillo con el botón **"Compare & pull request"**: púlsalo.
+3. Explica qué has hecho y pulsa **"Create pull request"**.
+4. **Otro del grupo** lo revisa, lo prueba y pulsa **"Merge"**. Ya está en el juego.
+
+### Reglas del equipo
+- **Nunca trabajes directamente en `main`.** Siempre en tu rama.
+- **Cada uno trabaja en sus carpetas.** Los archivos compartidos (`server.js`, `public/tele/`, `public/movil/`, `public/comun/`) los toca solo el responsable de esa parte. Si necesitas un cambio ahí, pídeselo o abre una tarea (issue).
+- **Haz commits pequeños y a menudo.** Es mejor que un commit gigante al final.
+- **Antes de subir, prueba que el juego arranca.**
+
+### Tareas
+Las tareas están en la pestaña **[Issues](https://github.com/aaronlp24/juego-party/issues)** del repositorio. Coge una, asígnatela (**Assignees → assign yourself**) y cuando la termines, ciérrala desde tu pull request escribiendo `Closes #número` en la descripción.
+
+---
+
+## 🗂️ Estructura del proyecto
+
+```
+server.js                 ← servidor (solo pasa mensajes)
+public/
+  tele.html, tele/        ← pantalla grande: fases, marcador, podio
+  movil.html, movil/      ← mandos del móvil
+    mandos/               ← un archivo por tipo de mando
+  comun/colores.js        ← colores de los jugadores
+  minijuegos/
+    lista.js              ← qué minijuegos salen en el juego
+    _plantilla-2d/        ← plantilla para copiar
+    _plantilla-3d/        ← plantilla 3D para copiar
+```
+
+## 🛠️ Tecnología
 - **Servidor:** Node.js + Express + Socket.IO
-- **Tele y móviles:** HTML + CSS + JavaScript
-- **3D:** Three.js + Rapier
+- **Tele y móviles:** HTML + CSS + JavaScript (sin compilar nada)
+- **3D:** Three.js + Rapier (físicas)
+
+## 💡 Comandos útiles
+| Comando | Para qué |
+|---|---|
+| `npm start` | Arrancar el juego |
+| `npm run dev` | Arrancar y reiniciar solo si cambias `server.js` |
+| `git status` | Ver qué archivos has cambiado |
+| `git pull` | Bajarte lo último de los demás |
