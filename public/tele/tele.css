@@ -173,7 +173,6 @@ body {
   padding: 1.2vh 2vh;
   border-radius: 2vh;
   background: rgba(0, 0, 0, 0.25);
-  border-left: 1vh solid var(--color);
   font-size: 3.6vh;
   font-weight: 800;
   text-align: left;
@@ -344,7 +343,7 @@ body {
   font-weight: 800;
 }
 .tabla-resultados tbody tr { animation: entrar-jugador 0.5s ease both; }
-.tabla-resultados td:first-child { border-radius: 2vh 0 0 2vh; border-left: 1vh solid var(--color); }
+.tabla-resultados td:first-child { border-radius: 2vh 0 0 2vh; }
 .tabla-resultados td:last-child { border-radius: 0 2vh 2vh 0; }
 .tabla-resultados tr.desconectado { opacity: 0.45; filter: grayscale(1); }
 .celda-nombre { display: flex; align-items: center; gap: 1.5vh; text-align: left; }
@@ -562,11 +561,9 @@ body {
   background: rgba(0, 0, 0, 0.25);
   border-radius: 2vh;
   padding: 1.4vh 2vh;
-  border-left: 0.8vh solid #2ed573;
   transition: opacity 0.2s;
 }
-.config-minijuego.apagado { opacity: 0.45; border-left-color: rgba(255, 255, 255, 0.3); }
-.config-minijuego.no-encaja { border-left-color: #ff9f1a; }
+.config-minijuego.apagado { opacity: 0.45; }
 .config-minijuego label {
   display: flex;
   align-items: center;
