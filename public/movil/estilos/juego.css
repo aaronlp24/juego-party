@@ -39,6 +39,18 @@
   box-shadow: inset 0 -3px #dceaff;
 }
 .boton-salir:active { transform: scale(.93); }
+/* Primer toque en la ✕: pide confirmación (main.js la vuelve a poner a los 3 s) */
+.boton-salir.confirmando {
+  width: auto;
+  padding: 0 14px;
+  border-radius: 22px;
+  background: #e8264b;
+  color: #fff;
+  font-size: 1rem;
+  box-shadow: inset 0 -3px #a5122f;
+  animation: salir-aviso .25s ease-out;
+}
+@keyframes salir-aviso { from { transform: scale(.8); } }
 .aviso-tele {
   flex: none;
   background: var(--sol);
