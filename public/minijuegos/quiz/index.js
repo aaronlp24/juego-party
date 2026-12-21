@@ -1,4 +1,4 @@
-import { crearMazo, progresivas } from './formatos.js';
+import { clasica, crearMazo, progresivas } from './formatos.js';
 import { crearPista } from './pista.js';
 import { estaSilenciado } from '../../tele/sonido.js';
 import { preguntas } from './preguntas.js';
@@ -45,7 +45,7 @@ export default {
         .quiz b {background:#0004; padding:1vh 1.6vh; border-radius:1.4vh}
         .quiz footer {font-size:min(3.3vh,3vw); font-weight:800; color:#ffe78c}
         .quiz .correcta {outline:.6vh solid #92ffbf}
-      .quiz aside {font-size:min(12vh,12vw); line-height:1.4}
+      .quiz aside {font-size:min(11vh,10vw); line-height:1.4}
         .quiz aside:empty {display:none}
         .quiz canvas {display:block; width:min(48vh,80vw); background:#eeeaff; border-radius:2vh}
         .quiz section:empty {display:none}
@@ -143,7 +143,7 @@ export default {
         texto: acierto ? '¡Bien! +' + this.premios.get(id) : 'Correcta: ' + this.solucion,
       });
     }
-    this.estado.textContent = `Correcta · ${letras[this.correcta]} · ${aciertos} de ${this.jugadoresActivos.length} han acertado`;
+    this.estado.textContent = `Correcta · ${letras[this.correcta]} · ${aciertos} de ${this.jugadoresActivos.length} aciertos`;
     if (aciertos) this.ctx.sonido('puntos');
     this.ctx.esperar(3200, () => {
       if (this.numero === 5) this.fin = true;
@@ -161,7 +161,7 @@ export default {
     this.panel.querySelector('h2').textContent = '';
     this.pintar = crearPista(pista, ficha, mezclar, (ok = true) => {
       if (!ok) {
-        this.ficha = { tipo: 'Clásica', datos: preguntas[this.tema][0] };
+        if (ficha.tipo !== 'Clásica') this.ficha = clasica(preguntas[this.tema][1]);
         pista.replaceChildren();
       }
       if (ficha.tipo === 'Memoria') {
@@ -187,9 +187,11 @@ export default {
     const ficha = this.ficha;
     if (ficha.tipo === 'Audio') {
       for (const inicio of [500, 5500, 10500]) {
-        for (let i = 0; i < ficha.cantidad; i++) {
+        for (let i = 0; i < ficha.patron.length; i++) {
           this.ctx.esperar(inicio + i * 520, () => {
-            if (this.abierta && this.ficha === ficha) this.ctx.sonido('tic');
+            if (this.abierta && this.ficha === ficha) this.ctx.sonido('tic', {
+              velocidad: ficha.patron[i] === '↑' ? 1.5 : 0.65,
+            });
           });
         }
       }

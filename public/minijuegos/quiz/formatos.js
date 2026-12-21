@@ -1,86 +1,131 @@
-// Cada ficha visual admite una ruta local (imagen) o un símbolo (icono).
-// La respuesta correcta va siempre primero.
+// La pista identifica el contexto. Ninguna opción debe limitarse a nombrar el dibujo.
+// Las rutas SVG conservan el color y nunca se usan para siluetas.
 export const extras = {
   Anime: {
     visuales: [
-      ['¿Qué comida le encanta a Naruto?', '🍜', 'Ramen', 'Sushi', 'Mochi', 'Tempura'],
-      ['¿Qué deporte se juega en Haikyū!!?', '🏐', 'Voleibol', 'Béisbol', 'Tenis', 'Golf'],
-      ['¿Qué serie encaja con esta pista?', '🏴‍☠️', 'One Piece', 'Death Note', 'Bleach', 'Haikyū!!'],
-      ['¿Qué animal representa a Hamtaro?', '🐹', 'Hámster', 'Ratón', 'Conejo', 'Gato'],
+      ['¿Qué mecánica de Resembool repara este tipo de prótesis a Edward?', '🦾', 'Winry', 'Riza', 'Izumi', 'Olivier'],
+      ['¿Cómo se llama el local favorito de Naruto para comer esto?', '🍜', 'Ichiraku', 'Baratie', 'Yukihira', 'Anteiku'],
+      ['En One Piece, ¿quién le entrega a Luffy su versión de este objeto?', '👒', 'Shanks', 'Roger', 'Ace', 'Garp'],
+      ['¿Qué instituto representa Hinata en el anime de este deporte?', '🏐', 'Karasuno', 'Nekoma', 'Aoba Jōsai', 'Shiratorizawa'],
     ],
-    emojis: ['🐉 🟠 ⭐', 'Dragon Ball', 'Naruto', 'Death Note', 'One Piece'],
-    frase: ['¿Qué serie asocias con «¡Yo seré el rey de los piratas!»?', 'One Piece', 'Bleach', 'Pokémon', 'Sailor Moon'],
-    binaria: ['En Death Note, Light es un detective llamado L.', 'Falso'],
-    memoria: ['🍥 🍙 🍣 🍜', '¿Qué comida estaba al final?', 'Ramen', 'Sushi', 'Onigiri', 'Narutomaki'],
+    emojis: [
+      ['📻 ⏳ 🍌 🧪', 'Steins;Gate', 'Erased', 'Dr. Stone', 'Tokyo Revengers'],
+      ['🌕 🐺 🦌 🌳', 'La princesa Mononoke', 'Mi vecino Totoro', 'El viaje de Chihiro', 'El castillo ambulante'],
+    ],
+    frase: [
+      ['¿Con qué hermanos asocias el principio del «intercambio equivalente»?', 'Elric', 'Uchiha', 'Zoldyck', 'Kamado'],
+      ['¿Quién declara que será el dios del nuevo mundo en Death Note?', 'Light', 'Mikami', 'Mello', 'Near'],
+    ],
+    binaria: [
+      ['En Naruto, Minato fue el cuarto Hokage.', true],
+      ['En Dragon Ball Z, Goku aprende la teletransportación en Namek.', false],
+    ],
+    memoria: ['🍜', '🍙', '🍥', '🍣', '🥟', '🍱'],
   },
   Películas: {
     visuales: [
-      ['¿Qué película sugiere esta pista?', '🦈', 'Tiburón', 'King Kong', 'Alien', 'Rocky'],
-      ['¿Qué película sugiere esta pista?', '🦖', 'Jurassic Park', 'Titanic', 'Gladiator', 'Gravity'],
-      ['¿Qué instrumento aparece en esta pista?', '🎸', 'Guitarra', 'Arpa', 'Piano', 'Tambor'],
-      ['¿Qué película sugiere esta pista?', '🎈', 'Up', 'Cars', 'Ratatouille', 'Brave'],
+      ['¿Cómo se llama el barco que sale a cazar a este animal en la película de Spielberg?', '🦈', 'Orca', 'Pequod', 'Nautilus', 'Poseidón'],
+      ['¿Quién roba los embriones de estas criaturas en el parque de Hammond?', '🦖', 'Dennis Nedry', 'Ian Malcolm', 'Alan Grant', 'Ray Arnold'],
+      ['En Coco, ¿de quién era originalmente el instrumento que Miguel toma del mausoleo?', '🎸', 'Héctor', 'Ernesto', 'Miguel', 'Julio'],
+      ['En la película de Pixar donde esto hace volar una casa, ¿cuál es el destino?', '🎈', 'Cataratas Paraíso', 'Cataratas del Iguazú', 'Salto Ángel', 'Cataratas Victoria'],
     ],
-    emojis: ['🚢 🧊 💔', 'Titanic', 'Náufrago', 'Avatar', 'Frozen'],
-    frase: ['¿En qué saga se dice «Que la fuerza te acompañe»?', 'Star Wars', 'Matrix', 'Star Trek', 'Dune'],
-    binaria: ['En Toy Story, Woody es un astronauta.', 'Falso'],
-    memoria: ['🎞️ 🎬 🍿 🎟️', '¿Qué había justo antes de las palomitas?', 'Claqueta', 'Entrada', 'Cámara', 'Película'],
+    emojis: [
+      ['🧼 ✊ 🏢 💥', 'El club de la lucha', 'Snatch', 'American Psycho', 'Trainspotting'],
+      ['📷 📝 🧠 🔙', 'Memento', 'Shutter Island', 'Origen', 'El efecto mariposa'],
+    ],
+    frase: [
+      ['¿Quién pronuncia «Yo he visto cosas que vosotros no creeríais» en Blade Runner?', 'Roy Batty', 'Deckard', 'Tyrell', 'Gaff'],
+      ['¿Quién le dice a Neo que no hay cuchara en Matrix?', 'Un niño', 'Morfeo', 'El Oráculo', 'Trinity'],
+    ],
+    binaria: [
+      ['Alien, el octavo pasajero y Aliens, el regreso tuvieron el mismo director.', false],
+      ['El retorno del rey ganó los once Óscar a los que estaba nominada.', true],
+    ],
+    memoria: ['🎞️', '🎬', '📽️', '🎥', '📺', '📷'],
   },
   'Cultura general': {
     visuales: [
-      ['¿Qué país tiene esta bandera?', './japon.svg', 'Japón', 'Bangladés', 'Suiza', 'Canadá'],
-      ['¿Qué animal ves?', '🦒', 'Jirafa', 'Cebra', 'Camello', 'Llama'],
-      ['¿Qué planeta destaca por sus anillos?', '🪐', 'Saturno', 'Venus', 'Mercurio', 'Marte'],
-      ['¿Qué instrumento ves?', '🎷', 'Saxofón', 'Trompeta', 'Trombón', 'Clarinete'],
+      ['¿Qué ciudad fue sede de la corte imperial de este país antes de Tokio?', './japon.svg', 'Kioto', 'Osaka', 'Hiroshima', 'Yokohama'],
+      ['¿Cuántas vértebras cervicales tiene normalmente este mamífero?', '🦒', '7', '12', '14', '19'],
+      ['¿Cuál es el satélite más grande de este planeta?', '🪐', 'Titán', 'Europa', 'Ganímedes', 'Tritón'],
+      ['Por su mecanismo de producción del sonido, ¿a qué familia pertenece?', '🎷', 'Viento madera', 'Viento metal', 'Percusión', 'Cuerda frotada'],
     ],
-    emojis: ['🗽 🍎 🚕', 'Nueva York', 'Tokio', 'París', 'Londres'],
-    frase: ['¿Quién escribió «Ser o no ser»?', 'Shakespeare', 'Cervantes', 'Homero', 'Dante'],
-    binaria: ['El sonido viaja más rápido en el agua que en el aire.', 'Verdadero'],
-    memoria: ['🦋 🐝 🐌 🐞', '¿Qué animal ocupaba el tercer lugar?', 'Caracol', 'Abeja', 'Mariposa', 'Mariquita'],
+    emojis: [
+      ['🐑 🧬 🧫', 'Dolly', 'Laika', 'Koko', 'Ham'],
+      ['🍎 🌙 📐 🪐', 'Newton', 'Kepler', 'Galileo', 'Copérnico'],
+    ],
+    frase: [
+      ['¿A qué filósofo se atribuye «Pienso, luego existo»?', 'Descartes', 'Kant', 'Hume', 'Spinoza'],
+      ['¿Qué personaje de Shakespeare pronuncia «Ser o no ser»?', 'Hamlet', 'Macbeth', 'Otelo', 'Romeo'],
+    ],
+    binaria: [
+      ['La Universidad de Oxford ya impartía clases antes de fundarse Tenochtitlan.', true],
+      ['La luz del Sol tarda menos de un minuto en llegar a la Tierra.', false],
+    ],
+    memoria: ['🌍', '🌎', '🌏', '🌕', '🌑', '🪐'],
   },
   España: {
     visuales: [
-      ['¿A qué comunidad pertenece esta bandera?', './andalucia.svg', 'Andalucía', 'Galicia', 'Aragón', 'Cataluña'],
-      ['¿Qué animal corre en los encierros de San Fermín?', '🐂', 'Toro', 'Caballo', 'Ciervo', 'Jabalí'],
-      ['¿Qué plato valenciano sugiere esta pista?', '🥘', 'Paella', 'Gazpacho', 'Fabada', 'Pulpo'],
-      ['¿Qué fruta se toma en Nochevieja con las campanadas?', '🍇', 'Uvas', 'Cerezas', 'Ciruelas', 'Manzanas'],
+      ['¿Qué provincia de esta comunidad tiene costa atlántica y mediterránea?', './andalucia.svg', 'Cádiz', 'Huelva', 'Málaga', 'Almería'],
+      ['¿Qué ciudad gaditana celebra la feria dedicada a este animal en el parque González Hontoria?', '🐎', 'Jerez de la Frontera', 'Sanlúcar de Barrameda', 'Arcos de la Frontera', 'El Puerto de Santa María'],
+      ['¿Qué variedad de arroz con D. O. Valencia usarías para este plato?', '🥘', 'Bomba', 'Arborio', 'Carnaroli', 'Basmati'],
+      ['¿Dónde está el Teatro-Museo del pintor que representó estos objetos derritiéndose?', '🕰️', 'Figueres', 'Reus', 'Tarragona', 'Sitges'],
     ],
-    emojis: ['🐻 🌳 👑', 'Madrid', 'Toledo', 'Cádiz', 'Bilbao'],
-    frase: ['¿Qué obra comienza con «En un lugar de la Mancha»?', 'Don Quijote', 'La Celestina', 'Lazarillo de Tormes', 'La Regenta'],
-    binaria: ['Mallorca pertenece a las islas Baleares.', 'Verdadero'],
-    memoria: ['🥘 🍇 🫒 🍅', '¿Qué había entre las uvas y el tomate?', 'Aceituna', 'Limón', 'Paella', 'Ajo'],
+    emojis: [
+      ['🛡️ 🌬️ ⚔️ 🌾', 'Don Quijote', 'El Cid', 'Lazarillo de Tormes', 'La Celestina'],
+      ['🐚 🎬 🌊 🍢', 'San Sebastián', 'Santander', 'Gijón', 'A Coruña'],
+    ],
+    frase: [
+      ['¿Quién escribió «Caminante, no hay camino»?', 'Antonio Machado', 'Juan Ramón Jiménez', 'Miguel Hernández', 'Rafael Alberti'],
+      ['¿Quién escribió «Verde que te quiero verde»?', 'Federico García Lorca', 'Luis Cernuda', 'Pedro Salinas', 'Jorge Guillén'],
+    ],
+    binaria: [
+      ['La ciudad de Málaga está más al sur que la de Almería.', true],
+      ['Extremadura limita con cuatro comunidades autónomas españolas.', false],
+    ],
+    memoria: ['🏰', '⛪', '🏛️', '🏟️', '🏘️', '🏫'],
   },
 };
 
 export const progresivas = ['Pixelada', 'Zoom', 'Revelación'];
 
-export function crearMazo(banco, tema, mezclar, conAudio) {
-  const { visuales, emojis, frase, binaria, memoria } = extras[tema];
-  const [pista, ...opciones] = emojis;
-  const [recuerdo, ...prueba] = memoria;
-  const [enunciado, respuesta] = binaria;
-  const normales = [
-    { tipo: 'Clásica', datos: mezclar(banco)[0] },
-    { tipo: 'Emojis', pista, datos: ['¿Qué esconden los emojis?', ...opciones] },
-    { tipo: 'Frase', datos: frase },
-    { tipo: 'Verdadero o falso', datos: [enunciado, respuesta, respuesta === 'Falso' ? 'Verdadero' : 'Falso'] },
-    { tipo: 'Memoria', pista: recuerdo, datos: prueba },
-  ];
-  if (conAudio) {
-    const cantidad = 2 + Math.floor(Math.random() * 4);
-    normales.push({ tipo: 'Audio', cantidad, datos: [
-      '¿Cuántas notas suenan en cada serie?', String(cantidad),
-      ...['2', '3', '4', '5'].filter(n => Number(n) !== cantidad),
-    ] });
-  }
+export function clasica(ficha) {
+  return Array.isArray(ficha) ? { tipo: 'Clásica', datos: ficha } : { tipo: 'Clásica', ...ficha };
+}
 
-  // Dos pistas distintas por ronda, una de ellas progresiva.
+function memoria(simbolos, mezclar) {
+  const orden = mezclar(simbolos);
+  const indice = mezclar([1, 2, 3, 4])[0];
+  const opciones = mezclar(orden.filter(s => s !== orden[indice])).slice(0, 3);
+  return { tipo: 'Memoria', pista: orden.join(' '),
+    datos: ['¿Qué símbolo ocupaba la posición ' + (indice + 1) + ' desde la izquierda?', orden[indice], ...opciones] };
+}
+
+function audio(mezclar) {
+  const secuencias = mezclar(['↑ ↑ ↓ ↓ ↑', '↑ ↓ ↑ ↓ ↑', '↑ ↓ ↓ ↑ ↑', '↑ ↑ ↓ ↑ ↓', '↑ ↓ ↑ ↑ ↓']);
+  return { tipo: 'Audio', patron: secuencias[0].split(' '), pista: '🎧',
+    datos: ['¿Qué serie oyes? ↑ agudo · ↓ grave', ...secuencias.slice(0, 4)] };
+}
+
+export function crearMazo(banco, tema, mezclar, conAudio) {
+  const grupo = extras[tema];
+  const [pista, ...opciones] = mezclar(grupo.emojis)[0];
+  const [enunciado, cierto] = mezclar(grupo.binaria)[0];
+  const variantes = [
+    { tipo: 'Emojis', pista, datos: ['¿Qué esconden los emojis?', ...opciones] },
+    { tipo: 'Frase', datos: mezclar(grupo.frase)[0] },
+    { tipo: 'Verdadero o falso', datos: [enunciado, ...(cierto ? ['Verdadero', 'Falso'] : ['Falso', 'Verdadero'])] },
+    memoria(grupo.memoria, mezclar),
+  ];
+  if (conAudio) variantes.push(audio(mezclar));
+
   const tipos = [mezclar(progresivas)[0], mezclar(['Imagen', 'Silueta'])[0]];
-  const disponibles = mezclar(visuales);
+  const disponibles = mezclar(grupo.visuales);
   const ilustradas = tipos.map(tipo => {
-    const indice = disponibles.findIndex(([, recurso]) => tipo !== 'Silueta' || !recurso.startsWith('./'));
+    const indice = disponibles.findIndex(([, recurso]) => tipo !== 'Silueta' || !recurso.startsWith('./') && recurso !== '🏐');
     const [titulo, recurso, ...respuestas] = disponibles.splice(indice, 1)[0];
     const medio = recurso.startsWith('./') ? { imagen: recurso } : { icono: recurso };
     return { tipo, ...medio, datos: [titulo, ...respuestas] };
   });
-  return mezclar([...ilustradas, ...mezclar(normales).slice(0, 3)]);
+  return mezclar([...ilustradas, clasica(mezclar(banco)[0]), ...mezclar(variantes).slice(0, 2)]);
 }
