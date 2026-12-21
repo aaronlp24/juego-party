@@ -68,6 +68,7 @@ Juego party web para **2 a 8 jugadores**: la **tele o el PC** hace de pantalla p
    Un juego individual también vale en modo equipos: cada equipo gana la media de lo que hacen sus jugadores. Si tu juego es de equipos de verdad, mira cómo lo hace la `_plantilla-3d` con `ctx.equipos`.
 5. Arranca el juego, abre la tele y usa el **🧪 Modo pruebas** para jugar solo tu minijuego.
 6. Durante el minijuego, la tecla **Esc** te devuelve a la sala.
+7. Para darle vidilla: `ctx.sonido('go')` suena un efecto, `ctx.musica(...)` pone música y `ctx.confeti()` lanza confeti. Tienes todos los detalles en CLAUDE.md.
 
 Las plantillas están muy comentadas: léelas para entender cada parte. Si usas Claude Code, puedes pedirle *"crea un minijuego nuevo a partir de la plantilla 3D que haga…"*.
 
@@ -129,6 +130,8 @@ public/
   tele.html, tele/        ← pantalla grande: fases, marcador, podio
     configuracion.js      ← ⚙️ configurar partida
     equipos.js            ← modo por equipos
+    sonido.js, efectos.js ← sonido, confeti y animaciones
+  sonidos/                ← sonidos comunes (provisionales: ¡cambiadlos por los buenos!)
   movil.html, movil/      ← mandos del móvil
     mandos/               ← un archivo por tipo de mando
   comun/colores.js        ← colores de los jugadores
@@ -142,6 +145,8 @@ public/
 - **Servidor:** Node.js + Express + Socket.IO
 - **Tele y móviles:** HTML + CSS + JavaScript (sin compilar nada)
 - **3D:** Three.js + Rapier (físicas)
+- **Sonido:** Howler.js (solo suena la tele; botón 🔊 o tecla **M** para silenciar)
+- **Efectos:** canvas-confetti (confeti) y GSAP (animaciones)
 
 ## 💡 Comandos útiles
 | Comando | Para qué |

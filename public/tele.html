@@ -13,9 +13,15 @@
     "three": "/libs/three/build/three.module.js",
     "three/addons/": "/libs/three/examples/jsm/",
     "@dimforge/rapier3d-compat": "/libs/rapier/dist/rapier.mjs",
-    "qrcode-generator": "/libs/qrcode/qrcode.mjs"
+    "qrcode-generator": "/libs/qrcode/qrcode.mjs",
+    "canvas-confetti": "/libs/confetti/confetti.module.mjs",
+    "gsap": "/libs/gsap/index.js",
+    "gsap/": "/libs/gsap/"
   } }
   </script>
+
+  <!-- Howler.js (sonido): crea las variables globales Howl y Howler -->
+  <script src="/libs/howler/howler.min.js"></script>
 
   <!-- Cliente de Socket.IO (crea la función global "io") -->
   <script src="/socket.io/socket.io.js"></script>
@@ -143,6 +149,9 @@
     <ol class="resto-podio" id="resto-podio"></ol>
     <button class="boton boton-principal" id="boton-volver-podio">Volver a la sala</button>
   </section>
+
+  <!-- Botón de sonido, siempre arriba a la derecha (también con la tecla M) -->
+  <button class="boton-sonido" id="boton-sonido" title="Silenciar (M)">🔊</button>
 
   <!-- Avisos que salen por encima de todo -->
   <div class="aviso-error" id="aviso-error" hidden></div>

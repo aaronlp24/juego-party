@@ -20,6 +20,10 @@ import {
   textoJugadores, textoEquipos, resumenConfig, pintarConfigurador,
 } from '/tele/configuracion.js';
 import { crearEquipos, equipoDe, moverAEquipo, repartirAlAzar } from '/tele/equipos.js';
+import {
+  sonar, musica, pararMusica, MUSICA_SALA, estaSilenciado, alternarSilencio,
+} from '/tele/sonido.js';
+import { confeti, lluviaConfeti, contar } from '/tele/efectos.js';
 
 // ----------------------------- Ajustes -----------------------------
 const MAX_JUGADORES = 8;
@@ -207,6 +211,7 @@ function alEntrarJugador(j) {
   jugadores.set(j.id, { id: j.id, nombre: j.nombre, color: j.color, conectado: true, puntos: 0 });
   // Solo entra gente nueva con la sala abierta (sala de espera)
   mandarPantalla(j.id, PANTALLA_DENTRO);
+  sonar('entrar');
   pintarJugadores();
 }
 
@@ -344,6 +349,7 @@ function minimoJugadores() {
 
 function irASalaEspera() {
   mostrarFase('SALA_ESPERA');
+  musica(MUSICA_SALA); // si no hay música de sala (null), no suena nada
   emitir('estado-sala', { abierta: true });
   mandarPantalla('todos', PANTALLA_DENTRO);
   pintarJugadores();
@@ -586,6 +592,7 @@ function empezarPartida(modoPrueba, carpeta) {
 
   emitir('estado-sala', { abierta: false }); // ya no entra gente nueva
   for (const j of jugadores.values()) j.puntos = 0;
+  pararMusica();
 
   partida = {
     lista,
@@ -642,6 +649,7 @@ function alElegirEquipo(idJugador, datos) {
   const equipo = partida.equipos[datos.indice];
   if (!equipo) return;
   moverAEquipo(partida.equipos, idJugador, equipo);
+  sonar('entrar');
   mandarPantallaEquipo(idJugador);
   pintarEquipos();
 }
@@ -762,6 +770,7 @@ function iniciarRonda() {
 function pintarCuentaIntro(n) {
   const el = $('intro-cuenta');
   el.textContent = n;
+  sonar('tic', { velocidad: n <= 2 ? 1.25 : 1 }); // los dos últimos, más agudos
   // Truco para reiniciar la animación CSS de "latido"
   el.classList.remove('late');
   void el.offsetWidth;
@@ -772,6 +781,7 @@ function pintarCuentaIntro(n) {
 async function jugarRonda() {
   const { modulo } = partida.lista[partida.indice];
   mostrarFase('JUGANDO');
+  sonar('go');
   contenedor.replaceChildren();
   contenedor.removeAttribute('style');
   vaciarHud();
@@ -803,6 +813,8 @@ async function jugarRonda() {
     terminado: false,
     timeouts: new Set(),   // temporizadores creados con ctx.esperar
     intervalos: new Set(), // intervalos de ctx.cuentaAtras
+    sonidos: new Set(),    // sonidos de ctx.sonido (se cortan al terminar)
+    conMusica: false,      // ¿ha puesto música con ctx.musica?
     idsJugadores: new Set(jugadoresRonda.map((j) => j.id)),
   };
   ronda.ctx = crearCtx(ronda, jugadoresRonda, equiposRonda);
@@ -914,6 +926,29 @@ function crearCtx(ronda, jugadoresRonda, equiposRonda) {
       if (actual !== ronda) return;
       $('hud-mensaje').textContent = texto == null ? '' : String(texto);
     },
+
+    // Suena un efecto: uno de los comunes ('entrar', 'tic', 'go', 'puntos', 'fanfarria')
+    // o un archivo tuyo, p. ej. new URL('./boom.mp3', import.meta.url).href
+    // opciones: { volumen: 0–1, velocidad: 1 }. Se corta solo al terminar el minijuego.
+    sonido(nombre, opciones) {
+      if (actual !== ronda) return { parar() {} };
+      const s = sonar(nombre, opciones);
+      ronda.sonidos.add(s);
+      return s;
+    },
+
+    // Música en bucle mientras dura el minijuego (se para sola al terminar)
+    musica(ruta, opciones) {
+      if (actual !== ronda) return;
+      ronda.conMusica = true;
+      musica(ruta, opciones);
+    },
+
+    // Explosión de confeti. opciones: { colores: ['#hex', …], cantidad, x, y } (x, y de 0 a 1)
+    confeti(opciones) {
+      if (actual !== ronda) return;
+      confeti(opciones);
+    },
   };
 }
 
@@ -927,6 +962,10 @@ function cancelarTemporizadoresRonda(ronda) {
   for (const id of ronda.intervalos) clearInterval(id);
   ronda.timeouts.clear();
   ronda.intervalos.clear();
+  // Cortar sus sonidos y su música
+  for (const s of ronda.sonidos) s.parar();
+  ronda.sonidos.clear();
+  if (ronda.conMusica) pararMusica();
 }
 
 // Llama a un método del minijuego con this = el módulo, dentro de try/catch.
@@ -1133,11 +1172,17 @@ function mostrarResultados(sumados, sumadosEquipo) {
 
     const celdaTotal = document.createElement('td');
     celdaTotal.className = 'total';
-    celdaTotal.textContent = f.total;
+    // El total sube animado desde lo que tenía antes de esta ronda
+    contar(celdaTotal, f.total - f.ganados, f.total, 1.2, 0.4 + i * 0.08);
 
     fila.append(celdaPos, celdaNombre, celdaRonda, celdaTotal);
     tbody.appendChild(fila);
   });
+
+  // Sonido y confeti del color de quien más ha ganado en esta ronda
+  sonar('puntos');
+  const mejor = filas.reduce((a, b) => (b.ganados > a.ganados ? b : a), filas[0]);
+  if (mejor && mejor.ganados > 0) confeti({ colores: [mejor.hex, '#ffffff', '#ffd32a'], cantidad: 120 });
 
   // Cada móvil ve lo que ha ganado (él o su equipo)
   for (const j of jugadores.values()) {
@@ -1250,6 +1295,13 @@ function mostrarPodio() {
     resto.appendChild(li);
   });
 
+  // ¡Fiesta! Fanfarria y confeti del color de los ganadores
+  sonar('fanfarria');
+  const ganadores = ordenados.filter((x) => posicion(x) === 1).map((x) => x.hex);
+  setTimeout(() => {
+    if (fase === 'PODIO_FINAL') lluviaConfeti([...ganadores, '#ffd32a', '#ffffff'], 3);
+  }, 1200); // cuando ya ha subido el escalón del primero
+
   // Cada móvil ve en qué puesto ha quedado (él o su equipo)
   for (const j of jugadores.values()) {
     const equipo = partida ? equipoDe(partida.equipos, j.id) : null;
@@ -1289,6 +1341,25 @@ window.addEventListener('error', (evento) => {
 });
 window.addEventListener('unhandledrejection', (evento) => {
   if (actual) mostrarAviso(`💥 Error en el minijuego: ${mensajeDeError(evento.reason)}, mira la consola F12`);
+});
+
+// Botón de sonido 🔊/🔇 (y tecla M)
+function pintarBotonSonido() {
+  const silencio = estaSilenciado();
+  $('boton-sonido').textContent = silencio ? '🔇' : '🔊';
+  $('boton-sonido').title = silencio ? 'Activar sonido (M)' : 'Silenciar (M)';
+}
+pintarBotonSonido();
+$('boton-sonido').addEventListener('click', () => {
+  alternarSilencio();
+  pintarBotonSonido();
+  $('boton-sonido').blur(); // para que la barra espaciadora no lo vuelva a pulsar
+});
+document.addEventListener('keydown', (evento) => {
+  if ((evento.key === 'm' || evento.key === 'M') && !evento.target.closest?.('input, textarea, select')) {
+    alternarSilencio();
+    pintarBotonSonido();
+  }
 });
 
 // Esc durante la intro o un minijuego → volver a la sala sin puntos

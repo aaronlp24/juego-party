@@ -18,6 +18,9 @@ public/
   tele/main.js, tele/tele.css  ← lógica del juego, fases, puntos
   tele/configuracion.js        ← opciones de partida y pantalla ⚙️ Configurar
   tele/equipos.js              ← equipos (modo por equipos)
+  tele/sonido.js               ← sonido (Howler): sonar(), musica(), silenciar
+  tele/efectos.js              ← confeti y números animados (GSAP)
+  sonidos/                     ← sonidos comunes del juego
   movil.html                   ← mando del móvil (se abre en /)
   movil/main.js, movil/movil.css
   movil/mandos/<tipo>.js       ← un archivo por tipo de mando
@@ -27,15 +30,20 @@ public/
   minijuegos/_plantilla-2d/    ← plantilla para copiar (2D)
   minijuegos/_plantilla-3d/    ← plantilla para copiar (3D)
 ```
-Librerías 3D (instaladas con npm y servidas por el servidor, funcionan sin internet). La tele tiene este import map:
+Librerías (instaladas con npm y servidas por el servidor desde `node_modules`, funcionan sin internet). La tele tiene este import map:
 ```json
 { "imports": {
   "three": "/libs/three/build/three.module.js",
   "three/addons/": "/libs/three/examples/jsm/",
   "@dimforge/rapier3d-compat": "/libs/rapier/dist/rapier.mjs",
-  "qrcode-generator": "/libs/qrcode/qrcode.mjs"
+  "qrcode-generator": "/libs/qrcode/qrcode.mjs",
+  "canvas-confetti": "/libs/confetti/confetti.module.mjs",
+  "gsap": "/libs/gsap/index.js",
+  "gsap/": "/libs/gsap/"
 } }
 ```
+- **Sonido:** Howler.js, cargado en `tele.html` con `<script src="/libs/howler/howler.min.js">` (globales `Howl` y `Howler`), y usado a través de `public/tele/sonido.js`. **Solo suena la tele**, nunca los móviles. Los sonidos comunes están en `public/sonidos/` (los de ahora son provisionales: se cambian sustituyendo el archivo o la ruta en `SONIDOS`). Botón 🔊/🔇 arriba a la derecha y tecla `M` (se recuerda en `localStorage`).
+- **Confeti** (canvas-confetti) y **animaciones** (GSAP): funciones en `public/tele/efectos.js`. Un minijuego puede hacer `import { gsap } from 'gsap';` para animar lo suyo.
 El cliente de Socket.IO se carga con `<script src="/socket.io/socket.io.js"></script>` (crea la función global `io`).
 
 ## Jugadores y colores
@@ -112,6 +120,9 @@ La tele llama a los métodos con `this` = el propio objeto. No se llama a `actua
 - `ctx.cuentaAtras(segundos, alAcabar)`: enseña un contador en la tele; devuelve `{ parar(), restante() }`.
 - `ctx.esperar(ms, fn)`: como `setTimeout`, pero se cancela solo al terminar el minijuego.
 - `ctx.mensaje(texto)`: texto en la barra de arriba de la tele.
+- `ctx.sonido(nombre, opciones?)`: suena un efecto. `nombre` = uno común (`'entrar'`, `'tic'`, `'go'`, `'puntos'`, `'fanfarria'`) o un archivo tuyo: `new URL('./boom.mp3', import.meta.url).href`. `opciones`: `{ volumen /* 0–1 */, velocidad /* 1 = normal */ }`. Devuelve `{ parar() }`. Se corta solo al terminar.
+- `ctx.musica(ruta, opciones?)`: música en bucle mientras dura el minijuego (se para sola).
+- `ctx.confeti(opciones?)`: explosión de confeti. `opciones`: `{ colores: ['#hex', …], cantidad, x, y }` (x, y de 0 a 1).
 
 Para que un minijuego salga en el juego, añade una línea en `public/minijuegos/lista.js`. Las carpetas que empiezan por `_` son plantillas.
 

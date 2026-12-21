@@ -31,6 +31,9 @@ app.use(express.static(path.join(CARPETA, 'public')));
 app.use('/libs/three', express.static(path.join(CARPETA, 'node_modules', 'three')));
 app.use('/libs/rapier', express.static(path.join(CARPETA, 'node_modules', '@dimforge', 'rapier3d-compat')));
 app.use('/libs/qrcode', express.static(path.join(CARPETA, 'node_modules', 'qrcode-generator', 'dist')));
+app.use('/libs/howler', express.static(path.join(CARPETA, 'node_modules', 'howler', 'dist')));
+app.use('/libs/confetti', express.static(path.join(CARPETA, 'node_modules', 'canvas-confetti', 'dist')));
+app.use('/libs/gsap', express.static(path.join(CARPETA, 'node_modules', 'gsap')));
 
 // La tele pregunta aquí qué dirección tienen que escribir los móviles
 app.get('/api/info', (req, res) => res.json({ puerto: PUERTO, ips: ipsLocales() }));
