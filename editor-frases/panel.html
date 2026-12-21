@@ -62,6 +62,13 @@ button:disabled { opacity: .55; cursor: not-allowed; }
   background: var(--tinta); color: #fff; font-weight: 900; box-shadow: 0 6px 18px #0005; opacity: 0; transition: opacity .2s; pointer-events: none; }
 #aviso.visible { opacity: 1; }
 #aviso.error { background: #c71642; }
+/* "Frase quitada · Deshacer" (en vez de preguntar antes de quitar) */
+#deshacer { position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 20px); display: flex; align-items: center; gap: 14px;
+  padding: 8px 8px 8px 18px; border-radius: 99px; background: var(--tinta); color: #fff; font-weight: 900;
+  box-shadow: 0 6px 18px #0005; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; max-width: calc(100vw - 24px); }
+#deshacer.visible { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+#deshacer span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#deshacer button { flex: none; padding: 7px 14px; border-radius: 99px; background: var(--sol); box-shadow: inset 0 -3px #ffac33; border-width: 2px; }
 
 @media (max-width: 600px) {
   body { padding: 14px 12px 70px; }
@@ -93,6 +100,7 @@ button:disabled { opacity: .55; cursor: not-allowed; }
   <p id="vacia" hidden>No hay ninguna frase con eso.</p>
 </section>
 <div id="aviso" role="status"></div>
+<div id="deshacer" role="status"><span id="texto-deshacer"></span><button type="button" id="boton-deshacer">↩️ Deshacer</button></div>
 
 <script type="module">
 // OJO: las frases las escribe la gente. Siempre con textContent / value, nunca innerHTML.
@@ -102,6 +110,7 @@ let actual = new URLSearchParams(location.search).get('juego');
 
 function avisar(texto, error = false) {
   const aviso = $('aviso');
+  $('deshacer').classList.remove('visible');
   aviso.textContent = texto;
   aviso.classList.toggle('error', error);
   aviso.classList.add('visible');
@@ -109,15 +118,33 @@ function avisar(texto, error = false) {
   avisar.tiempo = setTimeout(() => aviso.classList.remove('visible'), error ? 4000 : 1600);
 }
 
+// Al quitar una frase no se pregunta antes: se quita y sale "Deshacer" unos segundos
+let paraDeshacer = null;
+function ofrecerDeshacer(texto) {
+  paraDeshacer = texto;
+  $('texto-deshacer').textContent = '🗑️ Quitada: «' + texto + '»';
+  $('aviso').classList.remove('visible');
+  $('deshacer').classList.add('visible');
+  clearTimeout(ofrecerDeshacer.tiempo);
+  ofrecerDeshacer.tiempo = setTimeout(() => { $('deshacer').classList.remove('visible'); paraDeshacer = null; }, 6000);
+}
+$('boton-deshacer').onclick = async () => {
+  if (paraDeshacer === null) return;
+  const texto = paraDeshacer;
+  paraDeshacer = null;
+  $('deshacer').classList.remove('visible');
+  if (await guardar({ texto }, false)) avisar('↩️ Frase recuperada');
+};
+
 // Manda un cambio al servidor y repinta con la lista que devuelve
-async function guardar(cambio) {
+async function guardar(cambio, conAviso = true) {
   try {
     const r = await fetch('./guardar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ juego: actual, ...cambio }) });
     const respuesta = await r.json();
     if (!r.ok) { avisar(respuesta.error || 'No se ha podido guardar.', true); return false; }
     juegos.find((j) => j.id === actual).frases = respuesta.frases;
     pintarLista();
-    avisar('✅ Guardado');
+    if (conAviso) avisar('✅ Guardado');
     return true;
   } catch {
     avisar('No hay conexión con el servidor.', true);
@@ -166,7 +193,7 @@ function pintarLista() {
     quitar.textContent = '🗑️';
     quitar.title = 'Quitar esta frase';
     quitar.setAttribute('aria-label', 'Quitar «' + frase.texto + '»');
-    quitar.onclick = () => { if (confirm('¿Quitar esta frase?\n\n' + frase.texto)) guardar({ anterior: frase.texto }); };
+    quitar.onclick = async () => { if (await guardar({ anterior: frase.texto }, false)) ofrecerDeshacer(frase.texto); };
     li.append(caja, quitar);
     return li;
   }));
