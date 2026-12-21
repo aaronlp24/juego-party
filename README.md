@@ -32,7 +32,7 @@ Juego party web para **2 a 8 jugadores**: la **tele o el PC** hace de pantalla p
 ## 🎮 Jugar
 
 1. En el PC (o en la tele conectada al PC), abre **http://localhost:3000/tele**
-2. Cada jugador **escanea el QR** de la tele con la cámara del móvil y escribe su **nombre**. (También se puede escribir la dirección que pone en la tele y el código de sala.)
+2. Cada jugador **escanea el QR** de la tele con la cámara del móvil, escribe su **nombre** y elige su **avatar**. (También se puede escribir la dirección que pone en la tele y el código de sala.)
 3. Los móviles tienen que estar en el **mismo WiFi** que el PC.
 4. Con **⚙️ Configurar partida** elegís:
    - **Modo:** individual o **por equipos** (2, 3 o 4 equipos; cada uno elige en su móvil o al azar).
@@ -142,10 +142,12 @@ public/
     equipos.js            ← modo por equipos
     sonido.js, efectos.js ← sonido, confeti y animaciones
   sonidos/                ← sonidos comunes (provisionales: ¡cambiadlos por los buenos!)
+  avatares/               ← imágenes de los avatares (provisionales: ¡cambiadlas por las buenas!)
   movil.html, movil/      ← mandos del móvil
     mandos/               ← un archivo por tipo de mando
   comun/colores.js        ← colores de los jugadores
   comun/dibujo.js         ← pintar los dibujos del móvil en la tele
+  comun/avatares.js       ← lista de avatares (para añadir o quitar uno, aquí)
   minijuegos/
     lista.js              ← qué minijuegos salen en el juego
     _plantilla-2d/        ← plantilla para copiar

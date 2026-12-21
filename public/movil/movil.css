@@ -98,9 +98,11 @@ button {
    VISTA "ENTRAR"
    ============================================================= */
 #vista-entrar {
-  justify-content: center;
+  /* "safe": centrado, pero si no cabe empieza arriba (así se puede hacer scroll hasta el título) */
+  justify-content: safe center;
   align-items: center;
   overflow-y: auto; /* por si el teclado tapa algo en móviles pequeños */
+  padding-block: 16px;
 }
 
 .titulo-juego {
@@ -617,3 +619,46 @@ button {
   .mando-dibujo .herramientas-dibujo { grid-column: 2; grid-row: 2; align-self: center; }
   .mando-dibujo .boton-enviar-dibujo { grid-column: 2; grid-row: 3; }
 }
+
+/* =============================================================
+   AVATARES
+   ============================================================= */
+/* Al entrar: rejilla con todos los avatares para elegir uno */
+.selector-avatar {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+.opcion-avatar {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid transparent;
+  opacity: 0.55;
+  transition: transform 0.12s, opacity 0.12s;
+}
+.opcion-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.opcion-avatar.elegido {
+  opacity: 1;
+  border-color: #fff;
+  transform: scale(1.12);
+  box-shadow: 0 0 0 3px var(--mi-color);
+}
+
+/* En la cabecera del mando, junto al nombre */
+.avatar-jugador {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--mi-color-texto);
+}
+.avatar-jugador:not([src]) { display: none; }

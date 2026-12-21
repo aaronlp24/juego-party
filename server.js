@@ -40,7 +40,7 @@ app.get('/api/info', (req, res) => res.json({ puerto: PUERTO, ips: ipsLocales() 
 
 // ---------- Salas ----------
 // codigo -> { codigo, teleToken, teleSocketId, teleConectada, abierta, jugadores, temporizadorBorrado }
-// jugadores: Map de id -> { id, nombre, token, color, socketId, conectado, ultimaPantalla }
+// jugadores: Map de id -> { id, nombre, token, color, avatar, socketId, conectado, ultimaPantalla }
 const salas = new Map();
 let contadorJugadores = 0;
 
@@ -70,9 +70,17 @@ function colorLibre(sala) {
   return 0;
 }
 
+// El avatar es el id de una imagen de public/comun/avatares.js (p. ej. 'gato').
+// El servidor solo comprueba que sea un texto corto y sencillo; la tele ya
+// pone uno por defecto si no lo conoce.
+function limpiarAvatar(texto) {
+  const id = String(texto ?? '');
+  return /^[a-z0-9_-]{1,30}$/i.test(id) ? id : '';
+}
+
 // Lo que la tele puede saber de un jugador (el token es secreto)
 function datosPublicos(j) {
-  return { id: j.id, nombre: j.nombre, color: j.color, conectado: j.conectado };
+  return { id: j.id, nombre: j.nombre, color: j.color, avatar: j.avatar, conectado: j.conectado };
 }
 
 function avisarTele(sala, evento, datos) {
@@ -167,6 +175,7 @@ io.on('connection', (socket) => {
     const codigo = String(datos?.codigo ?? '').trim().toUpperCase();
     const nombre = String(datos?.nombre ?? '').trim().slice(0, 12);
     const token = String(datos?.token ?? '');
+    const avatar = limpiarAvatar(datos?.avatar);
     const sala = salas.get(codigo);
 
     if (!sala) return responder({ ok: false, error: 'Esa sala no existe. Revisa el código.' });
@@ -185,6 +194,7 @@ io.on('connection', (socket) => {
       }
       jugador.socketId = socket.id;
       jugador.conectado = true;
+      if (avatar) jugador.avatar = avatar; // puede haber cambiado de avatar al volver
       avisarTele(sala, 'jugador-vuelve', datosPublicos(jugador));
     } else {
       if (!sala.abierta) return responder({ ok: false, error: 'La partida ya ha empezado. Espera a la siguiente.' });
@@ -194,6 +204,7 @@ io.on('connection', (socket) => {
         nombre,
         token,
         color: colorLibre(sala),
+        avatar,
         socketId: socket.id,
         conectado: true,
         ultimaPantalla: null,
@@ -210,6 +221,7 @@ io.on('connection', (socket) => {
       id: jugador.id,
       nombre: jugador.nombre,
       color: jugador.color,
+      avatar: jugador.avatar,
       teleConectada: sala.teleConectada,
     });
     // Si vuelve, le enseñamos otra vez la última pantalla que tenía
