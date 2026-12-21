@@ -14,3 +14,6 @@ Thumbs.db
 
 # Borradores y verificaciones locales de Taste
 .taste-skill/
+
+# Acceso local de Claude en Windows cuando Git no crea enlaces simbólicos
+/.claude/skills/taste-windows
