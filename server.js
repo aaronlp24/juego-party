@@ -13,6 +13,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Server } from 'socket.io';
+// Para el número de versión
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync } from 'node:fs';
 
 const CARPETA = path.dirname(fileURLToPath(import.meta.url));
 const PUERTO = Number(process.env.PORT) || 3000;
@@ -20,6 +23,36 @@ const MAX_JUGADORES = 8;
 const MAX_SALAS = 100; // salas a la vez: que nadie pueda llenar la memoria creándolas sin parar
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // sin I ni O, para no confundirlas con 1 y 0
 const ESPERA_TELE_MS = 60_000; // si la tele se desconecta, guardamos la sala 1 minuto
+
+// ---------- Número de versión (sale pequeñito arriba a la izquierda de la tele) ----------
+// Es una "huella" del código: se calcula al arrancar leyendo los archivos del juego.
+// El mismo código da el mismo número en cualquier PC, así se ve si el servidor de Jan
+// tiene lo último de main (compáralo con el de tu PC). No usa git porque en Docker no hay .git.
+function calcularVersion() {
+  const huella = createHash('sha256');
+  const TEXTO = /\.(js|mjs|html|css|json|svg|txt)$/;
+  const leerCarpeta = (carpeta) => {
+    let entradas;
+    try { entradas = readdirSync(path.join(CARPETA, carpeta), { withFileTypes: true }); } catch { return; }
+    for (const e of entradas.sort((a, b) => (a.name < b.name ? -1 : 1))) {
+      const ruta = carpeta + '/' + e.name;
+      if (e.isDirectory()) leerCarpeta(ruta);
+      else leerArchivo(ruta);
+    }
+  };
+  const leerArchivo = (ruta) => {
+    let contenido;
+    try { contenido = readFileSync(path.join(CARPETA, ruta)); } catch { return; }
+    // Windows a veces guarda los saltos de línea como \r\n: los igualamos para que dé lo mismo
+    if (TEXTO.test(ruta)) contenido = Buffer.from(contenido.toString('utf8').replaceAll('\r\n', '\n'));
+    huella.update(ruta + '\0').update(contenido);
+  };
+  for (const archivo of ['server.js', 'package.json']) leerArchivo(archivo);
+  for (const carpeta of ['public', 'editor-quiz', 'editor-frases', 'editores']) leerCarpeta(carpeta);
+  return huella.digest('hex').slice(0, 6);
+}
+const VERSION = calcularVersion();
+const ARRANCADO = new Date().toISOString(); // cuándo se ha encendido (o actualizado) el servidor
 
 const app = express();
 const servidor = http.createServer(app);
@@ -45,7 +78,8 @@ app.use('/libs/confetti', express.static(path.join(CARPETA, 'node_modules', 'can
 app.use('/libs/gsap', express.static(path.join(CARPETA, 'node_modules', 'gsap')));
 
 // La tele pregunta aquí qué dirección tienen que escribir los móviles
-app.get('/api/info', (req, res) => res.json({ puerto: PUERTO, ips: ipsLocales() }));
+// y qué versión tiene el servidor
+app.get('/api/info', (req, res) => res.json({ puerto: PUERTO, ips: ipsLocales(), version: VERSION, arrancado: ARRANCADO }));
 
 // Cuántas salas están en uso (con la tele o algún móvil conectado).
 // La usa el servidor de Jan para no actualizarse en mitad de una partida.
