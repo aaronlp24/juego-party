@@ -521,7 +521,7 @@ body {
   min-height: 0;
   text-align: left;
 }
-.config-menu, .config-paginas { display:flex; align-items:center; justify-content:center; gap:1vh; }
+.config-menu { display:flex; align-items:center; justify-content:center; gap:1vh; }
 .configurador .config-menu { align-self:center; padding:.55vh; border-radius:4vh; background:#140e466b; }
 .config-menu .segmento { border-color:transparent; min-width:min(23vh,39vw); }
 .config-opciones, .config-columna {
@@ -568,15 +568,11 @@ body {
 .config-cabecera-juegos { display:flex; align-items:center; gap:1vh; }
 .config-cabecera-juegos h3 { margin-right:auto; }
 .config-cabecera-juegos button { font-size:min(2vh,2.6vw); padding:.75vh 1.7vh; }
-.config-minijuegos {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:1.5vh;
-  padding:0;
-  margin:0;
-  list-style:none;
-}
-.config-minijuego { min-height:16vh; display:flex; flex-direction:column; gap:.65vh; justify-content:center; }
+.config-grupos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2vw; }
+.config-grupo .config-cabecera-juegos { min-height:4.8vh; margin-bottom:1vh; color:#ffe494; }
+.config-grupo .segmento { padding:0 1.3vh; font-size:2.7vh; }
+.config-minijuegos { display:grid; gap:1vh; padding:0; margin:0; list-style:none; }
+.config-minijuego { min-height:9.6vh; display:flex; flex-direction:column; gap:.4vh; justify-content:center; padding:1vh 1.4vh; }
 .config-minijuego:not(.apagado) { background:#2416538a; border-color:#ab9fff91; }
 .config-minijuego.apagado label, .config-minijuego.apagado .config-insignias { opacity:.65; }
 .config-editar-quiz {
@@ -598,10 +594,8 @@ body {
 @media (max-aspect-ratio: 3/4) {
   .config-bloque { grid-template-columns:1fr; padding:1vh 1.5vh; }
   .config-bloque .casilla, .config-limite { grid-column:1; }
-  .config-minijuegos { grid-template-columns:1fr; gap:1vh; }
-  .config-minijuego { display:grid; grid-template-columns:1fr auto; min-height:0; padding:1vh; }
-  .config-insignias,.config-motivo { grid-column:1/-1; }
-  .config-editar-quiz { grid-row:1; grid-column:2; }
+  .config-grupo .config-cabecera-juegos { gap:.4vw; }
+  .config-grupo .segmento { padding:0 1vw; }
   .configurador input { width:3.6vw; height:3.6vw; }
 }
 

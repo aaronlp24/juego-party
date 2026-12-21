@@ -120,9 +120,8 @@ export function pintarConfigurador(raiz, { minijuegos, numJugadores, config, alC
   const cambiar = (cambios) => alCambiar({ ...config, ...cambios });
   // El cambio de pestaña no cambia las preferencias de la partida.
   const juegos = raiz.dataset.vista === 'juegos';
-  function navegar(vista, pagina = 0) {
+  function navegar(vista) {
     raiz.dataset.vista = vista;
-    raiz.dataset.pagina = pagina;
     pintarConfigurador(raiz, { minijuegos, numJugadores, config, alCambiar });
   }
   raiz.replaceChildren();
@@ -177,10 +176,6 @@ export function pintarConfigurador(raiz, { minijuegos, numJugadores, config, alC
     return;
   }
 
-  // Cuatro juegos por página para que se vean las acciones desde el sofá.
-  const porPagina = 4;
-  const paginas = Math.max(1, Math.ceil(minijuegos.length / porPagina));
-  const pagina = Math.min(Number(raiz.dataset.pagina || 0), paginas - 1);
   const columnaJuegos = crear('div', 'config-columna');
   const activos = minijuegos.filter((m) => !config.desactivados.includes(m.carpeta));
 
@@ -192,8 +187,7 @@ export function pintarConfigurador(raiz, { minijuegos, numJugadores, config, alC
   ninguno.addEventListener('click', () => cambiar({ desactivados: minijuegos.map((m) => m.carpeta) }));
   cabecera.append(titulo, todos, ninguno);
 
-  const lista = crear('ul', 'config-minijuegos');
-  for (const { carpeta, modulo } of minijuegos.slice(pagina * porPagina, (pagina + 1) * porPagina)) {
+  function tarjeta({ carpeta, modulo }) {
     const info = infoMinijuego(modulo);
     const activo = !config.desactivados.includes(carpeta);
     const motivo = motivoNoCompatible(modulo, numJugadores, config);
@@ -229,22 +223,43 @@ export function pintarConfigurador(raiz, { minijuegos, numJugadores, config, alC
       li.append(editar);
     }
     if (activo && motivo && numJugadores > 0) li.append(crear('div', 'config-motivo', `⚠️ ${motivo}`));
-    lista.append(li);
+    return li;
   }
-  if (minijuegos.length === 0) lista.append(crear('li', 'config-motivo', 'No hay minijuegos que funcionen.'));
 
-  columnaJuegos.append(cabecera, lista);
-  if (paginas > 1) {
-    const pie = crear('div', 'config-paginas');
-    const anterior = crear('button', 'segmento', '← Anterior');
-    const siguiente = crear('button', 'segmento', 'Siguiente →');
-    anterior.disabled = pagina === 0;
-    siguiente.disabled = pagina === paginas - 1;
-    anterior.onclick = () => navegar('juegos', pagina - 1);
-    siguiente.onclick = () => navegar('juegos', pagina + 1);
-    pie.append(anterior, crear('span', '', (pagina + 1) + ' / ' + paginas), siguiente);
-    columnaJuegos.append(pie);
+  // Los juegos mixtos comparten la misma selección en las dos columnas.
+  function grupo(titulo, clave, excluido) {
+    const juegos = minijuegos.filter(j => infoMinijuego(j.modulo).equipos !== excluido);
+    const lado = crear('section', 'config-grupo');
+    lado.setAttribute('aria-label', titulo);
+    const fila = crear('div', 'config-cabecera-juegos');
+    fila.append(crear('h3', '', titulo + ' · ' + juegos.length));
+    const porPagina = 4;
+    const paginas = Math.ceil(juegos.length / porPagina);
+    const pagina = limitar(Number(raiz.dataset[clave] || 0), 0, Math.max(0, paginas - 1));
+    if (paginas > 1) {
+      function flecha(texto, paso) {
+        const boton = crear('button', 'segmento', texto);
+        boton.setAttribute('aria-label', titulo + (paso < 0 ? ' anterior' : ' siguiente'));
+        boton.disabled = pagina + paso < 0 || pagina + paso >= paginas;
+        boton.onclick = () => {
+          raiz.dataset[clave] = pagina + paso;
+          navegar('juegos');
+        };
+        return boton;
+      }
+      fila.append(flecha('‹', -1), crear('small', '', (pagina + 1) + '/' + paginas), flecha('›', 1));
+    }
+    const lista = crear('ul', 'config-minijuegos');
+    const inicio = pagina * porPagina;
+    for (const juego of juegos.slice(inicio, inicio + porPagina)) lista.append(tarjeta(juego));
+    if (!juegos.length) lista.append(crear('li', 'config-motivo', 'Todavía no hay juegos de este tipo.'));
+    lado.append(fila, lista);
+    return lado;
   }
+
+  const grupos = crear('div', 'config-grupos');
+  grupos.append(grupo('👤 Individuales', 'paginaIndividual', 'solo'), grupo('🤝 Por equipos', 'paginaEquipos', 'no'));
+  columnaJuegos.append(cabecera, grupos);
   raiz.append(columnaJuegos);
 }
 
