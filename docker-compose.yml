@@ -9,4 +9,15 @@ services:
       - "${PUERTO_JUEGO:-3000}:3000"
     environment:
       TZ: Europe/Madrid
+      # Tope de memoria del propio Node: si alguien intenta llenarla, se reinicia
+      # solo el juego y no se ralentiza el resto del servidor
+      NODE_OPTIONS: --max-old-space-size=256
     restart: unless-stopped
+    # Límites para que el juego no pueda acaparar el ordenador entero
+    cpus: "1.0"
+    pids_limit: 100
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
