@@ -25,8 +25,9 @@ import espera from './mandos/espera.js';
 import botones from './mandos/botones.js';
 import texto from './mandos/texto.js';
 import joystick from './mandos/joystick.js';
+import equilibrio from './mandos/equilibrio.js';
 
-const MANDOS = { espera, botones, texto, joystick };
+const MANDOS = { espera, botones, texto, joystick, equilibrio };
 
 // ---------- Elementos de la página ----------
 const vistaEntrar = document.getElementById('vista-entrar');

@@ -10,6 +10,7 @@
 //  en la tele, en "⚙️ Configurar partida".
 // =============================================================
 export const MINIJUEGOS = [
+  { carpeta: 'no-lo-sueltes' },
   { carpeta: '_plantilla-2d' },
   { carpeta: '_plantilla-3d' },
 ];
