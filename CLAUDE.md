@@ -1,6 +1,6 @@
-# Juego Party — reglas del proyecto
+# Charcadas (antes «Juego Party») — reglas del proyecto
 
-Juego party web para 2–8 jugadores: la **tele/PC** es la pantalla principal y los **móviles** son mandos desde el navegador (sin instalar nada). Lo desarrolla un equipo de 5 amigos principiantes: **código y comentarios en español, sencillo y bien comentado**.
+Charcadas (nombre provisional) es un juego party web para 2–8 jugadores: la **tele/PC** es la pantalla principal y los **móviles** son mandos desde el navegador (sin instalar nada). Lo desarrolla un equipo de 5 amigos principiantes: **código y comentarios en español, sencillo y bien comentado**.
 
 ## Reglas generales
 - **Sin paso de compilación.** HTML + CSS + JavaScript con módulos ES (`import`/`export`). Nada de React/Vue/TypeScript/Vite.
