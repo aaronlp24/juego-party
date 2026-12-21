@@ -70,6 +70,7 @@ Todos los minijuegos del juego, explicados. **Si haces uno, añade aquí su fich
 |---|---|---|---|---|---|
 | 🛒 [Carrito de supermercado](#-carrito-de-supermercado) | Ian | 2–8 | Individual | Joystick | 55 s |
 | ⚖️ [No lo sueltes](#️-no-lo-sueltes) | Ian | 2–8 | Individual | Inclinar el móvil | 45 s |
+| 🪢 [Tirar la cuerda](#-tirar-la-cuerda) | Aaron | 2–8 | Solo equipos (2, 3 o 4) | Un botón | Hasta 30 s |
 
 > En **modo equipos** también salen los minijuegos individuales: cada equipo gana la **media** de lo que hacen sus jugadores.
 
@@ -93,6 +94,16 @@ Cada jugador tiene una bola en un plato redondo. ¡Que no se caiga!
 - **Puntos:** 10 por cada segundo que aguantas (como mucho, 450).
 - **Se acaba:** cuando se caen todos o a los 45 segundos.
 - **Ojo:** el sensor del móvil solo funciona con **HTTPS**, o sea, jugando en el [servidor de Jan](#-jugar-por-internet-cada-uno-desde-su-casa). En casa con `http://192.168…` el móvil dice que no tiene sensor.
+
+### 🪢 Tirar la cuerda
+*Hecho por Aaron · 2 a 8 jugadores · solo por equipos (2, 3 o 4) · `tirar-cuerda`*
+
+Cada equipo tira de su cuerda y en el centro hay un nudo. Con 2 equipos es el tira y afloja de toda la vida; con 3 o 4, las cuerdas salen en estrella.
+
+- **Cómo se juega:** en el móvil sale un botón enorme del color de tu equipo. **Pulsa "¡TIRA!" lo más rápido que puedas**: cada tirón acerca el nudo a tu equipo.
+- **Justo para todos:** cuenta lo rápido que pulsáis **de media**, no cuántos sois. Un equipo de 3 no gana a uno de 2 solo por ser más.
+- **Puntos:** el equipo que gana se lleva 100; el 2º, 40, y el 3º, 20. Si se acaba el tiempo con los equipos igualados, es empate y los primeros se llevan 50.
+- **Se acaba:** cuando un equipo arrastra el nudo hasta **su raya** o a los 30 segundos (entonces gana el que lo tenga más cerca).
 
 ### 📐 Plantillas (ejemplos para copiar)
 No son juegos de verdad: son ejemplos cortos y muy comentados para empezar el tuyo. Cuando haya bastantes minijuegos, se quitarán de la partida.
