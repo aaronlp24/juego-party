@@ -16,6 +16,7 @@ export const MINIJUEGOS = [
   { carpeta: 'yo-nunca' },
   { carpeta: 'reflejos' },
   { carpeta: 'mas-alto-mas-bajo' },
+  { carpeta: 'ruleta-retos' },
   { carpeta: '_plantilla-2d' },
   { carpeta: '_plantilla-3d' },
   { carpeta: '_plantilla-dibujo' },

@@ -76,6 +76,7 @@ Todos los minijuegos del juego, explicados. **Si haces uno, añade aquí su fich
 | 🙊 [Yo nunca](#-yo-nunca) 🍺 | Aaron | 2–8 | Individual | Botones (sí / no) | 6 frases |
 | ⚡ [Reflejos](#-reflejos) 🍺 | Aaron | 2–8 | Individual | Un botón | 5 rondas |
 | 🃏 [Más alto o más bajo](#-más-alto-o-más-bajo) 🍺 | Aaron | 2–8 | Individual (por turnos) | Botones | 2–3 vueltas |
+| 🎡 [Ruleta de retos](#-ruleta-de-retos) 🍺 | Aaron | 2–8 | Individual | Botones (hecho / me rajo, votar) | 4 retos |
 
 > En **modo equipos** también salen los minijuegos individuales: cada equipo gana la **media** de lo que hacen sus jugadores.
 
@@ -160,6 +161,16 @@ En la tele hay una carta boca arriba (del As al Rey). ¿La siguiente será más 
 - **Quién bebe 🍺:** si fallas (o sale la misma carta), bebes **tantos sorbos como cartas llevaba la cadena** (mínimo 1, máximo 5), y la cadena vuelve a 0.
 - **Puntos:** cada acierto vale 10 por la longitud de la cadena (10, 20, 30…).
 - **Se acaba:** después de 3 vueltas (2 si sois más de 4). As = 1, J = 11, Q = 12, K = 13.
+### 🎡 Ruleta de retos
+*Hecho por Aaron · 2 a 8 jugadores · individual · 🍺 de beber · `ruleta-retos`*
+
+La tele gira una ruleta con las caras de todos, elige a uno y le pone un reto (*«Habla como un robot hasta tu próximo turno»*).
+
+- **Cómo se juega:** el elegido tiene en el móvil **«✅ ¡Hecho!»** y **«🍺 Me rajo»**. Tiene 60 segundos. La ruleta va eligiendo a los que menos han salido.
+- **Si dice que lo ha hecho:** los demás votan **«👍 Vale»** o **«👎 No vale»** (no se ve qué vota cada uno hasta el final).
+- **Quién bebe 🍺:** si se raja, **3 sorbos**. Si la mayoría dice que no vale, **2 sorbos**. Si vale, **+50 puntos** y **reparte 2 sorbos** a quien quiera.
+- **Se acaba:** después de 4 retos.
+- **Vuestros retos:** están en `public/minijuegos/ruleta-retos/retos.js`. Que sean para reírse, nada peligroso.
 
 ### 📐 Plantillas (ejemplos para copiar)
 No son juegos de verdad: son ejemplos cortos y muy comentados para empezar el tuyo. Cuando haya bastantes minijuegos, se quitarán de la partida.
