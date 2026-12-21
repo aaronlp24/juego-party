@@ -47,3 +47,15 @@ body[data-fase="JUGANDO"] .boton-sonido:not(:hover, :focus-visible) { opacity: .
 }
 #hud-cuentas { display: flex; gap: 1vh; }
 .hud-cuenta.urgente { background: #c71642; box-shadow: 0 0 2vh #ff4757; }
+
+/* Pantallas estrechas (p. ej. la tele en un móvil en vertical): la barra no se
+   sale por los lados ni se mete debajo del botón de sonido. Si no cabe en una
+   línea, el mensaje baja a dos. */
+@media (max-aspect-ratio: 1/1) {
+  #hud {
+    width: max-content;
+    max-width: calc(100vw - 2 * (2.1vw + 8.5vh));
+  }
+  #hud-mensaje, .hud-cuenta { font-size: min(3vh, 4.4vw); }
+  #hud-mensaje { min-width: 0; white-space: normal; text-align: center; text-wrap: balance; }
+}
