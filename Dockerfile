@@ -1,5 +1,5 @@
 # Imagen del servidor del juego. Funciona en PC (x86) y en Raspberry Pi (ARM64).
-# Cómo usarla: DESPLIEGUE.md
+# Cómo usarla: docker compose up -d --build
 FROM node:22-alpine
 WORKDIR /app
 
