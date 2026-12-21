@@ -239,31 +239,19 @@ export function pintarConfigurador(raiz, { minijuegos, numJugadores, config, alC
   }
 
   // Los juegos mixtos comparten la misma selección en las dos columnas.
+  // Cada columna tiene su propio scroll. Como al marcar un juego se vuelve a pintar todo,
+  // guardamos por dónde iba el scroll (en raiz.dataset) y lo dejamos igual después.
+  const recolocar = [];
   function grupo(titulo, clave, excluido) {
     const juegos = minijuegos.filter(j => infoMinijuego(j.modulo).equipos !== excluido);
     const lado = crear('section', 'config-grupo');
     lado.setAttribute('aria-label', titulo);
     const fila = crear('div', 'config-cabecera-juegos');
     fila.append(crear('h3', '', titulo + ' · ' + juegos.length));
-    const porPagina = 4;
-    const paginas = Math.ceil(juegos.length / porPagina);
-    const pagina = limitar(Number(raiz.dataset[clave] || 0), 0, Math.max(0, paginas - 1));
-    if (paginas > 1) {
-      function flecha(texto, paso) {
-        const boton = crear('button', 'segmento', texto);
-        boton.setAttribute('aria-label', titulo + (paso < 0 ? ' anterior' : ' siguiente'));
-        boton.disabled = pagina + paso < 0 || pagina + paso >= paginas;
-        boton.onclick = () => {
-          raiz.dataset[clave] = pagina + paso;
-          navegar('juegos');
-        };
-        return boton;
-      }
-      fila.append(flecha('‹', -1), crear('small', '', (pagina + 1) + '/' + paginas), flecha('›', 1));
-    }
     const lista = crear('ul', 'config-minijuegos');
-    const inicio = pagina * porPagina;
-    for (const juego of juegos.slice(inicio, inicio + porPagina)) lista.append(tarjeta(juego));
+    for (const juego of juegos) lista.append(tarjeta(juego));
+    lista.addEventListener('scroll', () => { raiz.dataset[clave] = lista.scrollTop; }, { passive: true });
+    recolocar.push(() => { lista.scrollTop = Number(raiz.dataset[clave] || 0); });
     if (!juegos.length) lista.append(crear('li', 'config-motivo', 'Todavía no hay juegos de este tipo.'));
     lado.append(fila, lista);
     return lado;
@@ -272,7 +260,9 @@ export function pintarConfigurador(raiz, { minijuegos, numJugadores, config, alC
   const grupos = crear('div', 'config-grupos');
   grupos.append(grupo('👤 Individuales', 'paginaIndividual', 'solo'), grupo('🤝 Por equipos', 'paginaEquipos', 'no'));
   columnaJuegos.append(cabecera, grupos);
+  columnaJuegos.classList.add('config-columna-juegos');
   raiz.append(columnaJuegos);
+  for (const fn of recolocar) fn(); // ya están en la página: ahora sí se puede mover el scroll
 }
 
 // ---------------- Piezas pequeñas para pintar ----------------
