@@ -225,6 +225,33 @@ Una o dos frases contando de qué va.
 
 ---
 
+## 📏 Reglas para todos
+Para que todo el juego parezca hecho por la misma persona. Si un pull request no las cumple, se arregla antes de juntarlo.
+
+1. **🎨 Cada minijuego, con su icono.** Un `icono.svg` en su carpeta, con el estilo de los demás (ver «🧩 Crear un minijuego», paso 5). Sin icono sale ❓ y un aviso en ⚙️ Configurar.
+2. **🖍️ Colores y letras del juego, no otros.**
+   - Colores con las variables: `var(--tinta)` (azul oscuro de los bordes y el texto), `var(--azul)`, `var(--sol)` (amarillo).
+   - Bordes con `var(--borde)` y relieve con `var(--relieve)`.
+   - Letras: `var(--titulo)` (Lilita One) para títulos y Nunito para el resto.
+   - Nada de letras ni librerías bajadas de internet: el juego tiene que funcionar sin conexión.
+3. **🔘 Botones y tarjetas como los del juego.**
+   - En la tele, usad las clases que ya hay: `boton`, `boton-principal`, `boton-pequeno` y `tarjeta`.
+   - Si hacéis los vuestros: borde gordo azul oscuro, esquinas redondeadas y relieve abajo.
+4. **🚫 Nada de alertas del navegador** (`alert`, `confirm`, `prompt`): quedan feísimas. En su lugar:
+   - un aviso del juego;
+   - un botón **«↩️ Deshacer»**;
+   - o pedir un segundo toque, como la ✕ del móvil.
+5. **📜 Nada de páginas ni de scroll de toda la pantalla.** La tele siempre cabe entera. Si una lista es larga, tiene **su propio scroll dentro** (como Configurar → Minijuegos o el editor de frases).
+6. **📱 Responsive siempre.**
+   - La tele, de 1280×720 a 4K, y también en vertical: medidas en `vh`/`vw`/`rem`, no en `px`.
+   - El móvil, desde 360 px de ancho.
+   - Probadlo en varios tamaños antes de subirlo; el **🧪 Modo pruebas** ayuda.
+7. **🧩 Los estilos de un minijuego, en su carpeta y con prefijo propio** (`rr-`, `mab-`…), para no pisar los de la tele. Los de la tele, cada uno en el archivo de su pantalla.
+8. **✍️ Lo que escriben los jugadores, siempre con `textContent`**, nunca con `innerHTML`.
+9. **🔊 Solo suena la tele**, nunca los móviles.
+10. **🇪🇸 Todo en español:** código, comentarios y textos. Los textos del juego, cortos y con algún emoji.
+11. **📚 Cada minijuego, con su ficha** en la sección «🕹️ Minijuegos» del README.
+
 ## 🧩 Crear un minijuego
 
 1. Copia la carpeta `public/minijuegos/_plantilla-2d` (o `_plantilla-3d` si es en 3D).
@@ -239,10 +266,19 @@ Una o dos frases contando de qué va.
    equipos: 'no',                  // 'no' = individual · 'si' = individual o equipos · 'solo' = solo equipos
    ```
    Un juego individual también vale en modo equipos: cada equipo gana la media de lo que hacen sus jugadores. Si tu juego es de equipos de verdad, mira cómo lo hace la `_plantilla-3d` con `ctx.equipos`. Para dibujar con el dedo, mira la `_plantilla-dibujo`.
-5. Arranca el juego, abre la tele y usa el **🧪 Modo pruebas** para jugar solo tu minijuego.
-6. Durante el minijuego, la tecla **Esc** te devuelve a la sala.
-7. Para darle vidilla: `ctx.sonido('go')` suena un efecto, `ctx.musica(...)` pone música y `ctx.confeti()` lanza confeti. Tienes todos los detalles en CLAUDE.md.
-8. Cuando esté listo, **añade su ficha** en la sección [🕹️ Minijuegos](#️-minijuegos) de este README, en el mismo pull request.
+5. **Dibuja su icono** (`icono.svg` en la carpeta del minijuego). Es **obligatorio**: cambia el de la plantilla por uno tuyo.
+
+   **🎨 Icono obligatorio:** cada minijuego tiene un `icono.svg` en su carpeta, con el estilo de los demás (míralos de ejemplo):
+   - cuadrado, `viewBox="0 0 128 128"`;
+   - fondo de **un color vivo propio** (que no se parezca al de otro juego), con esquinas redondeadas (`rx="30"`);
+   - dibujo sencillo que se entienda en pequeño, con **bordes gordos** `#152f59` (como el título);
+   - sin textos ni letras (no se ven bien en pequeño) y sin imágenes de fuera.
+   
+   Sale en ⚙️ Configurar y en la pantalla de antes de jugar. Si falta, el juego funciona, pero en ⚙️ Configurar sale con ❓ y «⚠️ Falta su icono.svg».
+6. Arranca el juego, abre la tele y usa el **🧪 Modo pruebas** para jugar solo tu minijuego.
+7. Durante el minijuego, la tecla **Esc** te devuelve a la sala.
+8. Para darle vidilla: `ctx.sonido('go')` suena un efecto, `ctx.musica(...)` pone música y `ctx.confeti()` lanza confeti. Tienes todos los detalles en CLAUDE.md.
+9. Cuando esté listo, **añade su ficha** en la sección [🕹️ Minijuegos](#️-minijuegos) de este README, en el mismo pull request.
 
 Las plantillas están muy comentadas: léelas para entender cada parte. Si usas Claude Code, puedes pedirle *"crea un minijuego nuevo a partir de la plantilla 3D que haga…"*.
 

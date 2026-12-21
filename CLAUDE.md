@@ -10,6 +10,32 @@ Charcadas (nombre provisional) es un juego party web para 2–8 jugadores: la **
 - **Archivos compartidos** (no se tocan sin avisar al grupo): `server.js`, `editores/*`, `public/tele.html`, `public/tele/*`, `public/movil.html`, `public/movil/*`, `public/comun/*`, `public/minijuegos/lista.js` (en este último solo se añaden líneas).
 - Nunca uses `innerHTML` con texto que venga de jugadores (nombres, respuestas): usa `textContent`.
 
+## 📏 Reglas para todos (estilo y diseño)
+Las mismas que en el README. **Síguelas siempre** al escribir código o diseñar pantallas:
+1. **🎨 Cada minijuego, con su icono.** Un `icono.svg` en su carpeta, con el estilo de los demás (ver «🧩 Crear un minijuego», paso 5). Sin icono sale ❓ y un aviso en ⚙️ Configurar.
+2. **🖍️ Colores y letras del juego, no otros.**
+   - Colores con las variables: `var(--tinta)` (azul oscuro de los bordes y el texto), `var(--azul)`, `var(--sol)` (amarillo).
+   - Bordes con `var(--borde)` y relieve con `var(--relieve)`.
+   - Letras: `var(--titulo)` (Lilita One) para títulos y Nunito para el resto.
+   - Nada de letras ni librerías bajadas de internet: el juego tiene que funcionar sin conexión.
+3. **🔘 Botones y tarjetas como los del juego.**
+   - En la tele, usad las clases que ya hay: `boton`, `boton-principal`, `boton-pequeno` y `tarjeta`.
+   - Si hacéis los vuestros: borde gordo azul oscuro, esquinas redondeadas y relieve abajo.
+4. **🚫 Nada de alertas del navegador** (`alert`, `confirm`, `prompt`): quedan feísimas. En su lugar:
+   - un aviso del juego;
+   - un botón **«↩️ Deshacer»**;
+   - o pedir un segundo toque, como la ✕ del móvil.
+5. **📜 Nada de páginas ni de scroll de toda la pantalla.** La tele siempre cabe entera. Si una lista es larga, tiene **su propio scroll dentro** (como Configurar → Minijuegos o el editor de frases).
+6. **📱 Responsive siempre.**
+   - La tele, de 1280×720 a 4K, y también en vertical: medidas en `vh`/`vw`/`rem`, no en `px`.
+   - El móvil, desde 360 px de ancho.
+   - Probadlo en varios tamaños antes de subirlo; el **🧪 Modo pruebas** ayuda.
+7. **🧩 Los estilos de un minijuego, en su carpeta y con prefijo propio** (`rr-`, `mab-`…), para no pisar los de la tele. Los de la tele, cada uno en el archivo de su pantalla.
+8. **✍️ Lo que escriben los jugadores, siempre con `textContent`**, nunca con `innerHTML`.
+9. **🔊 Solo suena la tele**, nunca los móviles.
+10. **🇪🇸 Todo en español:** código, comentarios y textos. Los textos del juego, cortos y con algún emoji.
+11. **📚 Cada minijuego, con su ficha** en la sección «🕹️ Minijuegos» del README.
+
 ## Estructura
 ```
 server.js                      ← servidor (Express + Socket.IO), solo cartero
@@ -38,6 +64,7 @@ public/
   comun/frases-guardadas.js    ← juegos de frases: junta las suyas con las del editor
   minijuegos/lista.js          ← lista de minijuegos activos
   minijuegos/<carpeta>/index.js← cada minijuego
+  minijuegos/<carpeta>/icono.svg← su icono (OBLIGATORIO, ver «Plantilla de minijuego»)
   minijuegos/_plantilla-2d/    ← plantilla para copiar (2D)
   minijuegos/_plantilla-3d/    ← plantilla para copiar (3D)
   minijuegos/_plantilla-dibujo/← ejemplo de cómo usar el mando "dibujo"
@@ -146,6 +173,14 @@ La tele llama a los métodos con `this` = el propio objeto. No se llama a `actua
 - `ctx.sonido(nombre, opciones?)`: suena un efecto. `nombre` = uno común (`'entrar'`, `'tic'`, `'go'`, `'puntos'`, `'fanfarria'`) o un archivo tuyo: `new URL('./boom.mp3', import.meta.url).href`. `opciones`: `{ volumen /* 0–1 */, velocidad /* 1 = normal */ }`. Devuelve `{ parar() }`. Se corta solo al terminar.
 - `ctx.musica(ruta, opciones?)`: música en bucle mientras dura el minijuego (se para sola).
 - `ctx.confeti(opciones?)`: explosión de confeti. `opciones`: `{ colores: ['#hex', …], cantidad, x, y }` (x, y de 0 a 1).
+
+**🎨 Icono obligatorio:** cada minijuego tiene un `icono.svg` en su carpeta, con el estilo de los demás (míralos de ejemplo):
+- cuadrado, `viewBox="0 0 128 128"`;
+- fondo de **un color vivo propio** (que no se parezca al de otro juego), con esquinas redondeadas (`rx="30"`);
+- dibujo sencillo que se entienda en pequeño, con **bordes gordos** `#152f59` (como el título);
+- sin textos ni letras (no se ven bien en pequeño) y sin imágenes de fuera.
+
+Sale en ⚙️ Configurar y en la pantalla de antes de jugar. Si falta, el juego funciona, pero en ⚙️ Configurar sale con ❓ y «⚠️ Falta su icono.svg».
 
 Para que un minijuego salga en el juego, añade una línea en `public/minijuegos/lista.js`. Las carpetas que empiezan por `_` son plantillas.
 

@@ -313,8 +313,25 @@ socket.on('reemplazado', () => {
 // =============================================================
 //  BOTÓN SALIR
 // =============================================================
+// Sin la alerta del navegador: el primer toque convierte la ✕ en «¿Salir?» (en rojo)
+// y solo un segundo toque en 3 segundos te saca. Si no, vuelve a ser la ✕.
+let tiempoSalir = null;
+function cancelarSalir() {
+  clearTimeout(tiempoSalir);
+  tiempoSalir = null;
+  botonSalir.classList.remove('confirmando');
+  botonSalir.textContent = '✕';
+  botonSalir.setAttribute('aria-label', 'Salir');
+}
 botonSalir.addEventListener('click', () => {
-  if (!confirm('¿Seguro que quieres salir de la partida?')) return;
+  if (!tiempoSalir) {
+    botonSalir.classList.add('confirmando');
+    botonSalir.textContent = '¿Salir?';
+    botonSalir.setAttribute('aria-label', 'Toca otra vez para salir de la partida');
+    tiempoSalir = setTimeout(cancelarSalir, 3000);
+    return;
+  }
+  cancelarSalir();
   socket.emit('salir');
   olvidarSala();
   volverAEntrar('');

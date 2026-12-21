@@ -4,6 +4,7 @@
 //    1. Copia la carpeta _plantilla-2d o _plantilla-3d
 //    2. Ponle un nombre (sin espacios ni tildes), p. ej. "mi-juego"
 //    3. Añade aquí una línea:  { carpeta: 'mi-juego' },
+//    4. Dibújale su icono.svg (obligatorio, ver CLAUDE.md)
 //  Cuando tengamos minijuegos de verdad, quitad las plantillas de la lista.
 //
 //  Qué minijuegos entran en cada partida y cuántas rondas hay se elige
