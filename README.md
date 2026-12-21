@@ -62,6 +62,64 @@ Para montarlo en otro servidor: `docker compose up -d --build` (el puerto se cam
 
 ---
 
+## 🕹️ Minijuegos
+
+Todos los minijuegos del juego, explicados. **Si haces uno, añade aquí su ficha** (hay un modelo al final de esta sección).
+
+| Minijuego | Hecho por | Jugadores | Se juega | Mando del móvil | Dura |
+|---|---|---|---|---|---|
+| 🛒 [Carrito de supermercado](#-carrito-de-supermercado) | Ian | 2–8 | Individual | Joystick | 55 s |
+| ⚖️ [No lo sueltes](#️-no-lo-sueltes) | Ian | 2–8 | Individual | Inclinar el móvil | 45 s |
+
+> En **modo equipos** también salen los minijuegos individuales: cada equipo gana la **media** de lo que hacen sus jugadores.
+
+### 🛒 Carrito de supermercado
+*Hecho por Ian · 2 a 8 jugadores · individual · `carrito-super`*
+
+Carrera de carritos por un súper de noche. Cada jugador tiene su pasillo en la tele.
+
+- **Cómo se juega:** con el joystick, **arriba para acelerar** y a los lados para moverte. Sin tocar nada, el carrito avanza despacio.
+- **Cuidado con:** las **cajas** 📦. Si chocas, frenas de golpe.
+- **Recoge:** la comida que hay por el camino (🍎 🥛 🍞 🧀 🍓 🥕 🍪).
+- **Puntos:** 100 por cada producto, hasta 500 por lo lejos que llegues, 500 más si cruzas la meta y −40 por cada caja.
+- **Se acaba:** cuando todos llegan a la meta o a los 55 segundos.
+
+### ⚖️ No lo sueltes
+*Hecho por Ian · 2 a 8 jugadores · individual · `no-lo-sueltes`*
+
+Cada jugador tiene una bola en un plato redondo. ¡Que no se caiga!
+
+- **Cómo se juega:** en el móvil pulsa **"Activar giroscopio"** e **inclina el móvil** para mover la bola. Si sale del plato, estás fuera.
+- **Puntos:** 10 por cada segundo que aguantas (como mucho, 450).
+- **Se acaba:** cuando se caen todos o a los 45 segundos.
+- **Ojo:** el sensor del móvil solo funciona con **HTTPS**, o sea, jugando en el [servidor de Jan](#-jugar-por-internet-cada-uno-desde-su-casa). En casa con `http://192.168…` el móvil dice que no tiene sensor.
+
+### 📐 Plantillas (ejemplos para copiar)
+No son juegos de verdad: son ejemplos cortos y muy comentados para empezar el tuyo. Cuando haya bastantes minijuegos, se quitarán de la partida.
+
+| Plantilla | Para aprender | Qué hace |
+|---|---|---|
+| `_plantilla-2d` | Un juego con HTML normal y el mando de **botones** | Cada uno elige un número del 1 al 4; si sale el suyo, 100 puntos. |
+| `_plantilla-3d` | **3D** (Three.js), **físicas** (Rapier), **joystick** y **equipos** | Cada uno mueve su bola por una plataforma; 100 puntos menos 25 por caída. |
+| `_plantilla-dibujo` | El mando de **dibujar** con el dedo | Todos dibujan y la tele lo enseña en directo; 100 puntos por dibujar algo. |
+
+### ✍️ Modelo de ficha (cópialo para tu minijuego)
+Añade una fila a la tabla de arriba y una ficha como esta:
+
+```markdown
+### 🎯 Nombre del minijuego
+*Hecho por Tu nombre · X a Y jugadores · individual / equipos · `nombre-de-la-carpeta`*
+
+Una o dos frases contando de qué va.
+
+- **Cómo se juega:** qué hay que hacer con el móvil.
+- **Puntos:** cómo se ganan (y se pierden).
+- **Se acaba:** cuándo termina.
+- **Ojo:** (si hace falta) algo que haya que saber.
+```
+
+---
+
 ## 🧩 Crear un minijuego
 
 1. Copia la carpeta `public/minijuegos/_plantilla-2d` (o `_plantilla-3d` si es en 3D).
@@ -79,6 +137,7 @@ Para montarlo en otro servidor: `docker compose up -d --build` (el puerto se cam
 5. Arranca el juego, abre la tele y usa el **🧪 Modo pruebas** para jugar solo tu minijuego.
 6. Durante el minijuego, la tecla **Esc** te devuelve a la sala.
 7. Para darle vidilla: `ctx.sonido('go')` suena un efecto, `ctx.musica(...)` pone música y `ctx.confeti()` lanza confeti. Tienes todos los detalles en CLAUDE.md.
+8. Cuando esté listo, **añade su ficha** en la sección [🕹️ Minijuegos](#️-minijuegos) de este README, en el mismo pull request.
 
 Las plantillas están muy comentadas: léelas para entender cada parte. Si usas Claude Code, puedes pedirle *"crea un minijuego nuevo a partir de la plantilla 3D que haga…"*.
 
