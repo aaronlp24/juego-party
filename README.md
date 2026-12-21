@@ -70,6 +70,7 @@ Todos los minijuegos del juego, explicados. **Si haces uno, añade aquí su fich
 |---|---|---|---|---|---|
 | 🛒 [Carrito de supermercado](#-carrito-de-supermercado) | Ian | 2–8 | Individual | Joystick | 55 s |
 | ⚖️ [No lo sueltes](#️-no-lo-sueltes) | Ian | 2–8 | Individual | Inclinar el móvil | 45 s |
+| 🃏 [Más alto o más bajo](#-más-alto-o-más-bajo) 🍺 | Aaron | 2–8 | Individual (por turnos) | Botones | 2–3 vueltas |
 
 > En **modo equipos** también salen los minijuegos individuales: cada equipo gana la **media** de lo que hacen sus jugadores.
 
@@ -93,6 +94,17 @@ Cada jugador tiene una bola en un plato redondo. ¡Que no se caiga!
 - **Puntos:** 10 por cada segundo que aguantas (como mucho, 450).
 - **Se acaba:** cuando se caen todos o a los 45 segundos.
 - **Ojo:** el sensor del móvil solo funciona con **HTTPS**, o sea, jugando en el [servidor de Jan](#-jugar-por-internet-cada-uno-desde-su-casa). En casa con `http://192.168…` el móvil dice que no tiene sensor.
+
+### 🃏 Más alto o más bajo
+*Hecho por Aaron · 2 a 8 jugadores · individual, por turnos · 🍺 de beber · `mas-alto-mas-bajo`*
+
+En la tele hay una carta boca arriba (del As al Rey). ¿La siguiente será más alta o más baja?
+
+- **Cómo se juega:** por turnos. Al que le toca le salen dos botones en el móvil: **«⬆️ Más alta»** o **«⬇️ Más baja»**. Si no elige en 10 segundos, elige el juego al azar.
+- **La cadena 🔥:** cada acierto alarga la cadena y el turno pasa al siguiente.
+- **Quién bebe 🍺:** si fallas (o sale la misma carta), bebes **tantos sorbos como cartas llevaba la cadena** (mínimo 1, máximo 5), y la cadena vuelve a 0.
+- **Puntos:** cada acierto vale 10 por la longitud de la cadena (10, 20, 30…).
+- **Se acaba:** después de 3 vueltas (2 si sois más de 4). As = 1, J = 11, Q = 12, K = 13.
 
 ### 📐 Plantillas (ejemplos para copiar)
 No son juegos de verdad: son ejemplos cortos y muy comentados para empezar el tuyo. Cuando haya bastantes minijuegos, se quitarán de la partida.
