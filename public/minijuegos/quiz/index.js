@@ -66,31 +66,51 @@ export default {
     // Solo se inserta la estructura fija. Los textos se rellenan por separado.
     ctx.contenedor.innerHTML = `
       <style>
+        /* Plató de concurso: fondo morado con focos, pero con las letras, bordes y relieve del juego */
         .quiz {height:100%; display:grid; align-content:center; justify-items:center;
-          gap:2vh; padding-top:5vh; text-align:center; color:white; background:radial-gradient(ellipse at top,#49278a,#111330 85%)}
-        .quiz h2 {max-width:90vw; margin:0; font-size:min(5.7vh,5vw); line-height:1.15; text-wrap:balance}
-        .quiz h2 strong {color:#ffdc69; font-weight:900; text-shadow:0 .12em .5em #ffb00030}
-        .quiz section {width:86vw; display:grid; grid-template-columns:1fr 1fr; gap:2vh}
-        .quiz article {display:flex; align-items:center; gap:2vh; padding:2vh; min-height:12vh;
-          font-size:min(4vh,3vw); font-weight:900; border-radius:2.5vh; text-align:left;
-          box-shadow:inset 0 -0.7vh #0003; transition:opacity .2s}
-        .quiz b {background:#0004; padding:1vh 1.6vh; border-radius:1.4vh}
-        .quiz footer {font-size:min(3.3vh,3vw); font-weight:800; color:#ffe78c}
-        .quiz .correcta {outline:.6vh solid #92ffbf}
-        .quiz article:last-child:nth-child(odd) {grid-column:1 / -1; justify-self:center; width:calc(50% - 1vh)}
-      .quiz aside {font-size:min(11vh,10vw); line-height:1.4}
+          gap:2.4vh; padding-top:5vh; text-align:center; color:white;
+          background:
+            radial-gradient(ellipse 60% 45% at 50% 0, #8f5cf066, transparent 70%),
+            repeating-conic-gradient(from -90deg at 50% -15%, #ffffff0d 0 5deg, transparent 5deg 12deg),
+            radial-gradient(ellipse at top, #4a2690, #160f3a 80%)}
+        /* La pregunta: como los títulos del juego (Lilita One, blanca con borde azul oscuro) */
+        .quiz h2 {max-width:90vw; margin:0; font:400 min(6.2vh,5.4vw)/1.15 var(--titulo); text-wrap:balance;
+          -webkit-text-stroke:.14em var(--tinta); paint-order:stroke fill; text-shadow:0 .09em 0 var(--tinta)}
+        .quiz h2 strong {color:var(--sol); font-weight:400}
+        .quiz section {width:86vw; display:grid; grid-template-columns:1fr 1fr; gap:2.4vh 2vw}
+        /* Respuestas: tarjetas del juego (borde gordo y relieve abajo), cada una de su color */
+        .quiz article {display:flex; align-items:center; gap:2vh; padding:1.8vh 2.4vh; min-height:12vh;
+          font-size:min(4vh,3vw); font-weight:900; border-radius:2.6vh; text-align:left;
+          border:var(--borde); box-shadow:inset 0 -.8vh #0003, inset 0 .5vh #ffffff30, 0 .9vh 0 var(--tinta);
+          text-shadow:0 .3vh 0 #0004; transition:opacity .25s, transform .25s}
+        /* La letra, en un círculo blanco */
+        .quiz b {flex:none; display:grid; place-items:center; width:1.75em; aspect-ratio:1; border-radius:50%;
+          font:400 1.05em var(--titulo); color:var(--tinta); text-shadow:none; background:#fff;
+          border:.35vh solid var(--tinta); box-shadow:0 .4vh 0 var(--tinta)}
+        /* Contador de respuestas: una pastilla amarilla */
+        .quiz footer {padding:.8vh 2.4vh; font:400 min(3.1vh,2.8vw) var(--titulo); color:var(--tinta);
+          background:var(--sol); border:var(--borde); border-radius:99vh; box-shadow:0 .6vh 0 var(--tinta)}
+        .quiz footer:empty {display:none}
+        .quiz .correcta {transform:scale(1.04); outline:.7vh solid #92ffbf; outline-offset:.5vh;
+          box-shadow:inset 0 -.8vh #0003, 0 .9vh 0 var(--tinta), 0 0 5vh #92ffbf99}
+        .quiz aside {font-size:min(11vh,10vw); line-height:1.4; filter:drop-shadow(0 .8vh 0 #0006)}
         .quiz aside:empty {display:none}
-        .quiz canvas {display:block; width:min(48vh,80vw); background:#eeeaff; border-radius:2vh}
-        .quiz .foto-pregunta {display:block; height:min(34vh,60vw); width:auto; max-width:min(80vw,70vh); object-fit:contain; border-radius:2vh; box-shadow:0 1vh 3vh #0007}
+        .quiz canvas {display:block; width:min(48vh,80vw); background:#eeeaff; border-radius:2vh;
+          border:var(--borde); box-shadow:0 .9vh 0 var(--tinta)}
+        .quiz .foto-pregunta {display:block; height:min(34vh,60vw); width:auto; max-width:min(80vw,70vh); object-fit:contain;
+          border-radius:2vh; border:var(--borde); box-shadow:0 .9vh 0 var(--tinta), 0 2vh 4vh #0007}
         .quiz section:empty {display:none}
-        .quiz:has(:is(canvas,.foto-pregunta)) h2 {font-size:min(4.5vh,4.6vw)}
+        /* El 5.º tema de la votación, centrado debajo */
+        .quiz article:last-child:nth-child(odd) {grid-column:1 / -1; justify-self:center; width:calc(50% - 1vw)}
+        .quiz:has(:is(canvas,.foto-pregunta)) h2 {font-size:min(4.8vh,4.6vw)}
         .quiz:has(:is(canvas,.foto-pregunta)) article {min-height:10vh; padding:1vh 2vh; font-size:min(3.5vh,3vw)}
         /* Pantalla en vertical (tablet o móvil): respuestas una debajo de otra y letra más grande */
         @media (max-aspect-ratio: 4/5) {
-          .quiz {padding:9vh 4vw 3vh; gap:1.6vh}
-          .quiz h2, .quiz:has(:is(canvas,.foto-pregunta)) h2 {font-size:min(3.4vh,6vw)}
-          .quiz section {width:92vw; grid-template-columns:1fr; gap:1.2vh}
+          .quiz {padding:13vh 4vw 3vh; gap:1.6vh}  /* arriba, sitio para la barra de mensajes (en vertical ocupa 2 líneas) */
+          .quiz h2, .quiz:has(:is(canvas,.foto-pregunta)) h2 {font-size:min(3.6vh,6.4vw)}
+          .quiz section {width:92vw; grid-template-columns:1fr; gap:1.4vh}
           .quiz article, .quiz:has(:is(canvas,.foto-pregunta)) article {min-height:6.5vh; padding:1vh 2vh; font-size:min(2.8vh,5vw)}
+          .quiz article:last-child:nth-child(odd) {width:auto; justify-self:stretch}
           .quiz footer {font-size:min(2.4vh,4.4vw)}
           .quiz canvas {width:min(80vw,40vh)}
           .quiz .foto-pregunta {height:min(30vh,70vw)}
