@@ -74,6 +74,7 @@ Todos los minijuegos del juego, explicados. **Si haces uno, añade aquí su fich
 | 🏗️ [Construid la torre](#️-construid-la-torre) | Aaron | 1–8 | Individual o equipos (2, 3 o 4) | Un botón (por turnos) | 60 s |
 | 👉 [¿Quién es más probable que…?](#-quién-es-más-probable-que) 🍺 | Aaron | 3–8 | Individual | Botones (votar) | 5 preguntas |
 | 🙊 [Yo nunca](#-yo-nunca) 🍺 | Aaron | 2–8 | Individual | Botones (sí / no) | 6 frases |
+| ⚡ [Reflejos](#-reflejos) 🍺 | Aaron | 2–8 | Individual | Un botón | 5 rondas |
 
 > En **modo equipos** también salen los minijuegos individuales: cada equipo gana la **media** de lo que hacen sus jugadores.
 
@@ -138,6 +139,16 @@ La tele dice una frase (*«Yo nunca he… mentido para no ir a un plan»*) y cad
 - **Puntos:** 20 por cada «Yo sí» (premio a la sinceridad).
 - **Se acaba:** después de 6 frases (15 segundos cada una). Al final, la tele dice quién es **el más pecador** de la noche 😈.
 - **Vuestras frases:** están en `public/minijuegos/yo-nunca/frases.js`.
+### ⚡ Reflejos
+*Hecho por Aaron · 2 a 8 jugadores · individual · 🍺 de beber · `reflejos`*
+
+En la tele hay un semáforo en rojo. En un momento al azar se pone **verde**… ¡y hay que pulsar!
+
+- **Cómo se juega:** el botón **«⚡ ¡YA!»** ya está en el móvil desde el principio. Púlsalo en cuanto la tele se ponga verde.
+- **Trampa:** a veces la tele se pone **amarilla** un momento antes. ¡No piques!
+- **Quién bebe 🍺:** si pulsas antes de tiempo, **2 sorbos**. El más lento de la ronda (o quien no pulsa), **1 sorbo**.
+- **Puntos por ronda:** 30 el más rápido, 20 el segundo y 10 el tercero.
+- **Se acaba:** después de 5 rondas. El tiempo incluye lo que tarda el WiFi, más o menos igual para todos.
 
 ### 📐 Plantillas (ejemplos para copiar)
 No son juegos de verdad: son ejemplos cortos y muy comentados para empezar el tuyo. Cuando haya bastantes minijuegos, se quitarán de la partida.
