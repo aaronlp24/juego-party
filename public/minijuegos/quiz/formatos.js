@@ -39,7 +39,7 @@ export const extras = {
     ],
     binaria: [
       ['**Alien, el octavo pasajero** y **Aliens, el regreso** tuvieron el mismo director.', false],
-      ['**El retorno del rey** ganó los once Óscar a los que estaba nominada.', true],
+      ['**El Señor de los Anillos: el retorno del rey** ganó los once Óscar a los que estaba nominada.', true],
     ],
     memoria: ['🎞️', '🎬', '📽️', '🎥', '📺', '📷'],
   },

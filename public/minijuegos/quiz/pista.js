@@ -7,6 +7,28 @@ export function crearPista(contenedor, ficha, mezclar, listo) {
     return null;
   }
 
+  // Foto normal (sin efectos): la enseñamos tal cual, con su forma real
+  // (los carteles de pelis son verticales y en el lienzo apaisado salían pequeños).
+  const conEfecto = ['Pixelada', 'Zoom', 'Revelación', 'Silueta', 'Imagen'].includes(ficha.tipo);
+  if (ficha.imagen && !conEfecto) {
+    const foto = new Image();
+    foto.className = 'foto-pregunta';
+    foto.alt = '';
+    foto.referrerPolicy = 'no-referrer';
+    const acabar = (ok) => {
+      clearTimeout(limite);
+      foto.onload = foto.onerror = null;
+      if (contenedor.isConnected) listo(ok);
+    };
+    // Un enlace externo caído no puede bloquear una ronda.
+    const limite = setTimeout(() => { foto.remove(); acabar(false); }, 4500);
+    foto.onload = () => acabar(true);
+    foto.onerror = () => { foto.remove(); acabar(false); };
+    foto.src = new URL(ficha.imagen, import.meta.url).href;
+    contenedor.append(foto);
+    return null;
+  }
+
   const original = document.createElement('canvas');
   original.width = 600;
   original.height = 360;

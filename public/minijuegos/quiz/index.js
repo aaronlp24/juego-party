@@ -1,5 +1,6 @@
 import { clasica, crearMazo, progresivas } from './formatos.js';
 import { crearPista } from './pista.js';
+import { imagenDe, prepararImagenes } from './imagenes.js';
 import { estaSilenciado } from '../../tele/sonido.js';
 import { preguntas } from './preguntas.js';
 
@@ -68,9 +69,20 @@ export default {
       .quiz aside {font-size:min(11vh,10vw); line-height:1.4}
         .quiz aside:empty {display:none}
         .quiz canvas {display:block; width:min(48vh,80vw); background:#eeeaff; border-radius:2vh}
+        .quiz .foto-pregunta {display:block; height:min(34vh,60vw); width:auto; max-width:min(80vw,70vh); object-fit:contain; border-radius:2vh; box-shadow:0 1vh 3vh #0007}
         .quiz section:empty {display:none}
-        .quiz:has(canvas) h2 {font-size:min(4.5vh,4.6vw)}
-        .quiz:has(canvas) article {min-height:10vh; padding:1vh 2vh; font-size:min(3.5vh,3vw)}
+        .quiz:has(:is(canvas,.foto-pregunta)) h2 {font-size:min(4.5vh,4.6vw)}
+        .quiz:has(:is(canvas,.foto-pregunta)) article {min-height:10vh; padding:1vh 2vh; font-size:min(3.5vh,3vw)}
+        /* Pantalla en vertical (tablet o móvil): respuestas una debajo de otra y letra más grande */
+        @media (max-aspect-ratio: 4/5) {
+          .quiz {padding:9vh 4vw 3vh; gap:1.6vh}
+          .quiz h2, .quiz:has(:is(canvas,.foto-pregunta)) h2 {font-size:min(3.4vh,6vw)}
+          .quiz section {width:92vw; grid-template-columns:1fr; gap:1.2vh}
+          .quiz article, .quiz:has(:is(canvas,.foto-pregunta)) article {min-height:6.5vh; padding:1vh 2vh; font-size:min(2.8vh,5vw)}
+          .quiz footer {font-size:min(2.4vh,4.4vw)}
+          .quiz canvas {width:min(80vw,40vh)}
+          .quiz .foto-pregunta {height:min(30vh,70vw)}
+        }
       </style>
       <div class="quiz"><h2></h2><aside></aside><section></section><footer></footer></div>`;
     this.panel = ctx.contenedor.querySelector('.quiz');
@@ -166,6 +178,8 @@ export default {
       for (const i of this.respuestas.values()) votos[i]++;
       this.tema = mezclar(this.temas.filter((_, i) => votos[i] === Math.max(...votos)))[0];
       this.mazo = crearMazo(this.banco[this.tema], this.tema, mezclar, !estaSilenciado() && !!window.Howl);
+      // Mientras sale el tema elegido, buscamos ya las imágenes de las 5 preguntas
+      prepararImagenes(this.mazo, this.tema);
       this.estado.textContent = '¡Jugamos a ' + this.tema + '!';
       this.ctx.mandarPantalla('todos', { tipo: 'espera', texto: this.tema });
       this.ctx.esperar(1800, () => this.siguiente());
@@ -199,17 +213,25 @@ export default {
     });
   },
 
-  siguiente() {
+  async siguiente() {
     this.numero++;
     this.ficha = this.mazo.pop();
     const ficha = this.ficha;
     const pista = this.panel.querySelector('aside');
+    pista.replaceChildren();
     this.panel.querySelector('section').replaceChildren();
     this.estado.textContent = '';
     this.panel.querySelector('h2').textContent = '';
+    // Imagen automática del título entre ** (ver imagenes.js). Si no hay, sale sin imagen.
+    if (!ficha.imagen) {
+      const url = await imagenDe(ficha, ficha.tema || this.tema);
+      if (!this.panel || this.ficha !== ficha) return;   // el minijuego ha acabado mientras buscábamos
+      if (url) Object.assign(ficha, { imagen: url, imagenAuto: true });
+    }
     this.pintar = crearPista(pista, ficha, mezclar, (ok = true) => {
       if (!ok) {
-        if (ficha.tipo !== 'Clásica' || ficha.id === 'foto-torre') this.ficha = clasica(preguntas[ficha.tema || this.tema][1]);
+        // Si falla una imagen automática, la pregunta sigue igual (sin imagen)
+        if (!ficha.imagenAuto && (ficha.tipo !== 'Clásica' || ficha.id === 'foto-torre')) this.ficha = clasica(preguntas[ficha.tema || this.tema][1]);
         pista.replaceChildren();
       }
       if (ficha.tipo === 'Memoria') {
