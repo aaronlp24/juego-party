@@ -209,7 +209,7 @@ export default {
     this.panel.querySelector('h2').textContent = '';
     this.pintar = crearPista(pista, ficha, mezclar, (ok = true) => {
       if (!ok) {
-        if (ficha.tipo !== 'Clásica') this.ficha = clasica(preguntas[ficha.tema || this.tema][1]);
+        if (ficha.tipo !== 'Clásica' || ficha.id === 'foto-torre') this.ficha = clasica(preguntas[ficha.tema || this.tema][1]);
         pista.replaceChildren();
       }
       if (ficha.tipo === 'Memoria') {

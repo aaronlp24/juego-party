@@ -10,6 +10,8 @@ const puerto = 39473;
 const host = '127.0.0.1:' + puerto;
 const carpeta = new URL('../public/minijuegos/quiz/', import.meta.url);
 const archivo = new URL('personalizadas.json', carpeta);
+// Las 32 preguntas originales tienen un número reservado. Las demás lo guardan en JSON.
+const primera = { Anime: 1, Películas: 9, 'Cultura general': 17, España: 25 };
 const leer = () => JSON.parse(readFileSync(archivo, 'utf8'));
 
 app.use((req, res, next) => {
@@ -25,39 +27,77 @@ app.use('/imagenes', express.static(fileURLToPath(new URL('imagenes/', carpeta))
 app.get('/banco', (_, res) => {
   const propias = leer();
   const base = Object.entries(preguntas).flatMap(([tema, lista]) => lista.map((f, i) => ({
-    id: tema + '-' + i, tema, datos: f.datos || f, imagen: f.imagen,
+    id: tema + '-' + i, numero: primera[tema] + i, tema, datos: f.datos || f, imagen: f.imagen,
   })));
   res.json([...propias, ...base.filter(f => !propias.some(p => p.id === f.id))]);
 });
 
-// Solo se consultan proveedores fijos, sin aceptar URLs arbitrarias.
-app.get('/buscar', async (req, res) => {
-  const q = String(req.query.q || '').trim().slice(0, 100);
-  if (!q) return res.sendStatus(400);
+// Solo se consultan metadatos. El navegador muestra la URL remota directamente.
+const cache = new Map();
+const agente = { 'User-Agent': 'JuegoPartyQuiz/1.0 (https://github.com/aaronlp24/juego-party)' };
+const dominios = ['thumb.wikimedia.org','upload.wikimedia.org','live.staticflickr.com','api.openverse.org'];
+function enlaceValido(url) {
   try {
-    const url = new URL('https://api.openverse.org/v1/images/');
-    url.search = new URLSearchParams({ q, license:'cc0,pdm', page_size: '12', mature:'false' });
-    const respuesta = await fetch(url, { signal: AbortSignal.timeout(10000) });
-    if (respuesta.status === 429) return res.status(429).json({error:'Límite de Openverse alcanzado. Puedes subir una imagen local.'});
-    if (!respuesta.ok) throw Error();
-    const { results } = await respuesta.json();
-    res.json(results.filter(r => ['cc0','pdm'].includes(r.license)).map(r => ({
-      id:r.id, titulo:r.title, licencia:r.license, fuente:r.foreign_landing_url,
-    })));
-  } catch {
-    res.status(503).json({error:'Openverse no responde. Prueba otra vez o importa un archivo.'});
-  }
-});
+    const u = new URL(url);
+    return u.protocol === 'https:' && dominios.includes(u.hostname) && !u.username && !u.password && !u.port;
+  } catch { return false; }
+}
 
-app.get('/foto/:id', async (req,res) => {
-  if (!/^[a-f0-9-]{36}$/.test(req.params.id)) return res.sendStatus(400);
-  try {
-    const r = await fetch('https://api.openverse.org/v1/images/' + req.params.id + '/thumb/',
-      {signal:AbortSignal.timeout(10000)});
-    const tipo = r.headers.get('content-type') || '';
-    if (!r.ok || !/^image\/(jpeg|png|webp)/.test(tipo)) throw Error();
-    res.set("Cache-Control", "private, max-age=900").type(tipo).send(Buffer.from(await r.arrayBuffer()));
-  } catch { res.sendStatus(502); }
+async function wiki(q, idioma) {
+  const commons = idioma === 'commons';
+  const url = new URL(commons ? 'https://commons.wikimedia.org/w/api.php' : 'https://' + idioma + '.wikipedia.org/w/api.php');
+  url.search = new URLSearchParams({
+    action:'query', format:'json', prop:'imageinfo', iiprop:'url|extmetadata|mime', iiurlwidth:500,
+    iiextmetadatafilter:'LicenseShortName|LicenseUrl|Artist',
+    ...(commons ? {generator:'search',gsrsearch:q,gsrnamespace:6,gsrlimit:20}
+      : {titles:q.replaceAll('|',' '), redirects:1, generator:'images', gimlimit:40}),
+  });
+  const r = await fetch(url, {headers:agente,signal:AbortSignal.timeout(5500)});
+  if (!r.ok) return [];
+  const json = await r.json();
+  const fotos = [];
+  for (const p of Object.values(json.query?.pages || {}).sort((a,b)=>(a.index||0)-(b.index||0))) {
+    const info = p.imageinfo?.[0];
+    const licencia = info?.extmetadata?.LicenseShortName?.value || '';
+    if (!/^(CC0|Public domain|CC BY(-SA)? [1-4]\.0)$/i.test(licencia)) continue;
+    if (info.mime !== 'image/jpeg' || !enlaceValido(info.thumburl)) continue;
+    const titulo = p.title.split(':').slice(1).join(':');
+    if (/poster|cosplay|figurine|fan.art|screenshot|cartel|mascot|costume|logo|flag of|film still/i.test(titulo)) continue;
+    const autor = (info.extmetadata.Artist?.value || '').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
+    if (licencia.startsWith('CC BY') && (!autor || autor.length>100)) continue;
+    const fuente = [autor.slice(0,100),licencia,info.extmetadata.LicenseUrl?.value,info.descriptionurl].filter(Boolean).join(' · ');
+    fotos.push({titulo, url:info.thumburl.split('?')[0], licencia, fuente, origen:info.descriptionurl, autor:autor.slice(0,100)});
+  }
+  return fotos.slice(0,9);
+}
+
+let pausaOpenverse = 0;
+async function openverse(q) {
+  if (Date.now() < pausaOpenverse) return [];
+  const url = new URL('https://api.openverse.org/v1/images/');
+  url.search = new URLSearchParams({q, license:'cc0,pdm', page_size:'9', mature:'false'});
+  const r = await fetch(url, {signal:AbortSignal.timeout(5000)});
+  if (r.status===429) pausaOpenverse=Date.now()+1000*(Number(r.headers.get('retry-after'))||3600);
+  if (!r.ok) return [];
+  const {results}=await r.json();
+  return results.filter(r=>['cc0','pdm'].includes(r.license)).map(r=>({
+    titulo:r.title, licencia:r.license, origen:r.foreign_landing_url,
+    fuente:r.license+' · '+r.foreign_landing_url, url:'https://api.openverse.org/v1/images/'+r.id+'/thumb/',
+  }));
+}
+
+app.get('/buscar', async (req,res)=>{
+  const q = String(req.query.q || '').trim().slice(0,100);
+  if (!q) return res.sendStatus(400);
+  const clave = q.toLowerCase();
+  const anterior = cache.get(clave);
+  if (anterior?.hasta > Date.now()) return res.json(anterior.fotos);
+  let fotos = await wiki(q,'es').catch(()=>[]);
+  if (!fotos.length) fotos = await wiki(q,'commons').catch(()=>[]);
+  if (!fotos.length) fotos = await openverse(q).catch(()=>[]);
+  if (cache.size>=100) cache.delete(cache.keys().next().value);
+  cache.set(clave,{fotos,hasta:Date.now()+(fotos.length?3600000:30000)});
+  res.json(fotos);
 });
 
 app.post('/guardar', (req,res) => {
@@ -71,10 +111,16 @@ app.post('/guardar', (req,res) => {
   const anterior = lista.find(p => p.id === id);
   const base = preguntas[tema].some((_,i) => id === tema + '-' + i);
   if (id && !base && anterior?.tema !== tema) return error('Pregunta desconocida.');
-  const ficha = {id:id || randomUUID(), tema, datos:datos.map(s => s.trim())};
+  const numero = anterior?.numero ?? (base
+    ? primera[tema] + Number(id.split('-').pop())
+    : Math.max(32, ...lista.map(p => p.numero || 0)) + 1);
+  const ficha = {id:id || randomUUID(), numero, tema, datos:datos.map(s => s.trim())};
   if (foto === 'mantener') {
     ficha.imagen = anterior?.imagen;
     ficha.fuente = anterior?.fuente;
+  } else if (typeof foto === 'string' && enlaceValido(foto)) {
+    ficha.imagen = foto;
+    ficha.fuente = typeof fuente === 'string' ? fuente.slice(0,1000) : '';
   } else if (foto) {
     if (typeof foto !== 'string' || !foto.startsWith('data:image/webp;base64,')) return error('Formato incorrecto.');
     const bytes = Buffer.from(foto.split(',')[1], 'base64');

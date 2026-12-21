@@ -5,7 +5,7 @@
 *{box-sizing:border-box}body{margin:auto;padding:28px;max-width:1280px;background:#100f25;color:#faf8ff;font:16px/1.45 system-ui}
 header,.fila{display:flex;align-items:center;gap:12px}header{justify-content:space-between;margin-bottom:24px}
 h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:-1px}h2{font-size:19px;margin-bottom:14px}
-small,p,a{color:#bbb8d6;font-size:14px}a{color:#c3b0ff}strong{color:#c6aeff}
+p{overflow-wrap:anywhere}small,p,a{color:#bbb8d6;font-size:14px}a{color:#c3b0ff}strong{color:#c6aeff}
 main{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
 section{padding:22px;border-radius:20px;background:#1d1b37;border:1px solid #353251;min-width:0}
 input,select,textarea,button,.boton{font:inherit;border:1px solid #464261;border-radius:10px;padding:11px;color:inherit;background:#13122a;min-width:0;width:100%}
@@ -19,14 +19,19 @@ textarea{resize:vertical;min-height:84px}#guardar{background:#a58aff;color:#1711
 #resultados button{width:100%;padding:0;overflow:hidden}#resultados img{display:block;width:100%;height:88px;object-fit:cover}
 #resultados a{font-size:12px}#mensaje{margin-top:10px}.espacio{margin-top:18px}
 @media(max-width:820px){main{grid-template-columns:1fr}body{padding:14px}section{padding:16px}}
+[hidden]{display:none!important}
+#conFoto{width:20px;height:20px;accent-color:#b197ff}
+.opcionFoto{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700;color:white}
+#resultados button[aria-pressed=true]{outline:3px solid #63dcb5}
+#credito{font-size:12px;margin:6px 0}
 </style>
 <header><h1>Quiz <strong>Party</strong> · Editor</h1><small id="total"></small></header>
 <main>
 <section>
 <h2>Banco de preguntas clásicas</h2>
 <div class="fila"><select id="tema" aria-label="Tema"></select><button id="nueva">+ Nueva</button></div>
-<label for="filtro">Buscar en esta temática</label>
-<input id="filtro" type="search" placeholder="Título o palabras del enunciado">
+<label for="filtro">Buscar por número o en esta temática</label>
+<input id="filtro" type="search" placeholder="Número (#042), título o palabras">
 <label for="lista" id="cuenta">Pregunta del banco</label><select id="lista"></select>
 <form id="editor">
 <label for="texto">Enunciado · Usa **título** para destacarlo en dorado</label><textarea id="texto" maxlength="150" required></textarea>
@@ -37,16 +42,18 @@ textarea{resize:vertical;min-height:84px}#guardar{background:#a58aff;color:#1711
 </form>
 </section>
 <section>
-<h2>Pista visual</h2>
-<img id="vista" alt="Vista previa de la pista" hidden>
+<label class="opcionFoto"><input id="conFoto" type="checkbox">Con imagen</label>
+<p>Marca la casilla y escribe el título entre ** en el enunciado. Por ejemplo, **Shrek**. La búsqueda automática guarda solo la URL.</p>
+<div id="zonaFoto" hidden>
+<img referrerpolicy="no-referrer" id="vista" alt="Vista previa de la pista" hidden>
 <p id="vacio">La pregunta se puede jugar sin imagen.</p>
 <div class="fila"><label class="boton" for="archivo">Subir imagen</label><input hidden type="file" id="archivo" accept="image/png,image/jpeg,image/webp"><button id="quitar" hidden>Quitar</button></div>
 <p id="credito"></p>
 <p class="espacio">Usa imágenes propias o autorizadas. Comprueba que la pista no muestre la respuesta.</p>
 <form class="fila espacio" id="busqueda"><input id="termino" placeholder="Lugar, objeto o título" aria-label="Buscar imagen" required maxlength="100"><button>Buscar</button></form>
-<p id="mensaje" role="status">Openverse · CC0 y dominio público</p>
+<p id="mensaje" role="status">Wikipedia · Commons · Openverse</p>
 <div class="fila"><a id="cine" target="_blank" rel="noreferrer">Buscar en TMDB ↗</a><a id="anime" target="_blank" rel="noreferrer">MyAnimeList ↗</a></div>
-<div id="resultados"></div>
+<div id="resultados"></div></div>
 </section>
 </main>
 <script type="module">
@@ -60,19 +67,31 @@ function mostrar(url) {
   else $('vista').removeAttribute('src');
   $('credito').textContent = fuente || '';
 }
+function referencia(ficha) {
+  return '#' + String(ficha.numero).padStart(3,'0');
+}
 function elegir() {
   generacion++;
   const ficha = banco.find(f=>f.id===$('lista').value);
+  if(ficha) $('tema').value=ficha.tema;
   campos.forEach((c,i)=>c.value=ficha?.datos[i] || '');
+  $('guardar').textContent=ficha ? 'Guardar pregunta ' + referencia(ficha) : 'Crear pregunta';
   foto = ficha?.imagen ? 'mantener' : null;
   fuente = ficha?.fuente || '';
   mostrar(ficha?.imagen);
+  conFoto.checked=!!foto;
+  activar(true);
   $('estado').textContent = '';
 }
 function normalizar(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('**','')}
 function listar(id) {
   const filtro=normalizar($('filtro').value.trim());
-  const opciones = banco.filter(f=>f.tema===$('tema').value && normalizar(f.datos[0]).includes(filtro)).map(f=>new Option((f.imagen?'▣ ':'')+f.datos[0].replaceAll('**',''),f.id));
+  const porNumero=/^#?\d+$/.test(filtro);
+  const opciones = banco.filter(f=>porNumero
+    ? f.numero===Number(filtro.replace('#',''))
+    : f.tema===$('tema').value && normalizar(f.datos[0]).includes(filtro))
+    .sort((a,b)=>a.numero-b.numero)
+    .map(f=>new Option(referencia(f)+' '+(f.imagen?'▣ ':'')+f.datos[0].replaceAll('**',''),f.id));
   $('cuenta').textContent='Preguntas encontradas · '+opciones.length;
   $('lista').replaceChildren(new Option('Nueva pregunta',''),...opciones);
   $('lista').value = id ?? opciones[0]?.value ?? '';
@@ -82,9 +101,10 @@ function listar(id) {
 $('filtro').oninput=()=>listar();
 $('tema').onchange=()=>{$('filtro').value='';listar()};
 $('lista').onchange=elegir;
-$('nueva').onclick=()=>{listar('');$('texto').focus()};
-$('quitar').onclick=()=>{generacion++;foto=null;fuente='';mostrar(null)};
+$('nueva').onclick=()=>{$('filtro').value='';listar('');$('texto').focus()};
+$('quitar').onclick=()=>{conFoto.checked=false;activar()};
 async function importar(blob, origen) {
+  cancelar();
   const turno=++generacion;
   $('guardar').disabled=true;
   try {
@@ -110,47 +130,101 @@ function enlaces(){
   $('cine').href='https://www.themoviedb.org/search?query='+q;
   $('anime').href='https://myanimelist.net/anime.php?q='+q;
 }
-$('termino').oninput=enlaces;
-enlaces();
-$('busqueda').onsubmit=async e=>{
-  e.preventDefault();
+let demora, previa = '', consulta = 0;
+const conFoto=$('conFoto');
+const destacado=()=>$('texto').value.match(/\*\*([^*]+)\*\*/)?.[1]?.trim() || '';
+function cancelar(){
+  clearTimeout(demora);
+  consulta++;
   $('resultados').replaceChildren();
-  $('mensaje').textContent='Buscando en Openverse…';
-  const boton=e.target.querySelector('button');
+  $('busqueda').querySelector('button').disabled=false;
+  $('guardar').disabled=false;
+}
+function activar(inicial=false){
+  generacion++;
+  cancelar();
+  const titulo=destacado();
+  previa=titulo;
+  $('termino').value=titulo;
+  enlaces();
+  $('zonaFoto').hidden=!conFoto.checked;
+  if(!inicial){foto=null;fuente='';mostrar(null)}
+  if(!conFoto.checked)return;
+  $('mensaje').textContent=foto?'Se conserva el enlace elegido.':'Destaca un título con ** o escribe una búsqueda.';
+  if(!foto && titulo) {
+    $('mensaje').textContent='Buscando «'+titulo+'»…';
+    $('guardar').disabled=true;
+    demora=setTimeout(()=>buscar(titulo),600);
+  }
+}
+conFoto.onchange=()=>activar();
+$('texto').oninput=()=>{
+  if(destacado()!==previa) activar();
+};
+$('termino').oninput=()=>{cancelar(); enlaces()};
+$('busqueda').onsubmit=e=>{e.preventDefault();buscar($('termino').value.trim())};
+
+async function buscar(texto){
+  cancelar();
+  if(!texto)return;
+  const turno=consulta;
+  const boton=$('busqueda').querySelector('button');
   boton.disabled=true;
+  $('guardar').disabled=true;
+  $('mensaje').textContent='Buscando «'+texto+'»…';
   try {
-    const r=await fetch('./buscar?q='+encodeURIComponent($('termino').value));
-    if(r.status===429){$('mensaje').textContent=(await r.json()).error;return}
-    if(!r.ok) throw Error();
+    const r=await fetch('./buscar?q='+encodeURIComponent(texto));
     const resultados=await r.json();
-    $('mensaje').textContent=resultados.length?'Elige una imagen y revisa su fuente.':'Sin resultados. Prueba otro término.';
+    if(turno!==consulta)return;
+    if(!r.ok || !resultados.length){
+      $('mensaje').textContent=resultados.error || 'Sin resultados. Prueba otra pista o desmarca Con imagen.';
+      return;
+    }
+    let seleccionada=false;
+    const opciones=[];
     for(const item of resultados){
       const bloque=document.createElement('div');
       const b=document.createElement('button');
       const img=new Image();
       img.alt=item.titulo || 'Imagen';
-      img.src='./foto/'+item.id;
+      img.referrerPolicy='no-referrer';
+      img.src=item.url;
       img.onerror=()=>{b.disabled=true;img.alt='No disponible'};
       b.append(img);
-      b.onclick=async()=>{
-        const turno=generacion;
-        try {
-          const r=await fetch(img.src);
-          if(!r.ok) throw Error();
-          const blob=await r.blob();
-          if(turno===generacion) importar(blob,item.licencia.toUpperCase()+' · '+item.fuente);
-        } catch { $('mensaje').textContent='No se pudo importar esta imagen.' }
-      };
+      function elegirEnlace(){
+        if(turno!==consulta || b.disabled)return;
+        seleccionada=true;
+        foto=item.url;
+        fuente=item.fuente;
+        mostrar(foto);
+        $('mensaje').textContent='Se guardará la URL. Puedes elegir otra miniatura.';
+        for(const otro of $('resultados').querySelectorAll('button'))otro.setAttribute('aria-pressed',String(otro===b));
+        $('guardar').disabled=false;
+      }
+      b.onclick=elegirEnlace;
       const a=document.createElement('a');
-      if(/^https?:\/\//.test(item.fuente)) a.href=item.fuente;
-      a.target='_blank';a.rel='noreferrer';a.textContent=item.licencia.toUpperCase()+' ↗';
+      if(/^https?:\/\//.test(item.origen)) a.href=item.origen;
+      a.target='_blank';a.rel='noreferrer';a.textContent=item.licencia+' ↗';
       bloque.append(b,a);$('resultados').append(bloque);
+      opciones.push({img,elegirEnlace});
     }
-  } catch { $('mensaje').textContent='No se pudo consultar Openverse. Puedes subir un archivo.' }
-  finally {boton.disabled=false}
-};
+    // Respetar el orden de relevancia y cualquier elección manual mientras cargan.
+    const limite=new Promise(resolve=>setTimeout(resolve,4500));
+    for(const {img,elegirEnlace} of opciones){
+      await Promise.race([img.decode().catch(()=>{}),limite]);
+      if(turno!==consulta || seleccionada)return;
+      if(img.naturalWidth){elegirEnlace();return}
+    }
+    $('mensaje').textContent='No se pudo cargar la vista previa. Elige otra imagen.';
+  } catch {
+    if(turno===consulta)$('mensaje').textContent='Error de conexión. Vuelve a buscar.';
+  } finally {
+    if(turno===consulta){boton.disabled=false;$('guardar').disabled=false}
+  }
+}
 $('editor').onsubmit=async e=>{
   e.preventDefault();
+  if(conFoto.checked && !foto){$('estado').textContent='Selecciona una imagen o desmarca Con imagen.';return}
   const ficha={id:$('lista').value,tema:$('tema').value,datos:campos.map(c=>c.value.trim()),foto,fuente};
   $('guardar').disabled=true;
   try {
@@ -160,7 +234,7 @@ $('editor').onsubmit=async e=>{
     banco=[guardada,...banco.filter(f=>f.id!==guardada.id)];
     $('filtro').value='';
     listar(guardada.id);
-    $('estado').textContent='Guardada. Entrará en el sorteo de la próxima ronda.';
+    $('estado').textContent=referencia(guardada)+' guardada. Entrará en el sorteo de la próxima ronda.';
   } catch { $('estado').textContent='No se pudo guardar. Comprueba el servidor local.' }
   finally { $('guardar').disabled=false }
 };

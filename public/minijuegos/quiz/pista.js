@@ -44,7 +44,16 @@ export function crearPista(contenedor, ficha, mezclar, listo) {
 
   if (ficha.imagen) {
     const imagen = new Image();
+    // Un enlace externo caído no puede bloquear una ronda.
+    imagen.referrerPolicy = 'no-referrer';
+    const fallo = () => {
+      clearTimeout(limite);
+      imagen.onload = imagen.onerror = null;
+      if (vista.isConnected) listo(false);
+    };
+    const limite = setTimeout(fallo, 4500);
     imagen.onload = () => {
+      clearTimeout(limite);
       if (!vista.isConnected) return;
       const escala = Math.min(560 / imagen.width, 320 / imagen.height);
       const w = imagen.width * escala;
@@ -53,7 +62,7 @@ export function crearPista(contenedor, ficha, mezclar, listo) {
       pintar(0);
       listo();
     };
-    imagen.onerror = () => { if (vista.isConnected) listo(false); };
+    imagen.onerror = fallo;
     imagen.src = new URL(ficha.imagen, import.meta.url).href;
   } else {
     pincel.font = '265px "Segoe UI Emoji", sans-serif';
