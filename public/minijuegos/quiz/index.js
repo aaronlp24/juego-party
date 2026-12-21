@@ -1,4 +1,7 @@
-﻿import { preguntas } from './preguntas.js';
+import { crearMazo, progresivas } from './formatos.js';
+import { crearPista } from './pista.js';
+import { estaSilenciado } from '../../tele/sonido.js';
+import { preguntas } from './preguntas.js';
 
 const colores = ['#d33860', '#2865cd', '#a75808', '#087e72'];
 const letras = 'ABCD';
@@ -15,7 +18,7 @@ function mezclar(lista) {
 export default {
   nombre: 'Quiz Party',
   autor: 'Aaron',
-  instrucciones: 'Vota un tema y responde 5 preguntas desde el móvil. ¡20 puntos por acierto!',
+  instrucciones: 'Vota un tema y responde 5 preguntas desde el móvil. ¡Hasta 20 puntos por acierto!',
   jugadores: { min: 1, max: 8 },
   equipos: 'si',
 
@@ -25,13 +28,15 @@ export default {
     this.marcador = Object.fromEntries(jugadores.map(j => [j.id, 0]));
     this.fin = false;
     this.numero = 0;
+    this.ficha = null;
+    this.pintar = null;
     this.temas = Object.keys(preguntas);
 
     // Solo se inserta la estructura fija. Los textos se rellenan por separado.
     ctx.contenedor.innerHTML = `
       <style>
         .quiz {height:100%; display:grid; align-content:center; justify-items:center;
-          gap:4vh; text-align:center; color:white; background:radial-gradient(ellipse at top,#49278a,#111330 85%)}
+          gap:2vh; padding-top:5vh; text-align:center; color:white; background:radial-gradient(ellipse at top,#49278a,#111330 85%)}
         .quiz h2 {max-width:90vw; margin:0; font-size:min(5.7vh,5vw); line-height:1.15; text-wrap:balance}
         .quiz section {width:86vw; display:grid; grid-template-columns:1fr 1fr; gap:2vh}
         .quiz article {display:flex; align-items:center; gap:2vh; padding:2vh; min-height:12vh;
@@ -40,18 +45,26 @@ export default {
         .quiz b {background:#0004; padding:1vh 1.6vh; border-radius:1.4vh}
         .quiz footer {font-size:min(3.3vh,3vw); font-weight:800; color:#ffe78c}
         .quiz .correcta {outline:.6vh solid #92ffbf}
+      .quiz aside {font-size:min(12vh,12vw); line-height:1.4}
+        .quiz aside:empty {display:none}
+        .quiz canvas {display:block; width:min(48vh,80vw); background:#eeeaff; border-radius:2vh}
+        .quiz section:empty {display:none}
+        .quiz:has(canvas) h2 {font-size:min(4.5vh,4.6vw)}
+        .quiz:has(canvas) article {min-height:10vh; padding:1vh 2vh; font-size:min(3.5vh,3vw)}
       </style>
-      <div class="quiz"><h2></h2><section></section><footer></footer></div>`;
+      <div class="quiz"><h2></h2><aside></aside><section></section><footer></footer></div>`;
     this.panel = ctx.contenedor.querySelector('.quiz');
     this.mostrar('¿Qué tema jugamos?', this.temas, 10);
   },
 
   mostrar(titulo, opciones, segundos) {
     this.respuestas = new Map();
+    this.premios = new Map();
+    this.totalOpciones = opciones.length;
     this.abierta = true;
     const votacion = this.numero === 0;
     const mensaje = votacion ? 'Vota un tema' : `${this.tema} · ${this.numero}/5`;
-    this.ctx.mensaje(mensaje);
+    this.ctx.mensaje(votacion ? mensaje : mensaje + " · " + this.ficha.tipo);
     this.panel.querySelector('h2').textContent = titulo;
     const rejilla = this.panel.querySelector('section');
     rejilla.replaceChildren();
@@ -64,24 +77,33 @@ export default {
       rejilla.append(tarjeta);
     });
     this.estado = this.panel.querySelector('footer');
-    this.actualizarContador();
     this.reloj = this.ctx.cuentaAtras(segundos, () => this.cerrar());
+    this.actualizarContador();
     this.ctx.mandarPantalla('todos', {
       tipo: 'botones', titulo: mensaje,
       opciones: opciones.map((texto, i) => ({ texto: votacion ? texto : letras[i], color: colores[i] })),
     });
   },
 
+  valor() {
+    if (!progresivas.includes(this.ficha?.tipo)) return 20;
+    const restante = this.reloj.restante();
+    return restante > 10 ? 20 : restante > 5 ? 15 : 10;
+  },
+
   actualizarContador() {
-    this.estado.textContent = `${this.numero ? 'Respuestas' : 'Votos'} · ${this.respuestas.size} de ${this.jugadoresActivos.length}`;
+    this.valorVisible = this.valor();
+    this.estado.textContent = `${this.numero ? 'Respuestas' : 'Votos'} · ${this.respuestas.size} de ${this.jugadoresActivos.length}` +
+      (this.numero ? '   •   +' + this.valorVisible + ' puntos' : '');
   },
 
   alRecibirInput(id, datos) {
     if (!this.abierta || !this.reloj.restante() || datos?.accion !== 'boton') return;
     if (!Object.hasOwn(this.marcador, id) || this.respuestas.has(id)) return;
     const i = datos.indice;
-    if (!Number.isInteger(i) || i < 0 || i > 3) return;
+    if (!Number.isInteger(i) || i < 0 || i >= this.totalOpciones) return;
     this.respuestas.set(id, i);
+    this.premios.set(id, this.valor());
     this.actualizarContador();
     this.ctx.mandarPantalla(id, { tipo: 'espera', emoji: '✅', texto: this.numero ? 'Respuesta ' + letras[i] : this.temas[i] });
     if (this.respuestas.size === this.jugadoresActivos.length) this.cerrar();
@@ -95,13 +117,15 @@ export default {
       const votos = this.temas.map(() => 0);
       for (const i of this.respuestas.values()) votos[i]++;
       this.tema = mezclar(this.temas.filter((_, i) => votos[i] === Math.max(...votos)))[0];
-      this.mazo = mezclar(preguntas[this.tema]);
+      this.mazo = crearMazo(preguntas[this.tema], this.tema, mezclar, !estaSilenciado() && !!window.Howl);
       this.estado.textContent = '¡Jugamos a ' + this.tema + '!';
       this.ctx.mandarPantalla('todos', { tipo: 'espera', texto: this.tema });
       this.ctx.esperar(1800, () => this.siguiente());
       return;
     }
 
+    this.pintar?.(1);
+    if (this.ficha.tipo === 'Memoria') this.panel.querySelector('aside').textContent = this.ficha.pista;
     const tarjetas = this.panel.querySelectorAll('article');
     tarjetas.forEach((tarjeta, i) => {
       if (i === this.correcta) tarjeta.classList.add('correcta');
@@ -111,12 +135,12 @@ export default {
     for (const { id } of this.jugadoresActivos) {
       const acierto = this.respuestas.get(id) === this.correcta;
       if (acierto) {
-        this.marcador[id] += 20;
+        this.marcador[id] += this.premios.get(id);
         aciertos++;
       }
       this.ctx.mandarPantalla(id, {
         tipo: 'espera', emoji: acierto ? '🎉' : '💡',
-        texto: acierto ? '¡Bien! +20' : 'Correcta: ' + this.solucion,
+        texto: acierto ? '¡Bien! +' + this.premios.get(id) : 'Correcta: ' + this.solucion,
       });
     }
     this.estado.textContent = `Correcta · ${letras[this.correcta]} · ${aciertos} de ${this.jugadoresActivos.length} han acertado`;
@@ -129,19 +153,60 @@ export default {
 
   siguiente() {
     this.numero++;
-    const [titulo, ...opciones] = this.mazo.pop();
+    this.ficha = this.mazo.pop();
+    const ficha = this.ficha;
+    const pista = this.panel.querySelector('aside');
+    this.panel.querySelector('section').replaceChildren();
+    this.estado.textContent = '';
+    this.panel.querySelector('h2').textContent = '';
+    this.pintar = crearPista(pista, ficha, mezclar, (ok = true) => {
+      if (!ok) {
+        this.ficha = { tipo: 'Clásica', datos: preguntas[this.tema][0] };
+        pista.replaceChildren();
+      }
+      if (ficha.tipo === 'Memoria') {
+        this.ctx.mensaje('Memoria');
+        this.panel.querySelector('h2').textContent = 'Recuerda el orden';
+        this.ctx.mandarPantalla('todos', { tipo: 'espera', texto: '¡Fíjate en la tele!' });
+        this.reloj = this.ctx.cuentaAtras(4, () => {
+          pista.replaceChildren();
+          this.preguntar();
+        });
+      } else {
+        this.preguntar();
+      }
+    });
+  },
+
+  preguntar() {
+    const [titulo, ...opciones] = this.ficha.datos;
     this.solucion = opciones[0];
     const mezcla = mezclar(opciones);
     this.correcta = mezcla.indexOf(this.solucion);
-    this.mostrar(titulo, mezcla, 15);
+    this.mostrar(titulo, mezcla, opciones.length === 2 ? 8 : 15);
+    const ficha = this.ficha;
+    if (ficha.tipo === 'Audio') {
+      for (const inicio of [500, 5500, 10500]) {
+        for (let i = 0; i < ficha.cantidad; i++) {
+          this.ctx.esperar(inicio + i * 520, () => {
+            if (this.abierta && this.ficha === ficha) this.ctx.sonido('tic');
+          });
+        }
+      }
+    }
   },
 
-  actualizar() {},
+  actualizar() {
+    if (!this.abierta || !progresivas.includes(this.ficha?.tipo)) return;
+    this.pintar(1 - this.reloj.restante() / 15);
+    if (this.valorVisible !== this.valor()) this.actualizarContador();
+  },
   haTerminado() { return this.fin; },
   puntos() { return this.marcador; },
   limpiar() {
     this.reloj?.parar();
     this.abierta = false;
+    this.pintar = null;
     this.ctx = this.panel = this.estado = null;
   },
 };
