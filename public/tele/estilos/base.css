@@ -163,6 +163,8 @@ body[data-fase="JUGANDO"] .version { display: none; }
   animation: entrar .32s ease-out;
 }
 .nombre { min-width: 0; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+/* 👑 El jefe: configura y empieza desde el móvil (main.js le quita el hidden) */
+.corona { flex: none; margin-left: auto; font-size: 2.6rem; filter: drop-shadow(0 .25rem 0 var(--tinta)); animation: entrar .4s ease-out; }
 .bola {
   width: 4rem;
   height: 4rem;

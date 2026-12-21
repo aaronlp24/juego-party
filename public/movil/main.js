@@ -19,6 +19,9 @@ import { AVATARES, avatarDe, rutaAvatar, avatarAlAzar } from '/comun/avatares.js
 //          // ...crea tus elementos dentro de "contenedor"...
 //          return { destruir() { /* quita intervalos, listeners... */ } };
 //        }
+//      (opcional) si además devuelve actualizar(pantalla), cuando llega otra
+//      pantalla del MISMO tipo se llama a actualizar en vez de crearlo de nuevo
+//      (así no parpadea ni pierde el scroll; lo usa el mando "sala").
 //   2. Impórtalo aquí arriba:   import miMando from './mandos/mi-mando.js';
 //   3. Añádelo al objeto MANDOS: { espera, botones, ..., miMando }
 //   4. Apúntalo en la tabla de mandos de CLAUDE.md (¡avisa al grupo!).
@@ -27,8 +30,9 @@ import botones from './mandos/botones.js';
 import texto from './mandos/texto.js';
 import joystick from './mandos/joystick.js';
 import dibujo from './mandos/dibujo.js';
+import sala from './mandos/sala.js';
 
-const MANDOS = { espera, botones, texto, joystick, dibujo };
+const MANDOS = { espera, botones, texto, joystick, dibujo, sala };
 
 // ---------- Elementos de la página ----------
 const vistaEntrar = document.getElementById('vista-entrar');
@@ -353,6 +357,15 @@ function quitarMando() {
 }
 
 function mostrarPantalla(pantalla) {
+  // Mismo tipo que el que hay y el mando sabe actualizarse: no lo recreamos
+  if (mandoActual && typeof mandoActual.actualizar === 'function' && pantalla?.tipo === zonaMando.dataset.tipo) {
+    try {
+      mandoActual.actualizar(pantalla);
+      return;
+    } catch (e) {
+      console.error('Error al actualizar el mando "' + pantalla.tipo + '":', e);
+    }
+  }
   quitarMando();
 
   let datos = pantalla && typeof pantalla === 'object' ? pantalla : { tipo: 'espera' };

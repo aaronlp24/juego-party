@@ -42,6 +42,13 @@
    - **Qué minijuegos entran** (todos o solo algunos).
 5. Pulsad **¡Empezar!** Solo salen los minijuegos que encajan con el número de jugadores y el modo.
 
+**👑 El jefe lo hace todo desde el móvil.** El primero que entra en la sala es el **jefe** (sale con 👑 en la tele; si se va, pasa al siguiente). En su móvil tiene:
+- todo lo de ⚙️ Configurar, con las pestañas **🎲 Partida** y **🧩 Minijuegos**;
+- el botón **▶️ ¡Empezar!**;
+- después, **«✅ ¡Listos!»** (y «🔀 Mezclar») al hacer los equipos, y **«🏠 Volver a la sala»** en el podio.
+
+Así se juega una partida entera sin tocar el ordenador. Los demás móviles esperan, y lo que cambia el jefe sale en la tele al momento.
+
 **¿Qué versión tiene el servidor?** Arriba a la izquierda de la tele sale, muy pequeñito, algo como `v·e57a7b · 21/12 23:17`: una huella del código y cuándo arrancó el servidor. El mismo código da el mismo número en cualquier PC: si en tu PC (con lo último de `main`) y en el servidor de Jan sale igual, el servidor ya está al día.
 
 **Probar sin móviles:** abre varias pestañas en `http://localhost:3000` y cada una hará de jugador.
