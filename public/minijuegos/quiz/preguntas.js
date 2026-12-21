@@ -42,4 +42,14 @@ export const preguntas = {
     ['¿Qué acontecimiento ocurrió antes en España?', 'Referéndum de la Constitución de 1978', 'Entrada en la OTAN', 'Golpe del 23F', 'Entrada en la CEE'],
     ['¿Qué isla balear queda más al norte?', 'Menorca', 'Mallorca', 'Ibiza', 'Formentera'],
   ],
+  Videojuegos: [
+    ['En **The Legend of Zelda: Ocarina of Time**, ¿quién le regala a Link su primera ocarina?', 'Saria', 'Zelda', 'Malon', 'Navi'],
+    ['En **Pokémon Rojo y Azul**, ¿quién es el primer líder de gimnasio?', 'Brock', 'Misty', 'Lt. Surge', 'Erika'],
+    ['En **Minecraft**, ¿qué criatura se acerca en silencio y explota?', 'Creeper', 'Enderman', 'Zombi', 'Esqueleto'],
+    ['En **The Last of Us**, ¿cómo se llama la chica a la que acompaña Joel?', 'Ellie', 'Tess', 'Riley', 'Abby'],
+    ['¿Cómo se llama el protagonista de **Grand Theft Auto: San Andreas**?', 'Carl Johnson', 'Tommy Vercetti', 'Niko Bellic', 'Claude'],
+    ['¿Qué compañía creó a **Sonic**?', 'Sega', 'Nintendo', 'Capcom', 'Konami'],
+    ['En **Portal**, ¿cómo se llama la inteligencia artificial que pone a prueba a Chell?', 'GLaDOS', 'SHODAN', 'Cortana', 'HAL 9000'],
+    ['En **Street Fighter II**, ¿quién lanza el Hadouken además de Ken?', 'Ryu', 'Guile', 'Chun-Li', 'Blanka'],
+  ],
 };

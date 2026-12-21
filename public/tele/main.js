@@ -16,6 +16,7 @@
 
 import { COLORES } from '/comun/colores.js';
 import { rutaAvatar } from '/comun/avatares.js';
+import { crearDesplegable } from '/comun/desplegable.js';
 import {
   cargarConfig, guardarConfig, infoMinijuego, motivoNoCompatible,
   textoJugadores, textoEquipos, resumenConfig, pintarConfigurador, cambioValido, OPCIONES_RONDAS,
@@ -571,16 +572,19 @@ $('boton-config-listo').addEventListener('click', () => {
   pintarJugadores();
 });
 
+// Desplegable del modo pruebas (con el estilo del juego, en vez de <select>)
+const desplegableMinijuego = crearDesplegable($('select-minijuego'), { nombre: 'Minijuego para probar' });
+
 function pintarModoPruebas() {
-  // Desplegable con los minijuegos que han cargado bien
-  const select = $('select-minijuego');
-  select.replaceChildren();
-  for (const { carpeta, modulo } of minijuegosValidos) {
-    const opcion = document.createElement('option');
-    opcion.value = carpeta;
-    opcion.textContent = `${modulo.nombre || carpeta} (${carpeta})`;
-    select.appendChild(opcion);
-  }
+  // Desplegable con los minijuegos que han cargado bien (con su icono)
+  const opciones = minijuegosValidos.map(({ carpeta, modulo, icono }) => ({
+    valor: carpeta,
+    texto: modulo.nombre || carpeta,
+    icono: icono || undefined,
+    extra: icono ? '' : '❓',
+  }));
+  const anterior = desplegableMinijuego.valor;
+  desplegableMinijuego.poner(opciones, opciones.some((o) => o.valor === anterior) ? anterior : undefined);
 
   // Lista de los que han fallado, con su error
   const rotos = $('lista-rotos');
@@ -679,7 +683,7 @@ async function pintarQr() {
 $('boton-empezar').addEventListener('click', () => empezarPartida(false));
 
 $('boton-probar').addEventListener('click', () => {
-  const carpeta = $('select-minijuego').value;
+  const carpeta = desplegableMinijuego.valor;
   if (carpeta) empezarPartida(true, carpeta);
 });
 

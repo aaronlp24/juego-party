@@ -244,6 +244,7 @@ Para que todo el juego parezca hecho por la misma persona. Si un pull request no
 3. **🔘 Botones y tarjetas como los del juego.**
    - En la tele, usad las clases que ya hay: `boton`, `boton-principal`, `boton-pequeno` y `tarjeta`.
    - Si hacéis los vuestros: borde gordo azul oscuro, esquinas redondeadas y relieve abajo.
+   - **Nada de `<select>`:** la lista que abre la pinta el navegador y queda fea. Usad `crearDesplegable()` de `public/comun/desplegable.js` (con `/comun/estilos/desplegable.css`): funciona igual, pero con nuestro estilo.
 4. **🚫 Nada de alertas del navegador** (`alert`, `confirm`, `prompt`): quedan feísimas. En su lugar:
    - un aviso del juego;
    - un botón **«↩️ Deshacer»**;

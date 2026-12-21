@@ -11,8 +11,11 @@ const puerto = 39473;
 const host = '127.0.0.1:' + puerto;
 const carpeta = new URL('../public/minijuegos/quiz/', import.meta.url);
 const archivo = new URL('personalizadas.json', carpeta);
-// Las 32 preguntas originales tienen un número reservado. Las demás lo guardan en JSON.
-const primera = { Anime: 1, Películas: 9, 'Cultura general': 17, España: 25 };
+// Las preguntas originales (las de preguntas.js) tienen un número reservado. Las demás lo guardan en JSON.
+// Videojuegos llegó después: sus 8 originales van de la 140 a la 147.
+const primera = { Anime: 1, Películas: 9, 'Cultura general': 17, España: 25, Videojuegos: 140 };
+// La siguiente pregunta nueva va detrás de la última que ya tenga número (también las originales)
+const ultimaOriginal = Math.max(...Object.entries(preguntas).map(([tema, lista]) => primera[tema] + lista.length - 1));
 // Lo que se edita se guarda en datos/quiz.json (fuera de git). personalizadas.json son las
 // que ya venían en el proyecto. Si una pregunta está en los dos, manda la de datos/.
 const editadas = () => leerDatos('quiz.json', []);
@@ -29,7 +32,7 @@ app.get('/', (_, res) => res.sendFile(fileURLToPath(new URL('panel.html', import
 app.use('/imagenes', express.static(fileURLToPath(new URL('imagenes/', carpeta))));
 // Estilos del juego (letras, colores, cielo) para cuando el editor se abre solo, sin el juego
 const publico = new URL('../public/', import.meta.url);
-app.use('/comun/estilos', express.static(fileURLToPath(new URL('comun/estilos/', publico))));
+app.use('/comun', express.static(fileURLToPath(new URL('comun/', publico)))); // estilos y el desplegable
 app.use('/tele/estilos', express.static(fileURLToPath(new URL('tele/estilos/', publico))));
 app.use('/datos', express.static(fileURLToPath(CARPETA_DATOS)));
 app.get('/banco', (_, res) => {
@@ -121,7 +124,7 @@ app.post('/guardar', (req,res) => {
   if (id && !base && anterior?.tema !== tema) return error('Pregunta desconocida.');
   const numero = anterior?.numero ?? (base
     ? primera[tema] + Number(id.split('-').pop())
-    : Math.max(32, ...lista.map(p => p.numero || 0)) + 1);
+    : Math.max(ultimaOriginal, ...lista.map(p => p.numero || 0)) + 1);
   const ficha = {id:id || randomUUID(), numero, tema, datos:datos.map(s => s.trim())};
   if (foto === 'mantener') {
     ficha.imagen = anterior?.imagen;

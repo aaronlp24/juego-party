@@ -4,8 +4,8 @@ import { imagenDe, prepararImagenes } from './imagenes.js';
 import { estaSilenciado } from '../../tele/sonido.js';
 import { preguntas } from './preguntas.js';
 
-const colores = ['#d33860', '#2865cd', '#a75808', '#087e72'];
-const letras = 'ABCD';
+const colores = ['#d33860', '#2865cd', '#a75808', '#087e72', '#6d3fc4']; // el 5.º solo en la votación de temas
+const letras = 'ABCDE';
 
 function mezclar(lista) {
   const copia = [...lista];
@@ -77,6 +77,7 @@ export default {
         .quiz b {background:#0004; padding:1vh 1.6vh; border-radius:1.4vh}
         .quiz footer {font-size:min(3.3vh,3vw); font-weight:800; color:#ffe78c}
         .quiz .correcta {outline:.6vh solid #92ffbf}
+        .quiz article:last-child:nth-child(odd) {grid-column:1 / -1; justify-self:center; width:calc(50% - 1vh)}
       .quiz aside {font-size:min(11vh,10vw); line-height:1.4}
         .quiz aside:empty {display:none}
         .quiz canvas {display:block; width:min(48vh,80vw); background:#eeeaff; border-radius:2vh}

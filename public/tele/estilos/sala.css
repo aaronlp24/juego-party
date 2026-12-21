@@ -125,7 +125,7 @@
 .modo-pruebas[open] { background: white; z-index: 1; box-shadow: var(--relieve); }
 .modo-pruebas summary { cursor: pointer; }
 .modo-pruebas-fila { display: flex; align-items: center; gap: 1rem; margin: 1rem 0; }
-.modo-pruebas select { font: inherit; border-radius: 1rem; padding: .7rem; max-width: 48vw; }
+.modo-pruebas .desplegable { min-width: 15em; max-width: 48vw; }
 .etiqueta-pequena { margin: 1rem 0; }
 .lista-rotos { color: #b31c45; max-height: 25vh; overflow: auto; }
 
