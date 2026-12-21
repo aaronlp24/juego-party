@@ -18,17 +18,17 @@
 }
 .escalon-1 { animation-delay: .6s; }
 .escalon-2 { animation-delay: .3s; }
-.medalla { font-size: 8rem; line-height: 1; }
+.medalla { font-size: 6rem; line-height: 1; }
 .avatar-podio {
-  width: 12vh;
-  height: 12vh;
+  width: 10vh;
+  height: 10vh;
   margin: 1vh 0;
   border-radius: 50%;
   object-fit: cover;
   border: 0.7vh solid var(--color);
   box-shadow: 0 0 3vh var(--color);
 }
-.escalon-1 .avatar-podio { width: 15vh; height: 15vh; }
+.escalon-1 .avatar-podio { width: 12.5vh; height: 12.5vh; }
 .nombre-podio {
   font: 400 4.5rem var(--titulo);
   max-width: 100%;
@@ -51,9 +51,9 @@
   font: 400 8rem var(--titulo);
   box-shadow: inset 0 1rem #fff6, 0 .5rem var(--tinta);
 }
-.escalon-1 .bloque { height: 28rem; }
-.escalon-2 .bloque { height: 21rem; }
-.escalon-3 .bloque { height: 14rem; }
+.escalon-1 .bloque { height: 22rem; }
+.escalon-2 .bloque { height: 16rem; }
+.escalon-3 .bloque { height: 11rem; }
 
 /* Del 4º para abajo */
 .resto-podio {
@@ -73,11 +73,11 @@
   display: flex;
   align-items: center;
   gap: 1vh;
-  padding: 0.8vh 2vh;
+  padding: 0.6vh 1.6vh;
   border: .3rem solid var(--tinta);
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.25);
-  font-size: 2.5rem;
+  font-size: 2.2rem;
   font-weight: 1000;
   text-align: left;
   animation: entrar .32s ease-out;

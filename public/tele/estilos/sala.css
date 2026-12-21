@@ -3,14 +3,14 @@
    Título, código de sala con QR, lista de jugadores, botones de
    abajo y el modo pruebas.
    ============================================================= */
-.fase[data-fase="SALA_ESPERA"] { gap: 1.45rem; padding-block: 2rem 9rem; }
+.fase[data-fase="SALA_ESPERA"] { gap: 1.45rem; padding-block: 2rem 3.5rem; }
 .titulo-juego { --letra: 10.6rem; }
 .sala-columnas {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 3.6rem;
   width: min(100%, 136rem);
-  margin: 1rem 0 1.85rem;
+  margin: 0 0 1rem;
 }
 .sala-columnas .tarjeta {
   display: flex;

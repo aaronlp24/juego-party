@@ -14,7 +14,7 @@
   font-variant-numeric: tabular-nums;
 }
 .tabla-resultados th { color: #475f80; font-size: 2.35rem; font-weight: 700; opacity: 0.7; padding: .8rem; }
-.tabla-resultados td { padding: .75rem 1.4rem; font-weight: 800; }
+.tabla-resultados td { padding: .55rem 1.4rem; font-weight: 800; }
 .tabla-resultados tbody tr { animation: entrar .35s ease-out backwards; }
 .tabla-resultados tr:nth-child(odd) { background: #edf5ff; }
 .tabla-resultados td:first-child { border-radius: 1.4rem 0 0 1.4rem; }
