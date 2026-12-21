@@ -71,6 +71,7 @@ Todos los minijuegos del juego, explicados. **Si haces uno, añade aquí su fich
 | 🛒 [Carrito de supermercado](#-carrito-de-supermercado) | Ian | 2–8 | Individual | Joystick | 55 s |
 | ⚖️ [No lo sueltes](#️-no-lo-sueltes) | Ian | 2–8 | Individual | Inclinar el móvil | 45 s |
 | 🪢 [Tirar la cuerda](#-tirar-la-cuerda) | Aaron | 2–8 | Solo equipos (2, 3 o 4) | Un botón | Hasta 30 s |
+| 🏗️ [Construid la torre](#️-construid-la-torre) | Aaron | 1–8 | Individual o equipos (2, 3 o 4) | Un botón (por turnos) | 60 s |
 
 > En **modo equipos** también salen los minijuegos individuales: cada equipo gana la **media** de lo que hacen sus jugadores.
 
@@ -104,6 +105,17 @@ Cada equipo tira de su cuerda y en el centro hay un nudo. Con 2 equipos es el ti
 - **Justo para todos:** cuenta lo rápido que pulsáis **de media**, no cuántos sois. Un equipo de 3 no gana a uno de 2 solo por ser más.
 - **Puntos:** el equipo que gana se lleva 100; el 2º, 40, y el 3º, 20. Si se acaba el tiempo con los equipos igualados, es empate y los primeros se llevan 50.
 - **Se acaba:** cuando un equipo arrastra el nudo hasta **su raya** o a los 30 segundos (entonces gana el que lo tenga más cerca).
+### 🏗️ Construid la torre
+*Hecho por Aaron · 1 a 8 jugadores · individual o por equipos (2, 3 o 4) · `construir-torre`*
+
+Cada equipo (o cada jugador, en individual) construye su torre en su trozo de pantalla. Arriba, una grúa mueve el bloque de lado a lado.
+
+- **Cómo se juega:** por **turnos**: al que le toca le sale **"⬇️ ¡SUELTA!"** en el móvil (los demás ven de quién es el turno). Pulsa cuando el bloque esté justo encima de la torre.
+- **Ojo con lo que sobresale:** se corta y se cae, y la torre se va estrechando. Si lo clavas: **¡Perfecto!** y no pierdes nada.
+- **Vidas:** si el bloque no toca la torre, pierdes una ❤️. Con 3 fallos, vuestra torre se acaba. Si no pulsas en 5 segundos, se suelta solo.
+- **Cada vez más difícil:** cuanto más alta la torre, más rápido se mueve la grúa.
+- **Puntos:** la torre más alta se lleva 100, y las demás, en proporción (la mitad de pisos, 50).
+- **Se acaba:** a los 60 segundos o cuando todas las torres se quedan sin vidas.
 
 ### 📐 Plantillas (ejemplos para copiar)
 No son juegos de verdad: son ejemplos cortos y muy comentados para empezar el tuyo. Cuando haya bastantes minijuegos, se quitarán de la partida.
