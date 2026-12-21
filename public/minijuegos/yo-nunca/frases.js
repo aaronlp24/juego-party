@@ -4,6 +4,8 @@
 //  Cada línea es el final de la frase "Yo nunca he…".
 //  ¡Añadid las vuestras! Copiad una línea, cambiad el texto y
 //  dejad la coma al final. Cada partida salen unas cuantas al azar.
+//  Cada línea tiene un número (su posición) que sale en el editor:
+//  las nuevas, AL FINAL (o mejor, desde ✏️ en ⚙️ Configurar).
 // =============================================================
 
 export const FRASES = [
