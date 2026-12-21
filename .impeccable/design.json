@@ -1,0 +1,425 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T19:41:07.436571+00:00",
+  "title": "Design System: Juego Party",
+  "extensions": {
+    "colorMeta": {
+      "frambuesa": {
+        "role": "primary",
+        "displayName": "Frambuesa",
+        "canonical": "#d81b5c",
+        "tonalRamp": [
+          "#381421",
+          "#7a0f34",
+          "#b1164b",
+          "#e32164",
+          "#ea578a",
+          "#f18eb0",
+          "#f7c0d3",
+          "#f8ecf0"
+        ]
+      },
+      "frambuesa-oscura": {
+        "role": "primary",
+        "displayName": "Frambuesa oscura",
+        "canonical": "#a8104a",
+        "tonalRamp": [
+          "#391322",
+          "#7e0c37",
+          "#b61150",
+          "#e91b6a",
+          "#ef538e",
+          "#f48bb3",
+          "#f9bed4",
+          "#f9ecf1"
+        ]
+      },
+      "nata": {
+        "role": "neutral",
+        "displayName": "Nata",
+        "canonical": "#fff8e6",
+        "tonalRamp": [
+          "#3d300f",
+          "#8a6300",
+          "#c78f00",
+          "#ffb905",
+          "#ffca42",
+          "#ffdb80",
+          "#ffebb8",
+          "#faf6eb"
+        ]
+      },
+      "regaliz": {
+        "role": "neutral",
+        "displayName": "Regaliz",
+        "canonical": "#4a0824",
+        "tonalRamp": [
+          "#391423",
+          "#7c0d3c",
+          "#b31357",
+          "#e71d73",
+          "#ed5595",
+          "#f38cb7",
+          "#f8bfd7",
+          "#f8ecf1"
+        ]
+      },
+      "regaliz-noche": {
+        "role": "neutral",
+        "displayName": "Regaliz noche",
+        "canonical": "#26040f",
+        "tonalRamp": [
+          "#391420",
+          "#7d0d31",
+          "#b41347",
+          "#e71d5e",
+          "#ed5486",
+          "#f38cad",
+          "#f8bed1",
+          "#f8ecf0"
+        ]
+      },
+      "limon": {
+        "role": "secondary",
+        "displayName": "Limón",
+        "canonical": "#ffcf1f",
+        "tonalRamp": [
+          "#3d330f",
+          "#8a6c00",
+          "#c79c00",
+          "#ffc905",
+          "#ffd742",
+          "#ffe480",
+          "#fff0b8",
+          "#faf7eb"
+        ]
+      },
+      "limon-sombra": {
+        "role": "secondary",
+        "displayName": "Limón sombra",
+        "canonical": "#b88400",
+        "tonalRamp": [
+          "#3d300f",
+          "#8a6300",
+          "#c78f00",
+          "#ffb805",
+          "#ffca42",
+          "#ffdb80",
+          "#ffebb8",
+          "#faf6eb"
+        ]
+      },
+      "menta": {
+        "role": "secondary",
+        "displayName": "Menta",
+        "canonical": "#2fd0c8",
+        "tonalRamp": [
+          "#183533",
+          "#19706c",
+          "#25a29c",
+          "#33d1c9",
+          "#65dcd6",
+          "#97e8e4",
+          "#c5f2f0",
+          "#edf7f7"
+        ]
+      },
+      "acido": {
+        "role": "tertiary",
+        "displayName": "Ácido",
+        "canonical": "#b6f03c",
+        "tonalRamp": [
+          "#2d3a13",
+          "#5a800a",
+          "#82b90e",
+          "#a8ed17",
+          "#bdf250",
+          "#d3f689",
+          "#e6fabd",
+          "#f5f9ec"
+        ]
+      },
+      "rosita": {
+        "role": "neutral",
+        "displayName": "Rosita",
+        "canonical": "#f7bdd0",
+        "tonalRamp": [
+          "#381420",
+          "#7b0f32",
+          "#b11649",
+          "#e42060",
+          "#eb5787",
+          "#f18dae",
+          "#f7bfd2",
+          "#f8ecf0"
+        ]
+      },
+      "borde-regaliz": {
+        "role": "neutral",
+        "displayName": "Borde regaliz",
+        "canonical": "#6e1a3e",
+        "tonalRamp": [
+          "#341824",
+          "#6f1a3f",
+          "#a1265b",
+          "#cf3577",
+          "#db6698",
+          "#e798ba",
+          "#f1c5d8",
+          "#f7eef2"
+        ]
+      },
+      "azucar": {
+        "role": "neutral",
+        "displayName": "Azúcar",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#454545",
+          "#636363",
+          "#828282",
+          "#a1a1a1",
+          "#bfbfbf",
+          "#dbdbdb",
+          "#f2f2f2"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Título del juego y nombre del minijuego."
+      },
+      "codigo": {
+        "displayName": "Código",
+        "purpose": "Código de sala."
+      },
+      "cuenta": {
+        "displayName": "Cuenta",
+        "purpose": "Cuenta atrás de la intro."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Títulos de fase."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Nombre de equipo, botón principal."
+      },
+      "body-large": {
+        "displayName": "Body large",
+        "purpose": "Instrucciones de la intro."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto general de la tele."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Etiquetas de panel."
+      },
+      "phone-display": {
+        "displayName": "Título móvil",
+        "purpose": "Título en la pantalla de entrar."
+      },
+      "phone-button": {
+        "displayName": "Botón móvil",
+        "purpose": "Texto de los botones de opción."
+      }
+    },
+    "shadows": [
+      {
+        "name": "tinta-doble",
+        "value": "0.45vh 0.45vh 0 #2fd0c8, 0.9vh 0.9vh 0 #4a0824",
+        "purpose": "text-shadow de los títulos grandes (segunda tinta mal impresa)."
+      },
+      {
+        "name": "grosor-principal",
+        "value": "0 0.8vh 0 #b88400, 0 1.6vh 2.6vh rgba(38,4,15,0.35)",
+        "purpose": "Canto del botón limón."
+      },
+      {
+        "name": "grosor-secundario",
+        "value": "0 0.5vh 0 rgba(74,8,36,0.35)",
+        "purpose": "Canto del botón nata."
+      },
+      {
+        "name": "grosor-movil",
+        "value": "inset 0 -8px 0 rgba(0,0,0,0.25)",
+        "purpose": "Base de los botones táctiles (-6px grande, -10px acción)."
+      },
+      {
+        "name": "brillo-chuche",
+        "value": "inset -0.35vh -0.45vh 0 rgba(0,0,0,0.22), 0 0.3vh 0.6vh rgba(38,4,15,0.3)",
+        "purpose": "Bolitas de jugador y palanca del joystick."
+      },
+      {
+        "name": "separacion",
+        "value": "0 0.6vh 1.6vh rgba(0,0,0,0.35)",
+        "purpose": "Etiquetas del HUD, avisos y botón de sonido."
+      }
+    ],
+    "motion": [
+      {
+        "name": "curva-salida",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Aparecer fases (0.45s), entrar filas, latido."
+      },
+      {
+        "name": "curva-rebote",
+        "value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "purpose": "Hover de botones (0.18s), chuches que caen (0.6s), desenvolver el nombre (0.7s)."
+      },
+      {
+        "name": "pulsar-movil",
+        "value": "transform 0.08s",
+        "purpose": "Respuesta táctil inmediata en el móvil."
+      },
+      {
+        "name": "reducir-movimiento",
+        "value": "prefers-reduced-motion: duraciones 0.01ms",
+        "purpose": "Ambas superficies."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "movil-horizontal",
+        "value": "(orientation: landscape)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "La única acción limón de la pantalla (¡Empezar!).",
+      "html": "<button class=\"ds-btn-principal\">¡Empezar!</button>",
+      "css": ".ds-btn-principal{font-family:'Bagel Fat One','Baloo 2',system-ui,sans-serif;font-weight:400;font-size:40px;padding:12px 48px 15px;border:none;border-radius:999px;color:#4a0824;background:linear-gradient(180deg,#ffe063 0%,#ffcf1f 55%,#f5b900 100%);box-shadow:0 7px 0 #b88400,0 14px 22px rgba(38,4,15,.35);cursor:pointer;transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s}.ds-btn-principal:hover{transform:translateY(-3px) scale(1.03)}.ds-btn-principal:active{transform:translateY(3px) scale(.98);box-shadow:0 3px 0 #b88400,0 5px 10px rgba(38,4,15,.3)}.ds-btn-principal:focus-visible{outline:4px solid #4a0824;outline-offset:4px}"
+    },
+    {
+      "name": "Botón secundario",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Acciones de apoyo en nata (Configurar, Pantalla completa).",
+      "html": "<button class=\"ds-btn-secundario\">⚙️ Configurar partida</button>",
+      "css": ".ds-btn-secundario{font-family:'Baloo 2',ui-rounded,system-ui,sans-serif;font-weight:800;font-size:22px;padding:10px 28px;border:none;border-radius:999px;color:#4a0824;background:#fff8e6;box-shadow:0 4px 0 rgba(74,8,36,.35);cursor:pointer;transition:transform .18s cubic-bezier(.34,1.56,.64,1)}.ds-btn-secundario:hover{transform:translateY(-3px) scale(1.03)}.ds-btn-secundario:active{transform:translateY(3px) scale(.98)}.ds-btn-secundario:focus-visible{outline:4px solid #fff8e6;outline-offset:4px}.ds-btn-secundario:disabled{background:transparent;color:rgba(255,248,230,.75);box-shadow:inset 0 0 0 3px rgba(255,248,230,.55);cursor:not-allowed;transform:none}"
+    },
+    {
+      "name": "Botón pequeño",
+      "kind": "button",
+      "refersTo": "button-small",
+      "description": "Acción menor en menta (mezclar equipos, todos/ninguno).",
+      "html": "<button class=\"ds-btn-pequeno\">🎲 Mezclar</button>",
+      "css": ".ds-btn-pequeno{font-family:'Baloo 2',ui-rounded,system-ui,sans-serif;font-weight:800;font-size:18px;padding:6px 20px;border:none;border-radius:999px;color:#4a0824;background:#2fd0c8;box-shadow:0 3px 0 rgba(74,8,36,.3);cursor:pointer;transition:transform .18s cubic-bezier(.34,1.56,.64,1)}.ds-btn-pequeno:hover{transform:translateY(-3px) scale(1.03)}.ds-btn-pequeno:active{transform:translateY(3px) scale(.98)}.ds-btn-pequeno:focus-visible{outline:4px solid #fff8e6;outline-offset:4px}"
+    },
+    {
+      "name": "Envoltorio",
+      "kind": "card",
+      "refersTo": "wrapper-panel",
+      "description": "Panel nata con el cierre sellado en zigzag arriba y abajo.",
+      "html": "<div class=\"ds-envoltorio\"><p class=\"ds-envoltorio-etiqueta\">Código de sala</p><p class=\"ds-envoltorio-codigo\">QRCR</p></div>",
+      "css": ".ds-envoltorio{padding:36px 32px;text-align:center;color:#4a0824;background-color:#fff8e6;background-image:repeating-linear-gradient(90deg,rgba(168,16,74,.22) 0 2px,transparent 2px 6px),repeating-linear-gradient(90deg,rgba(168,16,74,.22) 0 2px,transparent 2px 6px);background-size:100% 20px;background-position:top,bottom;background-repeat:no-repeat;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 51% repeat-x,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/16px 51% repeat-x;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 51% repeat-x,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/16px 51% repeat-x}.ds-envoltorio-etiqueta{margin:0 0 8px;font-family:'Baloo 2',ui-rounded,system-ui,sans-serif;font-weight:800;font-size:22px;color:#a8104a}.ds-envoltorio-codigo{margin:0;font-family:'Bagel Fat One','Baloo 2',system-ui,sans-serif;font-weight:400;font-size:110px;line-height:1.1;letter-spacing:.08em;color:#d81b5c;text-shadow:5px 5px 0 #2fd0c8}"
+    },
+    {
+      "name": "Chuche de jugador",
+      "kind": "chip",
+      "refersTo": "player-pill",
+      "description": "Cada jugador en el lobby: píldora blanca con el aro y la bolita de su color.",
+      "html": "<div class=\"ds-jugador\" style=\"--color:#3b82f6\"><span class=\"ds-bola\"></span><span>Lucía</span></div>",
+      "css": ".ds-jugador{display:inline-flex;align-items:center;gap:12px;padding:8px 18px 8px 10px;border-radius:999px;background:#fff;color:#4a0824;font-family:'Baloo 2',ui-rounded,system-ui,sans-serif;font-weight:800;font-size:28px;box-shadow:inset 0 0 0 3px var(--color,#d81b5c),0 4px 0 rgba(74,8,36,.18)}.ds-bola{flex:none;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.85) 0 14%,transparent 34%),var(--color);box-shadow:inset -3px -4px 0 rgba(0,0,0,.22),0 2px 5px rgba(38,4,15,.3)}"
+    },
+    {
+      "name": "Etiqueta del HUD",
+      "kind": "chip",
+      "refersTo": "hud-tag",
+      "description": "Mensaje y cuenta encima del minijuego; ácido en los últimos segundos.",
+      "html": "<span class=\"ds-hud\">¡Elige!</span> <span class=\"ds-hud ds-hud-urgente\">3</span>",
+      "css": ".ds-hud{display:inline-block;padding:5px 20px;border-radius:999px;background:#fff8e6;color:#4a0824;font-family:'Baloo 2',ui-rounded,system-ui,sans-serif;font-weight:800;font-size:24px;font-variant-numeric:tabular-nums;box-shadow:0 5px 13px rgba(0,0,0,.35)}.ds-hud-urgente{background:#b6f03c;box-shadow:0 0 0 4px #4a0824,0 5px 13px rgba(0,0,0,.35)}"
+    },
+    {
+      "name": "Segmento",
+      "kind": "chip",
+      "refersTo": "segment",
+      "description": "Elige-uno de la configuración; el elegido en frambuesa.",
+      "html": "<div class=\"ds-segmentos\"><button class=\"ds-segmento ds-elegido\">Individual</button><button class=\"ds-segmento\">Equipos</button></div>",
+      "css": ".ds-segmentos{display:flex;gap:8px;padding:16px;background:#fff8e6;border-radius:20px}.ds-segmento{font-family:'Baloo 2',ui-rounded,system-ui,sans-serif;font-weight:800;font-size:20px;padding:6px 20px;border:none;border-radius:999px;background:transparent;color:#4a0824;box-shadow:inset 0 0 0 2px rgba(74,8,36,.35);cursor:pointer;transition:transform .18s cubic-bezier(.34,1.56,.64,1)}.ds-segmento:hover{transform:translateY(-2px)}.ds-segmento:focus-visible{outline:4px solid #4a0824;outline-offset:4px}.ds-elegido{background:#d81b5c;color:#fff8e6;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}"
+    },
+    {
+      "name": "Botón de opción del móvil",
+      "kind": "button",
+      "refersTo": "phone-option",
+      "description": "Botón táctil enorme con el color inyectado por JS y brillo de chuche.",
+      "html": "<button class=\"ds-opcion\" style=\"background-color:#2ed573\">B</button>",
+      "css": ".ds-opcion{width:100%;min-height:140px;border:none;border-radius:22px;padding:10px;color:#fff;background-image:linear-gradient(180deg,rgba(255,255,255,.26) 0%,rgba(255,255,255,0) 45%);font-family:'Baloo 2',ui-rounded,system-ui,sans-serif;font-weight:800;font-size:2.2rem;line-height:1.1;text-shadow:0 2px 3px rgba(0,0,0,.55);box-shadow:inset 0 -8px 0 rgba(0,0,0,.25);cursor:pointer;transition:transform .08s}.ds-opcion:active{transform:scale(.97);outline:6px solid #fff8e6;outline-offset:-6px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}.ds-opcion:focus-visible{outline:3px solid #fff8e6;outline-offset:3px}"
+    },
+    {
+      "name": "Cabecera del móvil",
+      "kind": "nav",
+      "refersTo": "phone-button",
+      "description": "Nombre del jugador sobre su color, con rayas de azúcar y borde inferior dentado.",
+      "html": "<header class=\"ds-cabecera\" style=\"--mi-color:#ff4757\"><span class=\"ds-cabecera-nombre\">Aarón</span><button class=\"ds-salir\" aria-label=\"Salir\">✕</button></header>",
+      "css": ".ds-cabecera{display:flex;align-items:center;gap:10px;padding:8px 10px 16px 16px;background-color:var(--mi-color);background-image:repeating-linear-gradient(-55deg,rgba(255,255,255,.13) 0 14px,transparent 14px 28px);color:#fff;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 51% repeat-x,linear-gradient(#000 0 0) top/100% 51% no-repeat;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 51% repeat-x,linear-gradient(#000 0 0) top/100% 51% no-repeat}.ds-cabecera-nombre{flex:1;font-family:'Bagel Fat One','Baloo 2',system-ui,sans-serif;font-weight:400;font-size:1.6rem}.ds-salir{width:44px;height:44px;border:none;border-radius:50%;background:rgba(0,0,0,.25);color:inherit;font-family:'Baloo 2',ui-rounded,system-ui,sans-serif;font-weight:800;font-size:1.3rem;cursor:pointer}.ds-salir:focus-visible{outline:3px solid #fff8e6;outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "La bolsa de chuches del kiosko",
+    "overview": "Juego Party es la bolsa de golosinas del kiosko de la esquina que llevas a casa de un amigo. Cada superficie es un envoltorio impreso: fondo frambuesa con rayas diagonales de azúcar, paneles color nata con el cierre sellado en zigzag arriba y abajo, tinta de regaliz para leer y un título con la segunda tinta \"mal impresa\" en menta. Cada jugador es una chuche redonda y brillante de su color.\n\nSe lee desde el sofá antes que nada: letras gordas medidas en `vh`, mucho contraste y nada de texto fino. Mientras se juega un minijuego, el kiosko se apaga a un fondo liso de regaliz oscuro y el shell se reduce a etiquetitas de nata arriba, para que mande el juego. El móvil es un único envoltorio del color del jugador: cabecera con zigzag y botones enormes con brillo de chuche.\n\nRechaza el aspecto por defecto de los juegos party: degradados de cielo nocturno morado, tarjetas de cristal y brillos neón. También todo lo que parezca serio o corporativo.",
+    "keyCharacteristics": [
+      "Fondo frambuesa con rayas de azúcar a -55° y puntitos; liso y oscuro solo durante JUGANDO.",
+      "Paneles nata recortados con dientes de zigzag (máscara `conic-gradient`, diente de 2vh).",
+      "Títulos en Bagel Fat One con doble tinta desplazada (menta + regaliz).",
+      "Todo número con cifras tabulares.",
+      "Estados como marcas impresas: contorno sin tinta = desactivado, contorno a rayas + gris = desconectado."
+    ],
+    "rules": [
+      {
+        "name": "The One Lemon Rule",
+        "body": "El limón es solo la acción principal de la pantalla. Si en una pantalla hay dos cosas amarillas que se pueden pulsar, una sobra.",
+        "section": "colors"
+      },
+      {
+        "name": "The Acid Means New Rule",
+        "body": "El ácido solo marca un cambio que acaba de pasar (puntos nuevos, segundos urgentes); nunca decora algo estable.",
+        "section": "colors"
+      },
+      {
+        "name": "The Player Owns Their Color Rule",
+        "body": "Los colores de jugador solo identifican jugadores o equipos (aro de la chuche, bloque del podio, cabecera del móvil, sello del equipo); el tema nunca los usa como acento propio.",
+        "section": "colors"
+      },
+      {
+        "name": "The Misprint Rule",
+        "body": "Los títulos grandes en nata sobre frambuesa llevan la doble tinta (`0.45vh 0.45vh 0 menta, 0.9vh 0.9vh 0 regaliz`, o 3px/6px en el móvil). Es la firma del mundo: sombras sin difuminado, siempre en diagonal abajo-derecha, siempre menta y luego regaliz.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Todos los números usan `font-variant-numeric: tabular-nums` para que marcadores y cuentas no bailen.",
+        "section": "typography"
+      },
+      {
+        "name": "The Candy Edge Rule",
+        "body": "Los grosores sólidos son verticales (solo hacia abajo); el único desplazamiento diagonal sin difuminar es la doble tinta de los títulos.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** usar las variables de `:root` (`--frambuesa`, `--nata`, `--regaliz`, `--limon`, `--menta`, `--acido`) en vez de escribir colores nuevos.",
+      "**Do** envolver los bloques de contenido importantes en el envoltorio nata con dientes de `--diente` (2vh).",
+      "**Do** usar Bagel Fat One solo en títulos y números grandes, y Baloo 2 a 700–800 para todo lo demás.",
+      "**Do** medir la tele en `vh` y mantener el cuerpo en 2.6vh o más; en el móvil, botones de 72px o más y campos de 1.4rem o más.",
+      "**Do** marcar desactivado como envoltorio sin imprimir (solo contorno) y desconectado como gris + contorno a rayas.",
+      "**Do** dejar el fondo en regaliz noche liso durante JUGANDO y respetar `prefers-reduced-motion`.",
+      "**Do** usar emoji en el texto como hace el resto del juego (💤, 🥇, ⚙️)."
+    ],
+    "donts": [
+      "**Don't** volver a degradados de cielo nocturno morado, tarjetas de cristal ni brillos neón.",
+      "**Don't** poner más de una cosa limón que se pueda pulsar en la misma pantalla.",
+      "**Don't** usar el ácido para algo que no acabe de cambiar.",
+      "**Don't** usar los colores de jugador como acentos del tema.",
+      "**Don't** usar sombras difuminadas de colores ni desplazamientos diagonales fuera de la doble tinta de los títulos.",
+      "**Don't** pintar texto de Baloo por debajo de 600 de grosor."
+    ]
+  }
+}

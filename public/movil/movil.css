@@ -1,18 +1,64 @@
 /* =============================================================
    ESTILOS DEL MANDO DEL MÓVIL
    Pensado para jugar mirando la tele: botones ENORMES, sin scroll,
-   sin zoom, sin seleccionar texto. Fondo oscuro y colores vivos.
+   sin zoom, sin seleccionar texto.
+   Tema "kiosko de chuches" (igual que la tele): para entrar, fondo
+   frambuesa con rayas de azúcar; jugando, fondo de regaliz oscuro y
+   arriba una cabecera del color del jugador con el borde en zigzag,
+   como el cierre de una bolsita de chuches.
    ============================================================= */
 
+/* Fuentes (en public/comun/fuentes, funcionan sin internet) */
+@font-face {
+  font-family: 'Bagel Fat One';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/comun/fuentes/bagel-fat-one-400-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Bagel Fat One';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/comun/fuentes/bagel-fat-one-400-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Baloo 2';
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/comun/fuentes/baloo-2-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Baloo 2';
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/comun/fuentes/baloo-2-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF;
+}
+
 :root {
-  --fondo: #12121c;
-  --fondo-2: #1e1e2e;
-  --texto: #f5f5fa;
-  --texto-suave: #a0a0b8;
-  --error: #ff6b6b;
-  --mi-color: #8b5cf6;        /* main.js lo cambia por el color del jugador */
+  --fondo: #26040f;           /* regaliz oscuro: fondo mientras se juega */
+  --fondo-2: #4a0824;         /* paneles y botones de herramientas */
+  --borde: #6e1a3e;           /* contorno de campos y piezas */
+  --texto: #fff8e6;           /* nata */
+  --texto-suave: #f7bdd0;     /* rosita claro para textos secundarios */
+  --frambuesa: #d81b5c;       /* fondo de la pantalla de entrar */
+  --regaliz: #4a0824;
+  --limon: #ffcf1f;           /* botón principal (Entrar) */
+  --limon-sombra: #b88400;
+  --menta: #2fd0c8;
+  --error: #ffcf1f;
+  --mi-color: #d81b5c;        /* main.js lo cambia por el color del jugador */
   --mi-color-texto: #fff;     /* texto que se lee bien encima de --mi-color */
   --hueco: 12px;
+
+  --letra-titulo: 'Bagel Fat One', 'Baloo 2', system-ui, sans-serif;
+  --letra: 'Baloo 2', ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Brillo de chuche que se pone encima del color de los botones */
+  --brillo: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0) 45%);
 }
 
 * {
@@ -29,7 +75,10 @@ html, body {
   overscroll-behavior: none;      /* sin rebote ni "tirar para recargar" */
   background: var(--fondo);
   color: var(--texto);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--letra);
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
   /* Sin selección de texto ni menú de mantener pulsado */
   -webkit-user-select: none;
   user-select: none;
@@ -55,6 +104,12 @@ button {
   border: none;
   cursor: pointer;
 }
+button:focus-visible {
+  outline: 3px solid var(--texto);
+  outline-offset: 3px;
+}
+
+::selection { background: var(--limon); color: var(--regaliz); }
 
 .oculto {
   display: none !important;
@@ -79,19 +134,22 @@ button {
   min-height: 72px;
   padding: 16px;
   border-radius: 18px;
-  background: var(--mi-color);
+  background: var(--brillo), var(--mi-color);
   color: var(--mi-color-texto);
   font-size: 1.7rem;
   font-weight: 800;
-  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.25);
   transition: transform 0.08s;
 }
 .boton-grande:active {
-  transform: translateY(4px);
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+  transform: translateY(3px) scale(0.99);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25);
 }
+/* Desactivado = envoltorio sin imprimir: solo el contorno */
 .boton-grande:disabled {
-  opacity: 0.5;
+  background: transparent;
+  color: var(--texto-suave);
+  box-shadow: inset 0 0 0 3px var(--borde);
 }
 
 /* =============================================================
@@ -101,66 +159,99 @@ button {
   justify-content: center;
   align-items: center;
   overflow-y: auto; /* por si el teclado tapa algo en móviles pequeños */
+  background-color: var(--frambuesa);
+  background-image: repeating-linear-gradient(-55deg, rgba(255, 248, 230, 0.07) 0 28px, transparent 28px 56px);
 }
 
 .titulo-juego {
-  font-size: clamp(2.2rem, 10vw, 3.4rem);
-  font-weight: 900;
+  font-family: var(--letra-titulo);
+  font-size: clamp(2.4rem, 12vw, 3.6rem);
+  font-weight: 400;
+  line-height: 1;
   text-align: center;
-  margin: 0 20px 6px;
+  margin: 0 20px 10px;
+  /* segunda tinta desplazada, como un envoltorio mal impreso */
+  text-shadow: 3px 3px 0 var(--menta), 6px 6px 0 var(--regaliz);
 }
 
 .subtitulo {
-  color: var(--texto-suave);
+  color: var(--texto);
   text-align: center;
-  margin: 0 20px 24px;
+  margin: 0 20px 18px;
   font-size: 1.1rem;
 }
 
+/* El formulario es un envoltorio color nata con los bordes en zigzag */
 .form-entrar {
   width: min(92vw, 420px);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+  padding: 30px 20px 32px;
+  background-color: var(--texto);
+  color: var(--regaliz);
+  -webkit-mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 16px 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 16px 51% repeat-x;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 16px 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 16px 51% repeat-x;
 }
 
 .form-entrar label {
-  font-weight: 700;
-  color: var(--texto-suave);
-  margin-top: 6px;
+  font-weight: 800;
+  color: #a8104a;
+  margin-top: 4px;
 }
 
 .form-entrar input {
   width: 100%;
-  padding: 14px 16px;
+  padding: 12px 16px;
   border-radius: 14px;
-  border: 3px solid #34344a;
-  background: var(--fondo-2);
-  color: var(--texto);
+  border: 3px solid rgba(74, 8, 36, 0.3);
+  background: #ffffff;
+  color: var(--regaliz);
+  font-family: inherit;
   font-size: 1.6rem;    /* > 16px: así iOS no hace zoom al escribir */
-  font-weight: 700;
+  font-weight: 800;
   outline: none;
+  caret-color: var(--frambuesa);
 }
+.form-entrar input::placeholder { color: rgba(74, 8, 36, 0.6); }
 .form-entrar input:focus {
-  border-color: var(--mi-color);
+  border-color: var(--frambuesa);
 }
 
 .input-codigo {
   text-align: center;
   text-transform: uppercase;
   letter-spacing: 0.4em;
+  font-family: var(--letra-titulo) !important;
+  font-weight: 400 !important;
   font-size: 2.4rem !important;
   padding-left: 0.4em !important; /* compensa el letter-spacing para que quede centrado */
 }
 
+/* Antes de entrar aún no hay color de jugador: el botón es el amarillo limón */
 .form-entrar .boton-grande {
-  margin-top: 16px;
+  margin-top: 14px;
+  background: linear-gradient(180deg, #ffe063 0%, var(--limon) 55%, #f5b900 100%);
+  color: var(--regaliz);
+  font-family: var(--letra-titulo);
+  font-weight: 400;
+  box-shadow: 0 6px 0 var(--limon-sombra);
+}
+.form-entrar .boton-grande:active { box-shadow: 0 2px 0 var(--limon-sombra); }
+.form-entrar .boton-grande:disabled {
+  background: transparent;
+  color: rgba(74, 8, 36, 0.6);
+  box-shadow: inset 0 0 0 3px rgba(74, 8, 36, 0.3);
 }
 
 .error {
   min-height: 1.4em;
-  color: var(--error);
-  font-weight: 700;
+  color: #a8104a;
+  font-weight: 800;
   text-align: center;
   font-size: 1.1rem;
 }
@@ -182,16 +273,26 @@ button {
   padding:
     calc(8px + env(safe-area-inset-top))
     calc(10px + env(safe-area-inset-right))
-    8px
+    16px
     calc(16px + env(safe-area-inset-left));
-  background: var(--mi-color);
+  background-color: var(--mi-color);
+  background-image: repeating-linear-gradient(-55deg, rgba(255, 255, 255, 0.13) 0 14px, transparent 14px 28px);
   color: var(--mi-color-texto);
+  /* borde de abajo en zigzag, como el cierre de la bolsita */
+  -webkit-mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 16px 51% repeat-x,
+    linear-gradient(#000 0 0) top / 100% 51% no-repeat;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 16px 51% repeat-x,
+    linear-gradient(#000 0 0) top / 100% 51% no-repeat;
 }
 
 .nombre-jugador {
   flex: 1;
-  font-size: 1.5rem;
-  font-weight: 900;
+  font-family: var(--letra-titulo);
+  font-size: 1.6rem;
+  font-weight: 400;
+  line-height: 1.1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -205,14 +306,16 @@ button {
   background: rgba(0, 0, 0, 0.25);
   color: inherit;
   font-size: 1.3rem;
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .aviso-tele {
   flex: none;
-  padding: 10px 14px;
-  background: #ffb020;
-  color: #111;
+  margin: 4px var(--hueco) 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--texto);
+  color: var(--regaliz);
   font-weight: 800;
   text-align: center;
   font-size: 1.05rem;
@@ -242,7 +345,9 @@ button {
   text-align: center;
   font-size: clamp(1.3rem, 6vw, 2rem);
   font-weight: 800;
+  line-height: 1.15;
   margin-bottom: var(--hueco);
+  text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
@@ -257,6 +362,18 @@ button {
   justify-content: center;
   gap: 16px;
   text-align: center;
+  /* Mientras esperas, el mando es tu bolsita de chuches: de tu color,
+     con rayas de azúcar y los bordes de arriba y abajo en zigzag */
+  padding: 24px 12px;
+  background-color: var(--mi-color);
+  background-image: repeating-linear-gradient(-55deg, rgba(255, 255, 255, 0.13) 0 22px, transparent 22px 44px);
+  color: var(--mi-color-texto);
+  -webkit-mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 20px 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 20px 51% repeat-x;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 20px 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 20px 51% repeat-x;
 }
 
 .espera-emoji {
@@ -268,8 +385,9 @@ button {
 .espera-texto {
   font-size: clamp(1.4rem, 7vw, 2.2rem);
   font-weight: 800;
-  color: var(--texto-suave);
+  color: inherit; /* el color de texto que se lee encima de tu color */
   padding: 0 16px;
+  text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
@@ -294,6 +412,7 @@ button {
   display: grid;
   gap: var(--hueco);
 }
+.rejilla-botones.en-rejilla .boton-opcion { font-size: clamp(2rem, 14vw, 4rem); } /* 2x2: letras más grandes */
 .rejilla-botones.en-rejilla {             /* 4 opciones → 2x2 */
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
@@ -308,9 +427,19 @@ button {
   border-radius: 22px;
   padding: 10px;
   color: #fff;
-  font-size: clamp(1.4rem, 7vw, 2.6rem);
-  font-weight: 900;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
+  /* el color lo pone botones.js; aquí solo el brillo de chuche */
+  background-image: var(--brillo);
+  font-size: clamp(1.6rem, 10vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  /* contorno de regaliz alrededor de cada letra: así el texto blanco
+     se lee bien encima de cualquier color, también del amarillo */
+  text-shadow:
+    0.05em 0 0 var(--regaliz), -0.05em 0 0 var(--regaliz),
+    0 0.05em 0 var(--regaliz), 0 -0.05em 0 var(--regaliz),
+    0.035em 0.035em 0 var(--regaliz), -0.035em 0.035em 0 var(--regaliz),
+    0.035em -0.035em 0 var(--regaliz), -0.035em -0.035em 0 var(--regaliz),
+    0 0.1em 0 var(--regaliz);
   overflow-wrap: anywhere;
   box-shadow: inset 0 -8px 0 rgba(0, 0, 0, 0.25);
   transition: opacity 0.2s, transform 0.08s, filter 0.2s;
@@ -319,9 +448,10 @@ button {
   transform: scale(0.97);
 }
 .boton-opcion.pulsado {
-  outline: 6px solid #fff;
+  outline: 6px solid var(--texto);
   outline-offset: -6px;
   transform: scale(0.97);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.25);
 }
 .boton-opcion.atenuado {
   opacity: 0.25;
@@ -360,14 +490,16 @@ button {
   min-height: 120px;
   padding: 14px;
   border-radius: 16px;
-  border: 3px solid #34344a;
+  border: 3px solid var(--borde);
   background: var(--fondo-2);
   color: var(--texto);
   font: inherit;
   font-size: 1.4rem;   /* mínimo 18px para que iOS no haga zoom */
   resize: none;
   outline: none;
+  caret-color: var(--mi-color);
 }
+.area-texto::placeholder { color: rgba(247, 189, 208, 0.6); }
 .area-texto:focus {
   border-color: var(--mi-color);
 }
@@ -390,8 +522,10 @@ button {
 
 .texto-enviado {
   text-align: center;
+  font-family: var(--letra-titulo);
   font-size: clamp(2rem, 10vw, 3rem);
-  font-weight: 900;
+  font-weight: 400;
+  line-height: 1.1;
 }
 
 /* =============================================================
@@ -420,9 +554,12 @@ button {
   width: min(92cqw, 92cqh, 460px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, #2a2a40 0%, #1a1a2a 70%);
-  border: 6px solid #3a3a55;
-  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.6);
+  /* una galleta de regaliz con un anillo de azúcar */
+  background:
+    radial-gradient(circle, transparent 0 62%, rgba(255, 248, 230, 0.08) 62% 64%, transparent 64%),
+    radial-gradient(circle, #4a0824 0%, #33061a 70%);
+  border: 6px solid var(--borde);
+  box-shadow: inset 0 6px 24px rgba(0, 0, 0, 0.5);
   touch-action: none;
 }
 .base-joystick.activa {
@@ -436,8 +573,11 @@ button {
   width: 40%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--mi-color);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5), inset 0 -6px 0 rgba(0, 0, 0, 0.25);
+  /* una chuche redonda y brillante del color del jugador */
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.7) 0 12%, transparent 32%),
+    var(--mi-color);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5), inset -6px -8px 0 rgba(0, 0, 0, 0.22);
   transform: translate(-50%, -50%);
   pointer-events: none; /* los toques los recibe la base */
 }
@@ -446,10 +586,11 @@ button {
   flex: none;
   height: clamp(90px, 22dvh, 160px);
   border-radius: 24px;
-  background: var(--mi-color);
+  background: var(--brillo), var(--mi-color);
   color: var(--mi-color-texto);
   font-size: clamp(1.6rem, 8vw, 2.6rem);
-  font-weight: 900;
+  font-weight: 800;
+  line-height: 1.1;
   box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.25);
   touch-action: none;
   overflow-wrap: anywhere;
@@ -541,7 +682,7 @@ button {
   transform: translate(-50%, -50%);
   padding: 12px 20px;
   border-radius: 16px;
-  background: rgba(18, 18, 28, 0.85);
+  background: rgba(38, 4, 15, 0.88);
   color: var(--texto);
   font-size: clamp(1.2rem, 6vw, 1.8rem);
   font-weight: 800;
@@ -566,11 +707,12 @@ button {
   aspect-ratio: 1;
   max-height: 52px;
   border-radius: 50%;
-  border: 3px solid rgba(255, 255, 255, 0.25);
+  border: 3px solid rgba(255, 248, 230, 0.25);
   font-size: 1.2rem;
+  transition: transform 0.1s;
 }
 .boton-color.elegido {
-  border-color: #fff;
+  border-color: var(--texto);
   transform: scale(1.12);
   box-shadow: 0 0 0 3px var(--mi-color);
 }
@@ -596,14 +738,18 @@ button {
 .punto-grosor {
   display: block;
   border-radius: 50%;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7); /* borde claro: se ve aunque sea negro */
+  box-shadow: 0 0 0 2px rgba(255, 248, 230, 0.7); /* borde claro: se ve aunque sea negro */
 }
 
 .boton-enviar-dibujo {
   height: clamp(60px, 11dvh, 90px);
   font-size: clamp(1.4rem, 7vw, 2rem);
 }
-.boton-enviar-dibujo:disabled { opacity: 0.5; }
+.boton-enviar-dibujo:disabled {
+  background: transparent;
+  color: var(--texto-suave);
+  box-shadow: inset 0 0 0 3px var(--borde);
+}
 
 /* Con el móvil tumbado: papel a la izquierda y herramientas a la derecha */
 @media (orientation: landscape) {
@@ -616,4 +762,13 @@ button {
   .mando-dibujo .zona-dibujo { grid-column: 1; grid-row: 2 / 4; }
   .mando-dibujo .herramientas-dibujo { grid-column: 2; grid-row: 2; align-self: center; }
   .mando-dibujo .boton-enviar-dibujo { grid-column: 2; grid-row: 3; }
+}
+
+/* Para quien tiene activado "reducir movimiento" en su sistema */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
