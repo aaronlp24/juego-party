@@ -1,1 +1,93 @@
-[]
+[
+  {
+    "id": "foto-delorean",
+    "tema": "Películas",
+    "datos": [
+      "Tras el viaje de Marty a 1955, ¿cómo se llama el centro comercial al volver a 1985?",
+      "Lone Pine Mall",
+      "Twin Pines Mall",
+      "Hill Valley Mall",
+      "Peabody Mall"
+    ],
+    "imagen": "./imagenes/delorean.jpg",
+    "fuente": "CC0 · https://www.flickr.com/photos/152930510@N02/47769840891"
+  },
+  {
+    "id": "foto-torre",
+    "tema": "Anime",
+    "datos": [
+      "¿En qué serie acaban tres estudiantes en otro mundo durante una excursión a esta torre?",
+      "Magic Knight Rayearth",
+      "Sailor Moon",
+      "Cardcaptor Sakura",
+      "Fushigi Yūgi"
+    ],
+    "imagen": "./imagenes/torre.jpg",
+    "fuente": "CC0 · https://www.flickr.com/photos/63234672@N04/14654091135"
+  },
+  {
+    "id": "foto-bambu",
+    "tema": "Anime",
+    "datos": [
+      "¿Quién dirigió la película de Ghibli en la que un anciano encuentra una niña dentro de esta planta?",
+      "Isao Takahata",
+      "Hayao Miyazaki",
+      "Gorō Miyazaki",
+      "Hiromasa Yonebayashi"
+    ],
+    "imagen": "./imagenes/bambu.jpg",
+    "fuente": "CC0 · https://www.flickr.com/photos/147881710@N02/32663187511"
+  },
+  {
+    "id": "foto-saturno",
+    "tema": "Películas",
+    "datos": [
+      "En Interstellar, ¿qué encuentra la tripulación cerca de este planeta?",
+      "Un agujero de gusano",
+      "El planeta de Miller",
+      "El agujero negro Gargantúa",
+      "La baliza de Mann"
+    ],
+    "imagen": "./imagenes/saturno.jpg",
+    "fuente": "CC0 · https://www.flickr.com/photos/106648653@N05/42071444665"
+  },
+  {
+    "id": "foto-coliseo",
+    "tema": "Películas",
+    "datos": [
+      "En Gladiator, ¿qué batalla recrean en esta arena cuando Máximo lidera a los cartagineses?",
+      "Zama",
+      "Cannas",
+      "Maratón",
+      "Accio"
+    ],
+    "imagen": "./imagenes/coliseo.jpg",
+    "fuente": "CC0 · https://www.flickr.com/photos/132795455@N08/23422134363"
+  },
+  {
+    "id": "foto-shibuya",
+    "tema": "Anime",
+    "datos": [
+      "En Jujutsu Kaisen, ¿qué hechicero queda sellado durante el incidente de este barrio?",
+      "Satoru Gojo",
+      "Kento Nanami",
+      "Megumi Fushiguro",
+      "Yuji Itadori"
+    ],
+    "imagen": "./imagenes/shibuya.jpg",
+    "fuente": "PDM · https://www.flickr.com/photos/88123769@N02/43460991501"
+  },
+  {
+    "id": "foto-estacion",
+    "tema": "Películas",
+    "datos": [
+      "En Madagascar, ¿quién se escapa primero del zoo y llega a esta estación de Nueva York?",
+      "Marty",
+      "Alex",
+      "Gloria",
+      "Melman"
+    ],
+    "imagen": "./imagenes/estacion.jpg",
+    "fuente": "CC0 · https://www.flickr.com/photos/62518311@N00/75413992"
+  }
+]

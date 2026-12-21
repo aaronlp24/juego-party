@@ -73,6 +73,19 @@ export default {
       </style>
       <div class="quiz"><h2></h2><aside></aside><section></section><footer></footer></div>`;
     this.panel = ctx.contenedor.querySelector('.quiz');
+    // La URL /tele?quiz=fotos permite probar las pistas del editor sin cambiar la partida normal.
+    const fotos = [...this.banco.Anime, ...this.banco.Películas].filter(f => f.imagen);
+    this.preparandoFotos = new URLSearchParams(window.location?.search).get('quiz') === 'fotos' && fotos.length >= 5;
+    if (this.preparandoFotos) {
+      this.tema = 'Cine y anime';
+      this.mazo = mezclar(fotos).slice(0, 5).map(f => ({ ...f, tipo: 'Imagen' }));
+      this.abierta = false;
+      this.panel.querySelector('h2').textContent = 'Cine y anime · 5 fotos';
+      this.estado = this.panel.querySelector('footer');
+      this.estado.textContent = 'Pulsa «Empezar» en el mando cuando estés listo';
+      ctx.mandarPantalla('todos', { tipo: 'botones', titulo: 'Cine y anime · 5 fotos', opciones: ['Empezar'] });
+      return;
+    }
     this.mostrar('¿Qué tema jugamos?', this.temas, 10);
   },
 
@@ -117,6 +130,13 @@ export default {
   },
 
   alRecibirInput(id, datos) {
+    if (this.preparandoFotos) {
+      if (Object.hasOwn(this.marcador, id) && datos?.accion === 'boton' && datos.indice === 0) {
+        this.preparandoFotos = false;
+        this.siguiente();
+      }
+      return;
+    }
     if (!this.abierta || !this.reloj.restante() || datos?.accion !== 'boton') return;
     if (!Object.hasOwn(this.marcador, id) || this.respuestas.has(id)) return;
     const i = datos.indice;
@@ -180,7 +200,7 @@ export default {
     this.panel.querySelector('h2').textContent = '';
     this.pintar = crearPista(pista, ficha, mezclar, (ok = true) => {
       if (!ok) {
-        if (ficha.tipo !== 'Clásica') this.ficha = clasica(preguntas[this.tema][1]);
+        if (ficha.tipo !== 'Clásica') this.ficha = clasica(preguntas[ficha.tema || this.tema][1]);
         pista.replaceChildren();
       }
       if (ficha.tipo === 'Memoria') {
