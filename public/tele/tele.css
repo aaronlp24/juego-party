@@ -412,6 +412,7 @@ body { font-size: 2.6rem; }
   gap: 3vh;
   flex-wrap: wrap;
   justify-content: center;
+}
 .desconectado { filter: grayscale(1); opacity: .6; }
 .jugador.desconectado::after { content: '💤'; margin-left: auto; }
 .resumen-config, .pista {
@@ -846,7 +847,7 @@ body[data-fase="JUGANDO"] .boton-sonido:not(:hover, :focus-visible) { opacity: .
   font-variant-numeric: tabular-nums;
 }
 .tabla-resultados th { color: #475f80; font-size: 2.35rem; padding: .8rem; }
-.tabla-resultados td { padding: .75rem 1.4rem; }
+.tabla-resultados td { padding: .75rem 1.4rem; background: none; } /* sin el fondo oscuro del diseño antiguo */
 .tabla-resultados tbody tr { animation: entrar .35s ease-out backwards; }
 .tabla-resultados tr:nth-child(odd) { background: #edf5ff; }
 .tabla-resultados td:first-child { border-radius: 1.4rem 0 0 1.4rem; }
