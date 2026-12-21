@@ -70,6 +70,7 @@ Todos los minijuegos del juego, explicados. **Si haces uno, añade aquí su fich
 |---|---|---|---|---|---|
 | 🛒 [Carrito de supermercado](#-carrito-de-supermercado) | Ian | 2–8 | Individual | Joystick | 55 s |
 | ⚖️ [No lo sueltes](#️-no-lo-sueltes) | Ian | 2–8 | Individual | Inclinar el móvil | 45 s |
+| 🎡 [Ruleta de retos](#-ruleta-de-retos) 🍺 | Aaron | 2–8 | Individual | Botones (hecho / me rajo, votar) | 4 retos |
 
 > En **modo equipos** también salen los minijuegos individuales: cada equipo gana la **media** de lo que hacen sus jugadores.
 
@@ -93,6 +94,17 @@ Cada jugador tiene una bola en un plato redondo. ¡Que no se caiga!
 - **Puntos:** 10 por cada segundo que aguantas (como mucho, 450).
 - **Se acaba:** cuando se caen todos o a los 45 segundos.
 - **Ojo:** el sensor del móvil solo funciona con **HTTPS**, o sea, jugando en el [servidor de Jan](#-jugar-por-internet-cada-uno-desde-su-casa). En casa con `http://192.168…` el móvil dice que no tiene sensor.
+
+### 🎡 Ruleta de retos
+*Hecho por Aaron · 2 a 8 jugadores · individual · 🍺 de beber · `ruleta-retos`*
+
+La tele gira una ruleta con las caras de todos, elige a uno y le pone un reto (*«Habla como un robot hasta tu próximo turno»*).
+
+- **Cómo se juega:** el elegido tiene en el móvil **«✅ ¡Hecho!»** y **«🍺 Me rajo»**. Tiene 60 segundos. La ruleta va eligiendo a los que menos han salido.
+- **Si dice que lo ha hecho:** los demás votan **«👍 Vale»** o **«👎 No vale»** (no se ve qué vota cada uno hasta el final).
+- **Quién bebe 🍺:** si se raja, **3 sorbos**. Si la mayoría dice que no vale, **2 sorbos**. Si vale, **+50 puntos** y **reparte 2 sorbos** a quien quiera.
+- **Se acaba:** después de 4 retos.
+- **Vuestros retos:** están en `public/minijuegos/ruleta-retos/retos.js`. Que sean para reírse, nada peligroso.
 
 ### 📐 Plantillas (ejemplos para copiar)
 No son juegos de verdad: son ejemplos cortos y muy comentados para empezar el tuyo. Cuando haya bastantes minijuegos, se quitarán de la partida.
