@@ -11,3 +11,6 @@ Thumbs.db
 .env
 .env.*
 .claude/settings.local.json
+
+# Borradores y verificaciones locales de Taste
+.taste-skill/
