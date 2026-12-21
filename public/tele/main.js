@@ -18,7 +18,7 @@ import { COLORES } from '/comun/colores.js';
 import { rutaAvatar } from '/comun/avatares.js';
 import {
   cargarConfig, guardarConfig, infoMinijuego, motivoNoCompatible,
-  textoJugadores, textoEquipos, resumenConfig, pintarConfigurador,
+  textoJugadores, textoEquipos, resumenConfig, pintarConfigurador, cambioValido, OPCIONES_RONDAS,
 } from '/tele/configuracion.js';
 import { crearEquipos, equipoDe, moverAEquipo, repartirAlAzar } from '/tele/equipos.js';
 import {
@@ -226,8 +226,9 @@ function alRecibirSala(respuesta) {
 
 function alEntrarJugador(j) {
   jugadores.set(j.id, { id: j.id, nombre: j.nombre, color: j.color, avatar: j.avatar, conectado: true, puntos: 0 });
-  // Solo entra gente nueva con la sala abierta (sala de espera)
-  mandarPantalla(j.id, PANTALLA_DENTRO);
+  // Solo entra gente nueva con la sala abierta (sala de espera).
+  // Su pantalla (la del jefe 👑 o la de esperar) la manda pintarJugadores → mandarPantallasSala.
+  pantallasSala.delete(j.id);
   sonar('entrar');
   pintarJugadores();
 }
@@ -256,11 +257,21 @@ function alVolverJugador(j) {
   avisarMinijuego('alVolverJugador', j.id);
   // En la sala de espera le recordamos que está dentro
   // (en otras fases el servidor ya le reenvía su última pantalla)
-  if (fase === 'SALA_ESPERA') mandarPantalla(j.id, PANTALLA_DENTRO);
-  pintarJugadores();
+  pantallasSala.delete(j.id);
+  pintarJugadores(); // en la sala, esto le vuelve a mandar su pantalla
 }
 
 function alRecibirInput({ id, datos }) {
+  // En la sala (y en Configurar), solo el jefe 👑 puede mandar: configurar y empezar
+  if (fase === 'SALA_ESPERA' || fase === 'CONFIGURAR') {
+    if (id === jefeId) ordenDelJefe(datos);
+    return;
+  }
+  // En el podio, el jefe puede volver a la sala desde el móvil
+  if (fase === 'PODIO_FINAL') {
+    if (id === jefeId && datos?.accion === 'boton') volverASala();
+    return;
+  }
   // Mientras se forman los equipos, los botones del móvil sirven para elegir equipo
   if (fase === 'EQUIPOS') {
     alElegirEquipo(id, datos);
@@ -374,7 +385,7 @@ function irASalaEspera() {
   mostrarFase('SALA_ESPERA');
   musica(MUSICA_SALA); // si no hay música de sala (null), no suena nada
   emitir('estado-sala', { abierta: true });
-  mandarPantalla('todos', PANTALLA_DENTRO);
+  pantallasSala.clear(); // así pintarJugadores le manda a cada uno su pantalla de la sala
   pintarJugadores();
 }
 
@@ -408,7 +419,11 @@ function pintarJugadores() {
       li.className = 'jugador';
       const nombre = document.createElement('span');
       nombre.className = 'nombre';
-      li.append(crearBola(j.avatar ?? ''), nombre);
+      const corona = document.createElement('span');
+      corona.className = 'corona';
+      corona.textContent = '👑';
+      corona.title = 'Jefe: configura y empieza desde el móvil';
+      li.append(crearBola(j.avatar ?? ''), nombre, corona);
       lista.appendChild(li);
       elementosJugador.set(j.id, li);
     }
@@ -417,6 +432,9 @@ function pintarJugadores() {
     li.style.setProperty('--color', hexDeColor(j.color));
     li.classList.toggle('desconectado', !j.conectado);
   }
+
+  actualizarJefe();
+  for (const [id, li] of elementosJugador) li.querySelector('.corona').hidden = id !== jefeId;
 
   $('contador-jugadores').textContent = `${jugadores.size}/${MAX_JUGADORES}`;
   $('sala-vacia').hidden = jugadores.size > 0;
@@ -446,6 +464,77 @@ function actualizarBotonesSala() {
   }
   $('pista-empezar').textContent = pista;
   $('resumen-config').textContent = textoResumen();
+  mandarPantallasSala(); // el móvil del jefe enseña lo mismo
+}
+
+// =============================================================
+//  JEFE 👑
+//  El primero que entró en la sala (si se va, el siguiente). Desde su
+//  móvil (mando "sala") puede configurar la partida y empezarla, y luego
+//  pulsar «¡Listos!» al hacer equipos y «Volver a la sala» en el podio.
+//  Así se puede jugar sin tocar el ordenador de la tele.
+// =============================================================
+let jefeId = null;
+const pantallasSala = new Map(); // id → última pantalla de sala mandada (en texto), para no repetirla
+
+function actualizarJefe() {
+  const jefe = jugadores.get(jefeId);
+  if (!jefe || !jefe.conectado) jefeId = conectados()[0]?.id ?? null;
+}
+
+// Lo que ve cada móvil en la sala de espera
+function pantallaSala(id) {
+  if (id === jefeId) return { tipo: 'sala', ...estadoParaJefe() };
+  const jefe = jugadores.get(jefeId);
+  return jefe
+    ? { tipo: 'espera', emoji: '🎮', texto: `¡Estás dentro! 👑 ${jefe.nombre} configura y empieza la partida.` }
+    : PANTALLA_DENTRO;
+}
+
+// Todo lo que necesita el móvil del jefe para pintar la configuración
+function estadoParaJefe() {
+  const n = conectados().length;
+  return {
+    config: { ...config },
+    opcionesRondas: OPCIONES_RONDAS,
+    puedeEmpezar: !$('boton-empezar').disabled,
+    pista: $('pista-empezar').textContent,
+    resumen: textoResumen(),
+    minijuegos: minijuegosValidos.map(({ carpeta, modulo, icono }) => ({
+      carpeta,
+      nombre: modulo.nombre || carpeta,
+      icono,
+      activo: !config.desactivados.includes(carpeta),
+      motivo: n > 0 ? motivoNoCompatible(modulo, n, config) : null,
+    })),
+  };
+}
+
+// Manda a cada móvil su pantalla de la sala (solo si ha cambiado)
+function mandarPantallasSala() {
+  if (fase !== 'SALA_ESPERA' && fase !== 'CONFIGURAR') return;
+  for (const j of conectados()) {
+    const pantalla = pantallaSala(j.id);
+    const texto = JSON.stringify(pantalla);
+    if (pantallasSala.get(j.id) === texto) continue;
+    pantallasSala.set(j.id, texto);
+    mandarPantalla(j.id, pantalla);
+  }
+}
+
+// Lo que manda el móvil del jefe en la sala
+function ordenDelJefe(datos) {
+  if (!datos || typeof datos !== 'object') return;
+  if (datos.accion === 'config') {
+    const cambios = cambioValido(datos.cambios, minijuegosValidos.map((m) => m.carpeta));
+    if (Object.keys(cambios).length === 0) return;
+    config = { ...config, ...cambios };
+    guardarConfig(config);
+    if (fase === 'CONFIGURAR') pintarPantallaConfigurar();
+    actualizarBotonesSala(); // repinta la sala y le devuelve al jefe la configuración nueva
+  } else if (datos.accion === 'empezar') {
+    if (!$('boton-empezar').disabled) empezarPartida(false);
+  }
 }
 
 function textoResumen() {
@@ -663,15 +752,32 @@ function irAFormarEquipos() {
   pintarEquipos();
 }
 
+// Botones de más que tiene el jefe 👑 mientras se forman los equipos (van detrás de los de equipo)
+function botonesJefeEquipos() {
+  const extra = [];
+  if (config.formarEquipos === 'azar') extra.push({ texto: '🔀 Mezclar otra vez', color: '#7c5cff', accion: 'mezclar' });
+  extra.push({ texto: '✅ ¡Listos!', color: '#1f9d62', accion: 'listos' });
+  return extra;
+}
+
 // Lo que ve cada móvil mientras se forman los equipos
 function mandarPantallaEquipo(idJugador) {
   const equipo = equipoDe(partida.equipos, idJugador);
+  const esJefe = idJugador === jefeId;
+  const extra = esJefe ? botonesJefeEquipos().map(({ texto, color }) => ({ texto, color })) : [];
   if (config.formarEquipos === 'elegir') {
     mandarPantalla(idJugador, {
       tipo: 'botones',
       titulo: equipo ? `Estás en el ${equipo.nombre} ${equipo.emoji}` : 'Elige tu equipo',
-      opciones: partida.equipos.map((e) => ({ texto: `${e.emoji} ${e.nombre}`, color: e.color })),
+      opciones: [...partida.equipos.map((e) => ({ texto: `${e.emoji} ${e.nombre}`, color: e.color })), ...extra],
       unaVez: false, // se puede cambiar de equipo
+    });
+  } else if (esJefe) {
+    mandarPantalla(idJugador, {
+      tipo: 'botones',
+      titulo: equipo ? `¡Eres del ${equipo.nombre}! ${equipo.emoji}` : '👑 Equipos al azar',
+      opciones: extra,
+      unaVez: false,
     });
   } else {
     mandarPantalla(idJugador, equipo
@@ -681,8 +787,17 @@ function mandarPantallaEquipo(idJugador) {
 }
 
 function alElegirEquipo(idJugador, datos) {
-  if (!partida || !partida.equipos || config.formarEquipos !== 'elegir') return;
+  if (!partida || !partida.equipos) return;
   if (!datos || datos.accion !== 'boton') return;
+  // ¿Ha pulsado el jefe uno de sus botones de más?
+  const primerExtra = config.formarEquipos === 'elegir' ? partida.equipos.length : 0;
+  if (idJugador === jefeId && datos.indice >= primerExtra) {
+    const accion = botonesJefeEquipos()[datos.indice - primerExtra]?.accion;
+    if (accion === 'mezclar') mezclarEquipos();
+    if (accion === 'listos' && !$('boton-equipos-listos').disabled) equiposListos();
+    return;
+  }
+  if (config.formarEquipos !== 'elegir') return;
   const equipo = partida.equipos[datos.indice];
   if (!equipo) return;
   moverAEquipo(partida.equipos, idJugador, equipo);
@@ -734,20 +849,22 @@ function chipJugador(j) {
   return li;
 }
 
-$('boton-equipos-azar').addEventListener('click', () => {
+$('boton-equipos-azar').addEventListener('click', mezclarEquipos);
+function mezclarEquipos() {
   if (!partida || !partida.equipos) return;
   repartirAlAzar(partida.equipos, conectados().map((j) => j.id));
   for (const j of conectados()) mandarPantallaEquipo(j.id);
   pintarEquipos();
-});
-$('boton-equipos-listos').addEventListener('click', () => {
+}
+$('boton-equipos-listos').addEventListener('click', equiposListos);
+function equiposListos() {
   if (!partida || !partida.equipos) return;
   for (const j of conectados()) {
     const e = equipoDe(partida.equipos, j.id);
     mandarPantalla(j.id, { tipo: 'espera', emoji: e.emoji, texto: `¡Eres del ${e.nombre}! Mira la tele` });
   }
   iniciarRonda();
-});
+}
 $('boton-equipos-volver').addEventListener('click', volverASala);
 
 // ----------------------------- INTRO -----------------------------
@@ -1355,13 +1472,13 @@ function mostrarPodio() {
     const x = ordenados.find((o) => o.id === (equipo ? equipo.id : j.id));
     if (!x) continue;
     const pos = posicion(x);
-    mandarPantalla(j.id, {
-      tipo: 'espera',
-      emoji: MEDALLAS[pos] || '👏',
-      texto: equipo
-        ? `¡Tu equipo (${equipo.nombre}) ha quedado ${pos}º con ${x.puntos} puntos!`
-        : `¡Has quedado ${pos}º con ${x.puntos} puntos!`,
-    });
+    const texto = equipo
+      ? `¡Tu equipo (${equipo.nombre}) ha quedado ${pos}º con ${x.puntos} puntos!`
+      : `¡Has quedado ${pos}º con ${x.puntos} puntos!`;
+    // El jefe 👑 puede volver a la sala desde el móvil
+    mandarPantalla(j.id, j.id === jefeId
+      ? { tipo: 'botones', titulo: `${MEDALLAS[pos] || '👏'} ${texto}`, opciones: [{ texto: '🏠 Volver a la sala', color: '#195ce2' }] }
+      : { tipo: 'espera', emoji: MEDALLAS[pos] || '👏', texto });
   }
 }
 

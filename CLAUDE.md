@@ -56,7 +56,7 @@ public/
   movil.html                   ← mando del móvil (se abre en /)
   movil/main.js                ← mando: entrar en la sala y enseñar lo que manda la tele
   movil/estilos/<parte>.css    ← estilos del móvil: entrar, juego y uno por tipo de mando
-  movil/mandos/<tipo>.js       ← un archivo por tipo de mando
+  movil/mandos/<tipo>.js       ← un archivo por tipo de mando (sala.js = el del jefe 👑)
   comun/colores.js             ← colores de los jugadores (compartido)
   comun/dibujo.js              ← pintar dibujos del mando "dibujo" (móvil y tele)
   comun/avatares.js            ← lista de avatares (para añadir o quitar, aquí)
@@ -88,7 +88,7 @@ El cliente de Socket.IO se carga con `<script src="/socket.io/socket.io.js"></sc
 ## Estilos (CSS)
 Para no chocar al juntar ramas, los estilos están repartidos en archivos pequeños:
 - **Tele:** `public/tele/estilos/`: `base.css` (lo común: botones, tarjetas, títulos, lista de jugadores) y un archivo por pantalla: `sala`, `configurar`, `equipos`, `intro`, `jugando` (barra de mensajes de arriba), `resultados`, `podio`, `avisos`.
-- **Móvil:** `public/movil/estilos/`: `base.css`, `entrar.css`, `juego.css` (cabecera y zona del mando) y uno por tipo de mando (`espera`, `botones`, `texto`, `joystick`, `dibujo`).
+- **Móvil:** `public/movil/estilos/`: `base.css`, `entrar.css`, `juego.css` (cabecera y zona del mando) y uno por tipo de mando (`espera`, `botones`, `texto`, `joystick`, `dibujo`, `sala`).
 - **Común:** `public/comun/estilos/`: `fuentes.css` (letras incrustadas), `dibujos.css` (pradera, estrellas, amiguitos) y `marca.css` (colores `--tinta`, `--azul`, `--sol`, `--titulo` y el título «JUEGO PARTY»). Cada pantalla tiene su cielo en su `fondo.css`.
 - **Reglas:** cada clase vive en **un solo archivo**: si cambias una pantalla, toca solo el suyo. No repitas una regla al final para "pisar" la de arriba: cámbiala donde está. Un archivo nuevo se añade con su `<link>` en `tele.html` o `movil.html` (el orden importa: el de abajo manda). Las media queries van al final del archivo de su pantalla.
 - **Minijuegos:** sus estilos van dentro de su carpeta (p. ej. un `<style>` en `index.js`) con un **prefijo propio** en las clases (`rr-`, `mab-`…) para no pisar los de la tele. Pueden usar las variables `var(--tinta)`, `var(--titulo)`, `var(--sol)`, `var(--borde)`, `var(--relieve)`.
@@ -124,7 +124,7 @@ Para no chocar al juntar ramas, los estilos están repartidos en archivos peque�
 El `token` es un texto aleatorio que guarda cada pestaña en `sessionStorage` (tanto la tele como el móvil), así en el PC cada pestaña puede ser un jugador distinto para probar. El móvil recuerda además el nombre en `localStorage` para rellenarlo la próxima vez. Genéralo con `Math.random().toString(36)…` (no con `crypto.randomUUID`, que no funciona en http dentro del WiFi).
 
 ## Pantallas del móvil (mandos)
-La tele manda `{ tipo, ...opciones }`. Cada tipo es un archivo `public/movil/mandos/<tipo>.js` que exporta por defecto `function (contenedor, pantalla, enviar)` y devuelve `{ destruir() }`. `enviar(datos)` manda un `input` a la tele.
+La tele manda `{ tipo, ...opciones }`. Cada tipo es un archivo `public/movil/mandos/<tipo>.js` que exporta por defecto `function (contenedor, pantalla, enviar)` y devuelve `{ destruir() }`. `enviar(datos)` manda un `input` a la tele. Si además devuelve `actualizar(pantalla)`, cuando llega otra pantalla del **mismo tipo** se llama a `actualizar` en vez de recrearlo (no parpadea ni pierde el scroll).
 
 | tipo | opciones | envía |
 |---|---|---|
@@ -133,6 +133,7 @@ La tele manda `{ tipo, ...opciones }`. Cada tipo es un archivo `public/movil/man
 | `texto` | `titulo?`, `placeholder?`, `maxLongitud?` (80) | `{ accion:"texto", valor }` |
 | `joystick` | `titulo?`, `boton?` (texto de un botón de acción opcional) | `{ accion:"joystick", x, y }` (−1..1; x: izq→der, y: arriba −1 → abajo +1, como la pantalla), unas 20 veces/s solo si cambia, y `{x:0,y:0}` al soltar. Si hay botón: `{ accion:"boton", pulsado:true/false }` |
 | `dibujo` | `titulo?`, `colores?` (lista de hex), `fondo?` (`"#ffffff"`), `boton?` (texto, por defecto `"✅ ¡Listo!"`; `false` = sin botón), `enVivo?` (`false`), `unaVez?` (`true`) | `{ accion:"dibujo", trazos }` al pulsar el botón. Si `enVivo`: `{ accion:"trazo", id, color, grosor, puntos }` (trozos nuevos ~12 veces/s), `{ accion:"deshacer" }`, `{ accion:"borrar" }`. Trazo = `{ color, grosor, puntos:[x0,y0,x1,y1…] }` (todo de 0 a 1, lienzo cuadrado). En la tele, `crearLienzo()` de `public/comun/dibujo.js` lo pinta todo con `lienzo.recibir(datos)`; ver `_plantilla-dibujo`. |
+| `sala` | (solo la tele, para el jefe 👑 en la sala) `config`, `opcionesRondas`, `minijuegos:[{carpeta,nombre,icono,activo,motivo}]`, `puedeEmpezar`, `pista`, `resumen` | `{ accion:"config", cambios:{…} }` (la tele lo valida con `cambioValido()` de `configuracion.js`) y `{ accion:"empezar" }`. Tiene `actualizar()`. |
 
 ## Plantilla de minijuego
 `public/minijuegos/<carpeta>/index.js` exporta por defecto un objeto:
@@ -195,6 +196,8 @@ Para que un minijuego salga en el juego, añade una línea en `public/minijuegos
 - Solo entran en la partida los minijuegos activados que encajan con los jugadores conectados y el modo. Si durante la partida se va alguien y uno deja de encajar, se salta.
 - **EQUIPOS** (solo en modo equipos): los móviles reciben botones con los equipos (o su equipo si es al azar); la tele deja mezclar al azar y empieza con "¡Listos!" cuando nadie está sin equipo y ningún equipo está vacío. Código de equipos en `public/tele/equipos.js`.
 - La sala de espera enseña un **QR** con `http://…/?sala=CÓDIGO`: el móvil se abre con el código puesto y solo pide el nombre. Librería `qrcode-generator` (npm), servida en `/libs/qrcode/` e importada con el import map.
+
+**Jefe 👑:** el primer jugador conectado (orden de entrada; si se va, el siguiente). Sale con 👑 en la lista de la tele. En SALA_ESPERA/CONFIGURAR su móvil recibe el mando `sala` (configurar y empezar) y los demás una `espera` diciendo quién es el jefe. En la tele, solo se hace caso a los `input` del jefe en esas fases. En EQUIPOS tiene además «✅ ¡Listos!» (y «🔀 Mezclar» si es al azar) detrás de los botones de equipo, y en PODIO_FINAL «🏠 Volver a la sala». Código: sección «JEFE 👑» de `public/tele/main.js`.
 
 Modo pruebas en la sala de espera: elegir un minijuego y jugarlo solo (vale con 1 jugador, no mira si encaja; si es `equipos: 'solo'` o el modo es equipos, hace equipos al azar). `Esc` durante un minijuego o al formar equipos vuelve a la sala.
 

@@ -10,7 +10,7 @@
 
 const CLAVE = 'juegoparty-config';
 export const MAX_JUGADORES = 8;
-const OPCIONES_RONDAS = [3, 5, 6, 8, 10, 0]; // 0 = todos los minijuegos elegidos
+export const OPCIONES_RONDAS = [3, 5, 6, 8, 10, 0]; // 0 = todos los minijuegos elegidos
 
 export function configPorDefecto() {
   return {
@@ -24,6 +24,24 @@ export function configPorDefecto() {
   };
   // Guardamos los DESACTIVADOS (y no los activados) para que un minijuego
   // nuevo que añada alguien al grupo entre en la partida sin tener que marcarlo.
+}
+
+// Comprueba un cambio de configuración que llega del móvil del jefe 👑.
+// Del móvil puede llegar cualquier cosa: solo se queda con lo que es válido.
+//   carpetas: las carpetas de los minijuegos que existen
+export function cambioValido(cambios, carpetas) {
+  const limpio = {};
+  if (!cambios || typeof cambios !== 'object') return limpio;
+  if (['individual', 'equipos'].includes(cambios.modo)) limpio.modo = cambios.modo;
+  if ([2, 3, 4].includes(cambios.numEquipos)) limpio.numEquipos = cambios.numEquipos;
+  if (['elegir', 'azar'].includes(cambios.formarEquipos)) limpio.formarEquipos = cambios.formarEquipos;
+  if (typeof cambios.individualesEnEquipos === 'boolean') limpio.individualesEnEquipos = cambios.individualesEnEquipos;
+  if (OPCIONES_RONDAS.includes(cambios.rondas)) limpio.rondas = cambios.rondas;
+  if (typeof cambios.finalDoble === 'boolean') limpio.finalDoble = cambios.finalDoble;
+  if (Array.isArray(cambios.desactivados)) {
+    limpio.desactivados = [...new Set(cambios.desactivados.filter((c) => carpetas.includes(c)))];
+  }
+  return limpio;
 }
 
 export function cargarConfig() {
