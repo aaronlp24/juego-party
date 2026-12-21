@@ -50,9 +50,32 @@ El juego está siempre encendido en el servidor de Jan, con HTTPS:
 
 Abre la tele **desde esa dirección** (no desde `localhost`), así el QR y la dirección que enseña son los buenos.
 
-El servidor se actualiza solo con lo último de `main` como mucho un minuto después de que se junte un cambio, pero **nunca en mitad de una partida**: espera a que no haya nadie conectado. Si al acabar de jugar dejáis la tele o algún móvil con el juego abierto, la actualización espera hasta que lo cerréis.
+#### 🔄 Cuándo se pone la versión nueva
+El servidor de Jan se actualiza solo cuando se junta algo en `main`, pero **nunca en mitad de una partida** (⚠️ pendiente de que Jan confirme los detalles en el issue #28):
+
+1. Más o menos **cada minuto** mira si hay algo nuevo en `main`.
+2. Si lo hay, pregunta al juego si hay alguna sala en uso (`/api/salas`). Una sala está en uso si **la tele o algún móvil** tiene el juego abierto.
+3. **Solo si no hay ninguna**, descarga lo nuevo y reinicia el juego (tarda unos segundos). Si hay alguien, lo vuelve a mirar al minuto siguiente.
+4. **Las páginas no se recargan solas.** Como solo se actualiza cuando nadie tiene el juego abierto, la próxima vez que abráis la tele o el móvil ya sale la versión nueva. Si tenéis una pestaña vieja abierta de antes, recargadla (F5).
+
+⚠️ Si al acabar de jugar dejáis la tele o algún móvil con el juego abierto, **la actualización espera** hasta que lo cerréis.
+
+Las preguntas y frases que guardéis con los editores **no se pierden** al actualizar (están en un volumen de Docker aparte).
 
 Para montarlo en otro servidor: `docker compose up -d --build` (el puerto se cambia con `PUERTO_JUEGO` en un archivo `.env`).
+
+### ✏️ Editar preguntas y frases
+Los juegos de preguntas y frases tienen editor: **⚙️ Configurar partida → 🧩 Minijuegos** y el botón amarillo de cada juego.
+
+- **Quiz Party** → ✏️ Editar preguntas (`/editor-quiz/`)
+- **Yo nunca**, **¿Quién es más probable…?** y **Ruleta de retos** → ✏️ Editar frases/preguntas/retos (`/editor-frases/`). Se pueden añadir, cambiar y quitar frases (también las que vienen con el juego).
+
+**¿Quién puede editar?**
+- **Desde el PC donde corre el servidor** (`localhost`): siempre, sin clave.
+- **Desde fuera** (el servidor de Jan, un móvil…): pide una **clave**. Te la da quien lleva el servidor; él la pone en su archivo `.env` con la línea `CLAVE_EDITOR=la-clave` y reinicia (`docker compose up -d --build`). Sin esa línea, desde fuera no se puede editar.
+- La clave **nunca** se sube al repo: se pasa por privado.
+
+**¿Dónde se guarda?** En la carpeta `datos/` del servidor, que **no está en git**: cada servidor tiene sus propias preguntas y frases, y actualizar el juego no las borra. Lo que viene con el juego (los archivos `.js` y `personalizadas.json`) sigue en git.
 
 ### Si los móviles no consiguen entrar
 - La primera vez que arrancas, **Windows pregunta si deja que Node.js use la red**: marca **"Redes privadas"** y acepta.
@@ -70,6 +93,13 @@ Todos los minijuegos del juego, explicados. **Si haces uno, añade aquí su fich
 |---|---|---|---|---|---|
 | 🛒 [Carrito de supermercado](#-carrito-de-supermercado) | Ian | 2–8 | Individual | Joystick | 55 s |
 | ⚖️ [No lo sueltes](#️-no-lo-sueltes) | Ian | 2–8 | Individual | Inclinar el móvil | 45 s |
+| 🪢 [Tirar la cuerda](#-tirar-la-cuerda) | Aaron | 2–8 | Solo equipos (2, 3 o 4) | Un botón | Hasta 30 s |
+| 🏗️ [Construid la torre](#️-construid-la-torre) | Aaron | 1–8 | Individual o equipos (2, 3 o 4) | Un botón (por turnos) | 60 s |
+| 👉 [¿Quién es más probable que…?](#-quién-es-más-probable-que) 🍺 | Aaron | 3–8 | Individual | Botones (votar) | 5 preguntas |
+| 🙊 [Yo nunca](#-yo-nunca) 🍺 | Aaron | 2–8 | Individual | Botones (sí / no) | 6 frases |
+| ⚡ [Reflejos](#-reflejos) 🍺 | Aaron | 2–8 | Individual | Un botón | 5 rondas |
+| 🃏 [Más alto o más bajo](#-más-alto-o-más-bajo) 🍺 | Aaron | 2–8 | Individual (por turnos) | Botones | 2–3 vueltas |
+| 🎡 [Ruleta de retos](#-ruleta-de-retos) 🍺 | Aaron | 2–8 | Individual | Botones (hecho / me rajo, votar) | 4 retos |
 
 > En **modo equipos** también salen los minijuegos individuales: cada equipo gana la **media** de lo que hacen sus jugadores.
 
@@ -93,6 +123,77 @@ Cada jugador tiene una bola en un plato redondo. ¡Que no se caiga!
 - **Puntos:** 10 por cada segundo que aguantas (como mucho, 450).
 - **Se acaba:** cuando se caen todos o a los 45 segundos.
 - **Ojo:** el sensor del móvil solo funciona con **HTTPS**, o sea, jugando en el [servidor de Jan](#-jugar-por-internet-cada-uno-desde-su-casa). En casa con `http://192.168…` el móvil dice que no tiene sensor.
+
+### 🪢 Tirar la cuerda
+*Hecho por Aaron · 2 a 8 jugadores · solo por equipos (2, 3 o 4) · `tirar-cuerda`*
+
+Cada equipo tira de su cuerda y en el centro hay un nudo. Con 2 equipos es el tira y afloja de toda la vida; con 3 o 4, las cuerdas salen en estrella.
+
+- **Cómo se juega:** en el móvil sale un botón enorme del color de tu equipo. **Pulsa "¡TIRA!" lo más rápido que puedas**: cada tirón acerca el nudo a tu equipo.
+- **Justo para todos:** cuenta lo rápido que pulsáis **de media**, no cuántos sois. Un equipo de 3 no gana a uno de 2 solo por ser más.
+- **Puntos:** el equipo que gana se lleva 100; el 2º, 40, y el 3º, 20. Si se acaba el tiempo con los equipos igualados, es empate y los primeros se llevan 50.
+- **Se acaba:** cuando un equipo arrastra el nudo hasta **su raya** o a los 30 segundos (entonces gana el que lo tenga más cerca).
+### 🏗️ Construid la torre
+*Hecho por Aaron · 1 a 8 jugadores · individual o por equipos (2, 3 o 4) · `construir-torre`*
+
+Cada equipo (o cada jugador, en individual) construye su torre en su trozo de pantalla. Arriba, una grúa mueve el bloque de lado a lado.
+
+- **Cómo se juega:** por **turnos**: al que le toca le sale **"⬇️ ¡SUELTA!"** en el móvil (los demás ven de quién es el turno). Pulsa cuando el bloque esté justo encima de la torre.
+- **Ojo con lo que sobresale:** se corta y se cae, y la torre se va estrechando. Si lo clavas: **¡Perfecto!** y no pierdes nada.
+- **Vidas:** si el bloque no toca la torre, pierdes una ❤️. Con 3 fallos, vuestra torre se acaba. Si no pulsas en 5 segundos, se suelta solo.
+- **Cada vez más difícil:** cuanto más alta la torre, más rápido se mueve la grúa.
+- **Puntos:** la torre más alta se lleva 100, y las demás, en proporción (la mitad de pisos, 50).
+- **Se acaba:** a los 60 segundos o cuando todas las torres se quedan sin vidas.
+### 👉 ¿Quién es más probable que…?
+*Hecho por Aaron · 3 a 8 jugadores · individual · 🍺 de beber · `quien-es-mas-probable`*
+
+La tele hace una pregunta (*«¿Quién es más probable que… acabe llorando esta noche?»*) y cada uno vota a un amigo en su móvil.
+
+- **Cómo se juega:** vota a quien más pegue con la frase (vale votarte a ti). La tele marca con ✅ quién ha votado, pero no a quién… hasta el final.
+- **Quién bebe 🍺:** el más votado (si hay empate, todos los empatados). La tele enseña quién ha votado a quién.
+- **Puntos:** 20 cada vez que votas a uno de los que beben (piensas como el grupo).
+- **Se acaba:** después de 5 preguntas (20 segundos para votar cada una).
+- **Vuestras preguntas:** con el botón **✏️ Editar preguntas** de ⚙️ Configurar (ver «✏️ Editar preguntas y frases» en «🎮 Jugar»). ¡Meted las bromas del grupo! Las que vienen con el juego están en `preguntas.js`.
+### 🙊 Yo nunca
+*Hecho por Aaron · 2 a 8 jugadores · individual · 🍺 de beber · `yo-nunca`*
+
+La tele dice una frase (*«Yo nunca he… mentido para no ir a un plan»*) y cada uno contesta en el móvil.
+
+- **Cómo se juega:** pulsa **«🍺 Yo sí»** si lo has hecho o **«😇 Yo nunca»** si no. Las caras de la tele se encienden cuando alguien contesta.
+- **Quién bebe 🍺:** los que han dicho que sí. La tele los enseña a todos… ¡y quien no contesta a tiempo también bebe!
+- **Puntos:** 20 por cada «Yo sí» (premio a la sinceridad).
+- **Se acaba:** después de 6 frases (15 segundos cada una). Al final, la tele dice quién es **el más pecador** de la noche 😈.
+- **Vuestras frases:** con el botón **✏️ Editar frases** de ⚙️ Configurar (ver «✏️ Editar preguntas y frases» en «🎮 Jugar»). Las que vienen con el juego están en `frases.js`.
+### ⚡ Reflejos
+*Hecho por Aaron · 2 a 8 jugadores · individual · 🍺 de beber · `reflejos`*
+
+En la tele hay un semáforo en rojo. En un momento al azar se pone **verde**… ¡y hay que pulsar!
+
+- **Cómo se juega:** el botón **«⚡ ¡YA!»** ya está en el móvil desde el principio. Púlsalo en cuanto la tele se ponga verde.
+- **Trampa:** a veces la tele se pone **amarilla** un momento antes. ¡No piques!
+- **Quién bebe 🍺:** si pulsas antes de tiempo, **2 sorbos**. El más lento de la ronda (o quien no pulsa), **1 sorbo**.
+- **Puntos por ronda:** 30 el más rápido, 20 el segundo y 10 el tercero.
+- **Se acaba:** después de 5 rondas. El tiempo incluye lo que tarda el WiFi, más o menos igual para todos.
+### 🃏 Más alto o más bajo
+*Hecho por Aaron · 2 a 8 jugadores · individual, por turnos · 🍺 de beber · `mas-alto-mas-bajo`*
+
+En la tele hay una carta boca arriba (del As al Rey). ¿La siguiente será más alta o más baja?
+
+- **Cómo se juega:** por turnos. Al que le toca le salen dos botones en el móvil: **«⬆️ Más alta»** o **«⬇️ Más baja»**. Si no elige en 10 segundos, elige el juego al azar.
+- **La cadena 🔥:** cada acierto alarga la cadena y el turno pasa al siguiente.
+- **Quién bebe 🍺:** si fallas (o sale la misma carta), bebes **tantos sorbos como cartas llevaba la cadena** (mínimo 1, máximo 5), y la cadena vuelve a 0.
+- **Puntos:** cada acierto vale 10 por la longitud de la cadena (10, 20, 30…).
+- **Se acaba:** después de 3 vueltas (2 si sois más de 4). As = 1, J = 11, Q = 12, K = 13.
+### 🎡 Ruleta de retos
+*Hecho por Aaron · 2 a 8 jugadores · individual · 🍺 de beber · `ruleta-retos`*
+
+La tele gira una ruleta con las caras de todos, elige a uno y le pone un reto (*«Habla como un robot hasta tu próximo turno»*).
+
+- **Cómo se juega:** el elegido tiene en el móvil **«✅ ¡Hecho!»** y **«🍺 Me rajo»**. Tiene 60 segundos. La ruleta va eligiendo a los que menos han salido.
+- **Si dice que lo ha hecho:** los demás votan **«👍 Vale»** o **«👎 No vale»** (no se ve qué vota cada uno hasta el final).
+- **Quién bebe 🍺:** si se raja, **3 sorbos**. Si la mayoría dice que no vale, **2 sorbos**. Si vale, **+50 puntos** y **reparte 2 sorbos** a quien quiera.
+- **Se acaba:** después de 4 retos.
+- **Vuestros retos:** con el botón **✏️ Editar retos** de ⚙️ Configurar (ver «✏️ Editar preguntas y frases» en «🎮 Jugar»). Que sean para reírse, nada peligroso. Los que vienen con el juego están en `retos.js`.
 
 ### 📐 Plantillas (ejemplos para copiar)
 No son juegos de verdad: son ejemplos cortos y muy comentados para empezar el tuyo. Cuando haya bastantes minijuegos, se quitarán de la partida.

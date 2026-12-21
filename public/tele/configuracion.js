@@ -215,9 +215,11 @@ export function pintarConfigurador(raiz, { minijuegos, numJugadores, config, alC
     if (modulo.autor) insignias.append(crear('span', 'insignia insignia-autor', `✏️ ${modulo.autor}`));
 
     li.append(etiqueta, insignias);
-    if (carpeta === 'quiz' && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
-      const editar = crear('a', 'config-editar-quiz', '✏️ Editar preguntas');
-      editar.href = '/editor-quiz/';
+    // Si el minijuego tiene editor (editor: { enlace, texto }), un botón para abrirlo.
+    // Desde fuera del PC del servidor el editor pide la clave (CLAVE_EDITOR).
+    if (modulo.editor?.enlace) {
+      const editar = crear('a', 'config-editar', modulo.editor.texto || '✏️ Editar');
+      editar.href = modulo.editor.enlace;
       editar.target = '_blank';
       editar.rel = 'noopener';
       li.append(editar);

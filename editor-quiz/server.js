@@ -1,9 +1,10 @@
 // Editor local opcional. Arranca con node editor-quiz/server.js
 import express from 'express';
-import { readFileSync, writeFileSync, renameSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { preguntas } from '../public/minijuegos/quiz/preguntas.js';
+import { acceso, leerDatos, guardarDatos, CARPETA_DATOS } from '../editores/comun.js';
 
 export const app = express();
 const puerto = 39473;
@@ -12,15 +13,17 @@ const carpeta = new URL('../public/minijuegos/quiz/', import.meta.url);
 const archivo = new URL('personalizadas.json', carpeta);
 // Las 32 preguntas originales tienen un número reservado. Las demás lo guardan en JSON.
 const primera = { Anime: 1, Películas: 9, 'Cultura general': 17, España: 25 };
-const leer = () => JSON.parse(readFileSync(archivo, 'utf8'));
+// Lo que se edita se guarda en datos/quiz.json (fuera de git). personalizadas.json son las
+// que ya venían en el proyecto. Si una pregunta está en los dos, manda la de datos/.
+const editadas = () => leerDatos('quiz.json', []);
+const leer = () => {
+  const propias = editadas();
+  const delProyecto = JSON.parse(readFileSync(archivo, 'utf8'));
+  return [...propias, ...delProyecto.filter((p) => !propias.some((x) => x.id === p.id))];
+};
 
-app.use((req, res, next) => {
-  const local = ['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
-  if (!local || !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host)) return res.sendStatus(403);
-  if (req.headers.origin && req.headers.origin !== 'http://' + req.headers.host) return res.sendStatus(403);
-  res.set({ 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff' });
-  next();
-});
+// Solo desde el PC del servidor, o desde fuera con la clave (ver editores/comun.js)
+app.use(acceso());
 app.use(express.json({limit:'3mb'}));
 app.get('/', (_, res) => res.sendFile(fileURLToPath(new URL('panel.html', import.meta.url))));
 app.use('/imagenes', express.static(fileURLToPath(new URL('imagenes/', carpeta))));
@@ -28,6 +31,7 @@ app.use('/imagenes', express.static(fileURLToPath(new URL('imagenes/', carpeta))
 const publico = new URL('../public/', import.meta.url);
 app.use('/comun/estilos', express.static(fileURLToPath(new URL('comun/estilos/', publico))));
 app.use('/tele/estilos', express.static(fileURLToPath(new URL('tele/estilos/', publico))));
+app.use('/datos', express.static(fileURLToPath(CARPETA_DATOS)));
 app.get('/banco', (_, res) => {
   const propias = leer();
   const base = Object.entries(preguntas).flatMap(([tema, lista]) => lista.map((f, i) => ({
@@ -105,7 +109,7 @@ app.get('/buscar', async (req,res)=>{
 });
 
 app.post('/guardar', (req,res) => {
-  if (req.headers.origin !== 'http://' + req.headers.host || !req.is('application/json')) return res.sendStatus(403);
+  if (!req.is('application/json')) return res.sendStatus(415);
   const {id, tema, datos, foto, fuente} = req.body;
   const error = texto => res.status(400).json({error:texto});
   if (!Object.hasOwn(preguntas,tema) || !Array.isArray(datos) || datos.length !== 5 ||
@@ -129,14 +133,14 @@ app.post('/guardar', (req,res) => {
     if (typeof foto !== 'string' || !foto.startsWith('data:image/webp;base64,')) return error('Formato incorrecto.');
     const bytes = Buffer.from(foto.split(',')[1], 'base64');
     if (bytes.toString('ascii',0,4) !== 'RIFF' || bytes.toString('ascii',8,12) !== 'WEBP') return error('Imagen no válida.');
-    mkdirSync(new URL('imagenes/', carpeta), {recursive:true});
-    ficha.imagen = './imagenes/' + randomUUID() + '.webp';
-    writeFileSync(new URL(ficha.imagen, carpeta), bytes);
+    // Las fotos subidas también van a datos/ (la tele las pide en /datos/quiz-imagenes/…)
+    mkdirSync(new URL('quiz-imagenes/', CARPETA_DATOS), {recursive:true});
+    const nombre = 'quiz-imagenes/' + randomUUID() + '.webp';
+    writeFileSync(new URL(nombre, CARPETA_DATOS), bytes);
+    ficha.imagen = '/datos/' + nombre;
     ficha.fuente = typeof fuente === 'string' ? fuente.slice(0,500) : '';
   }
-  const temporal = new URL('personalizadas.tmp', carpeta);
-  writeFileSync(temporal, JSON.stringify([ficha,...lista.filter(p => p.id !== id)], null, 2) + '\n');
-  renameSync(temporal, archivo);
+  guardarDatos('quiz.json', [ficha, ...editadas().filter(p => p.id !== ficha.id)]);
   res.json(ficha);
 });
 if (process.argv[1] === fileURLToPath(import.meta.url)) app.listen(puerto,'127.0.0.1',() => console.log('Editor del quiz en http://' + host));
