@@ -12,6 +12,7 @@
 export const MINIJUEGOS = [
   { carpeta: 'quiz' },
   { carpeta: 'tirar-cuerda' },
+  { carpeta: 'construir-torre' },
   { carpeta: 'quien-es-mas-probable' },
   { carpeta: 'yo-nunca' },
   { carpeta: 'reflejos' },
@@ -20,5 +21,4 @@ export const MINIJUEGOS = [
   { carpeta: '_plantilla-2d' },
   { carpeta: '_plantilla-3d' },
   { carpeta: '_plantilla-dibujo' },
-  { carpeta: 'construir-torre' },
 ];
