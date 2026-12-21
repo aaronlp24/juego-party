@@ -1,0 +1,11 @@
+{
+  "name": "juego-party",
+  "version": "0.1.0",
+  "description": "Juego party web: la tele es la pantalla y los móviles son los mandos",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  }
+}
