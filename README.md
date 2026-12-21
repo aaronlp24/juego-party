@@ -70,6 +70,7 @@ Todos los minijuegos del juego, explicados. **Si haces uno, añade aquí su fich
 |---|---|---|---|---|---|
 | 🛒 [Carrito de supermercado](#-carrito-de-supermercado) | Ian | 2–8 | Individual | Joystick | 55 s |
 | ⚖️ [No lo sueltes](#️-no-lo-sueltes) | Ian | 2–8 | Individual | Inclinar el móvil | 45 s |
+| 🏗️ [Construid la torre](#️-construid-la-torre) | Aaron | 1–8 | Individual o equipos (2, 3 o 4) | Un botón (por turnos) | 60 s |
 
 > En **modo equipos** también salen los minijuegos individuales: cada equipo gana la **media** de lo que hacen sus jugadores.
 
@@ -93,6 +94,18 @@ Cada jugador tiene una bola en un plato redondo. ¡Que no se caiga!
 - **Puntos:** 10 por cada segundo que aguantas (como mucho, 450).
 - **Se acaba:** cuando se caen todos o a los 45 segundos.
 - **Ojo:** el sensor del móvil solo funciona con **HTTPS**, o sea, jugando en el [servidor de Jan](#-jugar-por-internet-cada-uno-desde-su-casa). En casa con `http://192.168…` el móvil dice que no tiene sensor.
+
+### 🏗️ Construid la torre
+*Hecho por Aaron · 1 a 8 jugadores · individual o por equipos (2, 3 o 4) · `construir-torre`*
+
+Cada equipo (o cada jugador, en individual) construye su torre en su trozo de pantalla. Arriba, una grúa mueve el bloque de lado a lado.
+
+- **Cómo se juega:** por **turnos**: al que le toca le sale **"⬇️ ¡SUELTA!"** en el móvil (los demás ven de quién es el turno). Pulsa cuando el bloque esté justo encima de la torre.
+- **Ojo con lo que sobresale:** se corta y se cae, y la torre se va estrechando. Si lo clavas: **¡Perfecto!** y no pierdes nada.
+- **Vidas:** si el bloque no toca la torre, pierdes una ❤️. Con 3 fallos, vuestra torre se acaba. Si no pulsas en 5 segundos, se suelta solo.
+- **Cada vez más difícil:** cuanto más alta la torre, más rápido se mueve la grúa.
+- **Puntos:** la torre más alta se lleva 100, y las demás, en proporción (la mitad de pisos, 50).
+- **Se acaba:** a los 60 segundos o cuando todas las torres se quedan sin vidas.
 
 ### 📐 Plantillas (ejemplos para copiar)
 No son juegos de verdad: son ejemplos cortos y muy comentados para empezar el tuyo. Cuando haya bastantes minijuegos, se quitarán de la partida.
