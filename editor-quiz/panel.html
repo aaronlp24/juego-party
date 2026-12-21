@@ -80,25 +80,33 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .espacio { margin-top: 16px; }
 .enlaces { gap: 16px; font-size: 14px; }
 
-/* ---------- Temas (botones) y lista de preguntas (con su propio scroll) ---------- */
-/* Antes eran <select> del navegador, que no se pueden poner con el estilo del juego */
-.fila-temas { align-items: flex-start; }
-.temas { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.temas button { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 8px 10px; font-size: 14px; box-shadow: inset 0 -3px #daeaff, 0 3px var(--tinta); }
-.temas button[aria-pressed=true] { background: var(--azul); color: #fff; box-shadow: inset 0 -3px #1346ae, 0 3px var(--tinta); }
-.lista-preguntas { position: relative; list-style: none; margin: 0; padding: 6px; display: grid; gap: 6px; max-height: 270px;
-  overflow-y: auto; overscroll-behavior: contain; background: #f3f9ff; border: 2.5px solid var(--tinta); border-radius: 14px;
-  box-shadow: inset 0 3px #d8ebff; scrollbar-width: thin; scrollbar-color: #9fb6d6 transparent; }
-.pregunta { width: 100%; display: flex; align-items: flex-start; gap: 10px; text-align: left; white-space: normal;
-  padding: 8px 10px; font-size: 14px; font-weight: 800; border-width: 2px; border-radius: 10px; box-shadow: inset 0 -3px #e3efff; }
-.pregunta:enabled:hover { transform: none; }
-.pregunta:not([aria-selected=true]):hover { background: #fff8d6; }
-.pregunta .num { flex: none; font-weight: 1000; color: #3d5577; }
-.pregunta .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.pregunta .foto { flex: none; }
-.pregunta[aria-selected=true] { background: var(--azul); color: #fff; box-shadow: inset 0 -3px #1346ae; }
-.pregunta[aria-selected=true] .num { color: #fff; }
-.lista-vacia { padding: 10px; color: #6a7f9c; font-weight: 800; }
+/* ---------- Desplegables (tema y pregunta) ---------- */
+/* Funcionan como un <select>, pero la lista que se abre es nuestra:
+   la del navegador no se puede poner con el estilo del juego. */
+.desplegable { position: relative; flex: 1; min-width: 0; }
+.desplegable-boton { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; font-weight: 800;
+  padding: 11px 13px; background: #f3f9ff; border: 2.5px solid var(--tinta); border-radius: 14px; box-shadow: inset 0 3px #d8ebff; }
+.desplegable-boton:enabled:hover { transform: none; background: #fff; }
+.desplegable-boton:enabled:active { transform: none; box-shadow: inset 0 3px #d8ebff; }
+.desplegable-boton[aria-expanded=true] { outline: 3px solid var(--sol); outline-offset: 1px; background: #fff; }
+.desplegable-boton .txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.desplegable-boton .flecha { flex: none; transition: transform .15s; }
+.desplegable-boton[aria-expanded=true] .flecha { transform: rotate(180deg); }
+.desplegable .num { flex: none; font-weight: 1000; color: #3d5577; }
+.desplegable .foto { flex: none; }
+/* La lista que se abre: flota encima de lo de abajo */
+.desplegable-menu { position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; right: 0; margin: 0; padding: 6px;
+  list-style: none; display: grid; gap: 4px; max-height: min(380px, 55vh); overflow-y: auto; overscroll-behavior: contain;
+  background: #fff; border: var(--borde); border-radius: 16px; box-shadow: 0 5px var(--tinta), 0 16px 30px #2676ac55;
+  scrollbar-width: thin; scrollbar-color: #9fb6d6 transparent; animation: desplegar .14s ease-out; }
+@keyframes desplegar { from { opacity: 0; transform: translateY(-6px); } }
+.desplegable-opcion { display: flex; align-items: flex-start; gap: 10px; padding: 9px 11px; border-radius: 10px;
+  font-size: 14px; font-weight: 800; cursor: pointer; }
+.desplegable-opcion .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.desplegable-opcion.activa { background: #fff3b8; }
+.desplegable-opcion[aria-selected=true] { background: var(--azul); color: #fff; }
+.desplegable-opcion[aria-selected=true] .num { color: #fff; }
+
 
 /* ---------- Pantallas estrechas (móvil o ventana pequeña) ---------- */
 @media (max-width: 820px) {
@@ -112,8 +120,6 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 @media (max-width: 480px) {
   header { gap: 10px; }
   #ocultar { width: 100%; }
-  .fila-temas { flex-wrap: wrap; }
-  .fila-temas #nueva { width: 100%; }
 }
 </style>
 <header>
@@ -125,10 +131,10 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 <main>
 <section>
 <h2>Banco de preguntas clásicas</h2>
-<div class="fila fila-temas"><div id="tema" class="temas" role="group" aria-label="Tema"></div><button id="nueva">+ Nueva</button></div>
+<div class="fila"><div id="tema" class="desplegable"></div><button id="nueva">+ Nueva</button></div>
 <label for="filtro">Buscar por número o en esta temática</label>
 <input id="filtro" type="search" placeholder="Número (#042), título o palabras">
-<label id="cuenta">Pregunta del banco</label><ul id="lista" class="lista-preguntas" role="listbox" aria-labelledby="cuenta"></ul>
+<label id="cuenta">Pregunta del banco</label><div id="lista" class="desplegable"></div>
 <form id="editor">
 <label for="texto">Enunciado · Usa **título** para destacarlo en dorado</label><textarea id="texto" maxlength="150" required></textarea>
 <label for="correcta">Respuesta correcta</label><input id="correcta" required maxlength="50">
@@ -158,7 +164,7 @@ const $ = id => document.getElementById(id);
 const campos = [$('texto'), $('correcta'), ...document.querySelectorAll('#otras input')];
 let banco, foto, fuente, generacion=0;
 const TEMAS=['Anime','Películas','Cultura general','España'];
-let tema=TEMAS[0];   // el tema elegido (botones de arriba)
+let tema=TEMAS[0];   // el tema elegido
 let seleccion='';    // id de la pregunta elegida ('' = una nueva)
 function mostrar(url) {
   $('vista').hidden = $('quitar').hidden = !url;
@@ -173,7 +179,7 @@ function referencia(ficha) {
 function elegir() {
   generacion++;
   const ficha = banco.find(f=>f.id===seleccion);
-  if(ficha && ficha.tema!==tema){tema=ficha.tema;pintarTemas()}
+  if(ficha && ficha.tema!==tema){tema=ficha.tema;temas.valor=tema}
   campos.forEach((c,i)=>c.value=ficha?.datos[i] || '');
   $('guardar').textContent=ficha ? 'Guardar pregunta ' + referencia(ficha) : 'Crear pregunta';
   foto = ficha?.imagen ? 'mantener' : null;
@@ -184,22 +190,89 @@ function elegir() {
   $('estado').textContent = '';
 }
 function normalizar(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('**','')}
-// Botones de los temas
-function pintarTemas(){
-  $('tema').replaceChildren(...TEMAS.map(t=>{
-    const b=document.createElement('button');
-    b.type='button';
-    b.textContent=t;
-    b.setAttribute('aria-pressed',String(t===tema));
-    b.onclick=()=>{ if(t===tema) return; tema=t; $('filtro').value=''; listar(); };
-    return b;
-  }));
+// ---------- Desplegable con el estilo del juego ----------
+// Se usa como un <select>: un botón con lo elegido y, al pulsarlo, se abre la lista.
+// opciones = [{ valor, texto, num?, foto? }]. Los textos van con textContent.
+const trozo=(clase,texto)=>{const s=document.createElement('span');s.className=clase;s.textContent=texto;return s};
+function crearDesplegable(raiz, nombre, alCambiar){
+  const boton=document.createElement('button');
+  boton.type='button';
+  boton.className='desplegable-boton';
+  boton.setAttribute('aria-haspopup','listbox');
+  boton.setAttribute('aria-expanded','false');
+  boton.setAttribute('aria-label',nombre);
+  const menu=document.createElement('ul');
+  menu.className='desplegable-menu';
+  menu.setAttribute('role','listbox');
+  menu.hidden=true;
+  raiz.append(boton,menu);
+  let opciones=[], valor='', activa=-1;
+  // Lo que se ve de una opción: número, texto y 🖼️ si tiene imagen
+  const partes=o=>[...(o.num?[trozo('num',o.num)]:[]), trozo('txt',o.texto), ...(o.foto?[trozo('foto','🖼️')]:[])];
+  function pintarBoton(){
+    const o=opciones.find(o=>o.valor===valor);
+    boton.replaceChildren(...(o?partes(o):[trozo('txt','—')]), trozo('flecha','▾'));
+  }
+  // Ilumina una opción (con el ratón o las flechas) y la deja a la vista
+  function iluminar(i, centrar){
+    activa=i;
+    [...menu.children].forEach((li,j)=>li.classList.toggle('activa',j===i));
+    const li=menu.children[i];
+    if(!li) return;
+    if(centrar) menu.scrollTop=li.offsetTop-menu.clientHeight/2+li.offsetHeight/2;
+    else if(li.offsetTop<menu.scrollTop) menu.scrollTop=li.offsetTop;
+    else if(li.offsetTop+li.offsetHeight>menu.scrollTop+menu.clientHeight) menu.scrollTop=li.offsetTop+li.offsetHeight-menu.clientHeight;
+  }
+  function abrir(){
+    menu.replaceChildren(...opciones.map((o,i)=>{
+      const li=document.createElement('li');
+      li.className='desplegable-opcion';
+      li.setAttribute('role','option');
+      li.setAttribute('aria-selected',String(o.valor===valor));
+      li.append(...partes(o));
+      li.onclick=()=>escoger(o.valor);
+      li.onpointermove=()=>{ if(activa!==i) iluminar(i); };
+      return li;
+    }));
+    menu.hidden=false;
+    boton.setAttribute('aria-expanded','true');
+    iluminar(opciones.findIndex(o=>o.valor===valor), true); // abre con la elegida en medio
+  }
+  function cerrar(){ menu.hidden=true; boton.setAttribute('aria-expanded','false'); }
+  function escoger(v){
+    cerrar();
+    boton.focus();
+    if(v===valor) return;
+    valor=v;
+    pintarBoton();
+    alCambiar(v);
+  }
+  boton.onclick=()=>menu.hidden?abrir():cerrar();
+  // Teclado: ↑ ↓ para moverse, Enter para elegir, Esc para cerrar
+  boton.onkeydown=e=>{
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault();
+      if(menu.hidden) return abrir();
+      iluminar(Math.max(0,Math.min(opciones.length-1,activa+(e.key==='ArrowDown'?1:-1))));
+    } else if(e.key==='Enter'&&!menu.hidden){
+      e.preventDefault();
+      if(opciones[activa]) escoger(opciones[activa].valor);
+    } else if(e.key==='Escape') cerrar();
+  };
+  // Pinchar fuera lo cierra
+  document.addEventListener('pointerdown',e=>{ if(!raiz.contains(e.target)) cerrar(); });
+  return {
+    poner(nuevas,v){ opciones=nuevas; valor=v; pintarBoton(); if(!menu.hidden) abrir(); },
+    get valor(){ return valor; },
+    set valor(v){ valor=v; pintarBoton(); },
+  };
 }
-// Marca la elegida en la lista (sin volver a pintarla)
-function marcar(){
-  for(const b of $('lista').querySelectorAll('.pregunta')) b.setAttribute('aria-selected',String(b.dataset.id===seleccion));
-}
-// Lista de preguntas del tema (o la del número que se busque). Textos con textContent.
+const EMOJI_TEMA={'Anime':'🍥','Películas':'🎬','Cultura general':'🧠','España':'🥘'};
+const temas=crearDesplegable($('tema'),'Tema',t=>{ tema=t; $('filtro').value=''; listar(); });
+temas.poner(TEMAS.map(t=>({valor:t, texto:EMOJI_TEMA[t]+' '+t})), tema);
+const lista=crearDesplegable($('lista'),'Pregunta',id=>{ seleccion=id; elegir(); });
+
+// Rellena el desplegable de preguntas del tema (o la del número que se busque)
 function listar(id) {
   const filtro=normalizar($('filtro').value.trim());
   const porNumero=/^#?\d+$/.test(filtro);
@@ -209,28 +282,8 @@ function listar(id) {
     .sort((a,b)=>a.numero-b.numero);
   $('cuenta').textContent='Preguntas encontradas · '+fichas.length;
   seleccion = id ?? fichas[0]?.id ?? '';
-  pintarTemas();
-  const items = fichas.map(f=>{
-    const li=document.createElement('li');
-    const b=document.createElement('button');
-    b.type='button';
-    b.className='pregunta';
-    b.dataset.id=f.id;
-    b.setAttribute('role','option');
-    const num=document.createElement('span'); num.className='num'; num.textContent=referencia(f);
-    const txt=document.createElement('span'); txt.className='txt'; txt.textContent=f.datos[0].replaceAll('**','');
-    b.append(num,txt);
-    if(f.imagen){ const foto=document.createElement('span'); foto.className='foto'; foto.textContent='🖼️'; foto.title='Con imagen'; b.append(foto); }
-    b.onclick=()=>{ seleccion=f.id; marcar(); elegir(); };
-    li.append(b);
-    return li;
-  });
-  if(!items.length){ const li=document.createElement('li'); li.className='lista-vacia'; li.textContent='No hay ninguna con eso.'; items.push(li); }
-  $('lista').replaceChildren(...items);
-  marcar();
-  // Que se vea la elegida (moviendo solo la lista, no la página)
-  const elegida=$('lista').querySelector('[aria-selected=true]');
-  $('lista').scrollTop = elegida ? elegida.offsetTop - $('lista').clientHeight/2 + elegida.offsetHeight/2 : 0;
+  lista.poner([{valor:'', texto:'✨ Nueva pregunta'},
+    ...fichas.map(f=>({valor:f.id, num:referencia(f), texto:f.datos[0].replaceAll('**',''), foto:!!f.imagen}))], seleccion);
   $('total').textContent = banco.length + ' preguntas';
   elegir();
 }
