@@ -15,6 +15,7 @@ import { Server } from 'socket.io';
 const CARPETA = path.dirname(fileURLToPath(import.meta.url));
 const PUERTO = Number(process.env.PORT) || 3000;
 const MAX_JUGADORES = 8;
+const MAX_SALAS = 100; // salas a la vez: que nadie pueda llenar la memoria creándolas sin parar
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // sin I ni O, para no confundirlas con 1 y 0
 const ESPERA_TELE_MS = 60_000; // si la tele se desconecta, guardamos la sala 1 minuto
 
@@ -146,9 +147,14 @@ io.on('connection', (socket) => {
     if (typeof responder !== 'function') return;
     const token = String(datos?.token ?? '');
     const anterior = salas.get(String(datos?.codigoAnterior ?? '').toUpperCase());
+    const recupera = Boolean(anterior && token && anterior.teleToken === token);
     let sala;
 
-    if (anterior && token && anterior.teleToken === token) {
+    // Una tele solo lleva una sala: si esta conexión ya tenía otra, la cerramos
+    const previa = salaDeLaTele(socket);
+    if (previa && !(recupera && previa === anterior)) borrarSala(previa.codigo);
+
+    if (recupera) {
       // Es la misma tele que se ha recargado o reconectado
       sala = anterior;
       clearTimeout(sala.temporizadorBorrado);
@@ -157,6 +163,10 @@ io.on('connection', (socket) => {
       avisarMoviles(sala, 'tele-vuelve');
       console.log(`📺 La tele ha vuelto a la sala ${sala.codigo}`);
     } else {
+      if (salas.size >= MAX_SALAS) {
+        console.log(`⚠️  No se crea sala: ya hay ${MAX_SALAS} abiertas`);
+        return responder({ error: 'Hay demasiadas salas abiertas. Prueba en un rato.' });
+      }
       const codigo = nuevoCodigo();
       sala = {
         codigo,
