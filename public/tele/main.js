@@ -5,10 +5,21 @@
 //  y los móviles solo envían lo que pulsan.
 //
 //  Fases (solo se ve la <section> de la fase actual):
-//    CARGANDO → SALA_ESPERA → INTRO → JUGANDO → RESULTADOS → … → PODIO_FINAL
+//    CARGANDO → SALA_ESPERA (⇄ CONFIGURAR) → [EQUIPOS] → INTRO → JUGANDO
+//      → RESULTADOS → … → PODIO_FINAL
+//  (EQUIPOS solo sale en el modo por equipos)
+//
+//  Otros archivos de la tele:
+//    configuracion.js → opciones de la partida y pantalla ⚙️ Configurar
+//    equipos.js       → equipos y cómo repartir jugadores
 // =============================================================
 
 import { COLORES } from '/comun/colores.js';
+import {
+  cargarConfig, guardarConfig, infoMinijuego, motivoNoCompatible,
+  textoJugadores, textoEquipos, resumenConfig, pintarConfigurador,
+} from '/tele/configuracion.js';
+import { crearEquipos, equipoDe, moverAEquipo, repartirAlAzar } from '/tele/equipos.js';
 
 // ----------------------------- Ajustes -----------------------------
 const MAX_JUGADORES = 8;
@@ -37,7 +48,12 @@ const jugadores = new Map();
 let minijuegosValidos = [];     // [{ carpeta, modulo }] los que han cargado bien
 let minijuegosRotos = [];       // [{ carpeta, error }] los que han fallado al cargar
 
-// Partida en marcha: { lista: [{carpeta, modulo}], indice, modoPrueba }
+// Configuración de la partida (⚙️ Configurar). Se recuerda en este navegador.
+let config = cargarConfig();
+
+// Partida en marcha:
+// { lista: [{carpeta, modulo}], indice, modoPrueba, modo, finalDoble,
+//   equipos: null o [{ id, nombre, emoji, color, ids: Set, puntos }] }
 let partida = null;
 
 // Minijuego que se está jugando ahora mismo (null si no hay ninguno):
@@ -141,6 +157,7 @@ function alRecibirSala(respuesta) {
   codigoSala = respuesta.codigo;
   sessionStorage.setItem(CLAVE_CODIGO, codigoSala);
   $('codigo-sala').textContent = codigoSala;
+  pintarQr();
 
   const listaServidor = respuesta.jugadores || [];
 
@@ -221,6 +238,11 @@ function alVolverJugador(j) {
 }
 
 function alRecibirInput({ id, datos }) {
+  // Mientras se forman los equipos, los botones del móvil sirven para elegir equipo
+  if (fase === 'EQUIPOS') {
+    alElegirEquipo(id, datos);
+    return;
+  }
   // Solo pasamos el input al minijuego si ya ha terminado de empezar
   if (fase !== 'JUGANDO' || !actual || !actual.listo || actual.terminado) return;
   llamarSeguro('alRecibirInput', id, datos);
@@ -274,7 +296,6 @@ async function cargarMinijuegos() {
   try {
     const modLista = await import('/minijuegos/lista.js');
     lista = modLista.MINIJUEGOS || [];
-    rondasPorPartida = modLista.RONDAS_POR_PARTIDA || 6;
   } catch (error) {
     console.error('💥 No se ha podido cargar /minijuegos/lista.js:', error);
     minijuegosRotos.push({ carpeta: 'lista.js', error: mensajeDeError(error) });
@@ -302,8 +323,20 @@ async function cargarMinijuegos() {
   pintarModoPruebas();
 }
 
-let rondasPorPartida = 6;
 const promesaCarga = cargarMinijuegos();
+
+// Minijuegos que entrarían en una partida ahora mismo:
+// activados en el configurador y que encajan con los jugadores conectados y el modo.
+function minijuegosJugables() {
+  const n = conectados().length;
+  return minijuegosValidos.filter((m) =>
+    !config.desactivados.includes(m.carpeta) && !motivoNoCompatible(m.modulo, n, config));
+}
+
+// Mínimo de jugadores para poder empezar
+function minimoJugadores() {
+  return config.modo === 'equipos' ? Math.max(2, config.numEquipos) : 2;
+}
 
 // =============================================================
 //  SALA DE ESPERA
@@ -360,20 +393,66 @@ function pintarJugadores() {
   $('contador-jugadores').textContent = `${jugadores.size}/${MAX_JUGADORES}`;
   $('sala-vacia').hidden = jugadores.size > 0;
   actualizarBotonesSala();
+  // Si estamos en otras pantallas que dependen de los jugadores, también se repintan
+  if (fase === 'CONFIGURAR') pintarPantallaConfigurar();
+  if (fase === 'EQUIPOS') pintarEquipos();
 }
 
 function actualizarBotonesSala() {
   const n = conectados().length;
   const hayJuegos = minijuegosValidos.length > 0;
+  const jugables = minijuegosJugables();
+  const minimo = minimoJugadores();
 
-  $('boton-empezar').disabled = !(n >= 2 && hayJuegos);
+  $('boton-empezar').disabled = !(n >= minimo && jugables.length > 0);
   $('boton-probar').disabled = !(n >= 1 && hayJuegos);
 
   let pista = '';
   if (!hayJuegos) pista = '⚠️ No hay ningún minijuego que funcione (mira "Modo pruebas")';
-  else if (n < 2) pista = 'Hacen falta al menos 2 jugadores para empezar';
+  else if (n < minimo) {
+    pista = config.modo === 'equipos'
+      ? `Hacen falta al menos ${minimo} jugadores para jugar con ${config.numEquipos} equipos`
+      : `Hacen falta al menos ${minimo} jugadores para empezar`;
+  } else if (jugables.length === 0) {
+    pista = `⚠️ Ningún minijuego elegido se puede jugar con ${n} jugadores en este modo. Mira ⚙️ Configurar partida`;
+  }
   $('pista-empezar').textContent = pista;
+  $('resumen-config').textContent = textoResumen();
 }
+
+function textoResumen() {
+  const activados = minijuegosValidos.filter((m) => !config.desactivados.includes(m.carpeta)).length;
+  return resumenConfig(config, minijuegosJugables().length, conectados().length, activados);
+}
+
+// ----------------------- CONFIGURAR PARTIDA -----------------------
+
+function irAConfigurar() {
+  mostrarFase('CONFIGURAR');
+  pintarPantallaConfigurar();
+}
+
+function pintarPantallaConfigurar() {
+  pintarConfigurador($('configurador'), {
+    minijuegos: minijuegosValidos,
+    numJugadores: conectados().length,
+    config,
+    alCambiar: (nueva) => {
+      config = nueva;
+      guardarConfig(config);
+      pintarPantallaConfigurar();
+      actualizarBotonesSala();
+    },
+  });
+  const n = conectados().length;
+  $('resumen-config-configurar').textContent = n > 0 ? `Con ${n} jugadores:  ${textoResumen()}` : textoResumen();
+}
+
+$('boton-configurar').addEventListener('click', irAConfigurar);
+$('boton-config-listo').addEventListener('click', () => {
+  mostrarFase('SALA_ESPERA');
+  pintarJugadores();
+});
 
 function pintarModoPruebas() {
   // Desplegable con los minijuegos que han cargado bien
@@ -436,8 +515,33 @@ async function pintarUrls() {
     li.textContent = url;
     lista.appendChild(li);
   }
+  urlEntrada = urls[0] || location.origin;
+  pintarQr();
 }
+let urlEntrada = null;
 pintarUrls();
+
+// QR que lleva al móvil a la página de entrar con el código de sala ya puesto
+// (la librería está en node_modules y la sirve el servidor: funciona sin internet)
+async function pintarQr() {
+  const caja = $('qr-sala');
+  if (!urlEntrada || !codigoSala) return;
+  const direccion = `${urlEntrada}/?sala=${codigoSala}`;
+  try {
+    const { default: qrcode } = await import('qrcode-generator');
+    const qr = qrcode(0, 'M'); // 0 = tamaño automático, 'M' = corrección de errores media
+    qr.addData(direccion);
+    qr.make();
+    const img = document.createElement('img');
+    img.src = qr.createDataURL(8, 2);
+    img.alt = `QR para entrar: ${direccion}`;
+    caja.replaceChildren(img);
+    caja.hidden = false;
+  } catch (error) {
+    console.error('No se ha podido crear el QR:', error);
+    caja.hidden = true; // sin QR se puede entrar igual escribiendo la dirección
+  }
+}
 
 // Botones de la sala
 $('boton-empezar').addEventListener('click', () => empezarPartida(false));
@@ -460,23 +564,148 @@ document.addEventListener('fullscreenchange', () => {
 // =============================================================
 
 // modoPrueba = true → se juega solo el minijuego de esa carpeta
+// (en modo prueba no se mira si encaja con los jugadores: es para probar)
 function empezarPartida(modoPrueba, carpeta) {
-  if (minijuegosValidos.length === 0) return;
+  let lista;
+  let modo = config.modo;
+  let numEquipos = config.numEquipos;
+
+  if (modoPrueba) {
+    lista = minijuegosValidos.filter((m) => m.carpeta === carpeta);
+    if (lista.length === 0) return;
+    const info = infoMinijuego(lista[0].modulo);
+    if (info.equipos === 'solo') modo = 'equipos'; // un juego solo-equipos se prueba por equipos
+    if (modo === 'equipos' && info.equipos !== 'no' && !info.numEquipos.includes(numEquipos)) {
+      numEquipos = info.numEquipos[0];
+    }
+  } else {
+    const jugables = barajar(minijuegosJugables());
+    if (jugables.length === 0) return;
+    lista = config.rondas > 0 ? jugables.slice(0, config.rondas) : jugables;
+  }
 
   emitir('estado-sala', { abierta: false }); // ya no entra gente nueva
   for (const j of jugadores.values()) j.puntos = 0;
 
-  let lista;
-  if (modoPrueba) {
-    lista = minijuegosValidos.filter((m) => m.carpeta === carpeta);
-    if (lista.length === 0) return;
+  partida = {
+    lista,
+    indice: 0,
+    modoPrueba,
+    modo,
+    finalDoble: config.finalDoble && !modoPrueba,
+    equipos: modo === 'equipos' ? crearEquipos(numEquipos) : null,
+  };
+
+  if (!partida.equipos) {
+    iniciarRonda();
+  } else if (modoPrueba) {
+    // Para probar, equipos al azar y directos a jugar
+    repartirAlAzar(partida.equipos, conectados().map((j) => j.id));
+    iniciarRonda();
   } else {
-    lista = barajar(minijuegosValidos).slice(0, rondasPorPartida);
+    if (config.formarEquipos === 'azar') repartirAlAzar(partida.equipos, conectados().map((j) => j.id));
+    irAFormarEquipos();
+  }
+}
+
+// ----------------------------- FORMAR EQUIPOS -----------------------------
+
+function irAFormarEquipos() {
+  mostrarFase('EQUIPOS');
+  $('equipos-subtitulo').textContent = config.formarEquipos === 'elegir'
+    ? '📱 Elegid vuestro equipo en el móvil (podéis cambiar hasta pulsar ¡Listos!)'
+    : '🔀 Equipos hechos al azar. Si no os gustan, ¡mezclad otra vez!';
+  for (const j of conectados()) mandarPantallaEquipo(j.id);
+  pintarEquipos();
+}
+
+// Lo que ve cada móvil mientras se forman los equipos
+function mandarPantallaEquipo(idJugador) {
+  const equipo = equipoDe(partida.equipos, idJugador);
+  if (config.formarEquipos === 'elegir') {
+    mandarPantalla(idJugador, {
+      tipo: 'botones',
+      titulo: equipo ? `Estás en el ${equipo.nombre} ${equipo.emoji}` : 'Elige tu equipo',
+      opciones: partida.equipos.map((e) => ({ texto: `${e.emoji} ${e.nombre}`, color: e.color })),
+      unaVez: false, // se puede cambiar de equipo
+    });
+  } else {
+    mandarPantalla(idJugador, equipo
+      ? { tipo: 'espera', emoji: equipo.emoji, texto: `¡Eres del ${equipo.nombre}!` }
+      : PANTALLA_MIRA_TELE);
+  }
+}
+
+function alElegirEquipo(idJugador, datos) {
+  if (!partida || !partida.equipos || config.formarEquipos !== 'elegir') return;
+  if (!datos || datos.accion !== 'boton') return;
+  const equipo = partida.equipos[datos.indice];
+  if (!equipo) return;
+  moverAEquipo(partida.equipos, idJugador, equipo);
+  mandarPantallaEquipo(idJugador);
+  pintarEquipos();
+}
+
+function pintarEquipos() {
+  if (!partida || !partida.equipos) return;
+  const columnas = $('equipos-columnas');
+  columnas.replaceChildren();
+
+  for (const e of partida.equipos) {
+    const tarjeta = document.createElement('div');
+    tarjeta.className = 'tarjeta equipo-tarjeta';
+    tarjeta.style.setProperty('--color', e.color);
+    const titulo = document.createElement('h3');
+    titulo.textContent = `${e.emoji} ${e.nombre}`;
+    const lista = document.createElement('ul');
+    lista.className = 'lista-jugadores';
+    for (const id of e.ids) {
+      const j = jugadores.get(id);
+      if (j) lista.appendChild(chipJugador(j));
+    }
+    tarjeta.append(titulo, lista);
+    columnas.appendChild(tarjeta);
   }
 
-  partida = { lista, indice: 0, modoPrueba };
-  iniciarRonda();
+  // ¿Se puede empezar? Todos los conectados con equipo y ningún equipo vacío
+  const sinEquipo = conectados().filter((j) => !equipoDe(partida.equipos, j.id));
+  const hayVacio = partida.equipos.some((e) => ![...e.ids].some((id) => jugadores.get(id)?.conectado));
+  $('boton-equipos-listos').disabled = sinEquipo.length > 0 || hayVacio;
+  $('equipos-pista').textContent = sinEquipo.length > 0
+    ? `Falta por elegir: ${sinEquipo.map((j) => j.nombre).join(', ')}`
+    : (hayVacio ? 'Ningún equipo puede quedarse vacío' : '');
 }
+
+// Bolita de color + nombre de un jugador
+function chipJugador(j) {
+  const li = document.createElement('li');
+  li.className = 'jugador';
+  li.classList.toggle('desconectado', !j.conectado);
+  li.style.setProperty('--color', hexDeColor(j.color));
+  const bola = document.createElement('span');
+  bola.className = 'bola';
+  const nombre = document.createElement('span');
+  nombre.className = 'nombre';
+  nombre.textContent = j.nombre;
+  li.append(bola, nombre);
+  return li;
+}
+
+$('boton-equipos-azar').addEventListener('click', () => {
+  if (!partida || !partida.equipos) return;
+  repartirAlAzar(partida.equipos, conectados().map((j) => j.id));
+  for (const j of conectados()) mandarPantallaEquipo(j.id);
+  pintarEquipos();
+});
+$('boton-equipos-listos').addEventListener('click', () => {
+  if (!partida || !partida.equipos) return;
+  for (const j of conectados()) {
+    const e = equipoDe(partida.equipos, j.id);
+    mandarPantalla(j.id, { tipo: 'espera', emoji: e.emoji, texto: `¡Eres del ${e.nombre}! Mira la tele` });
+  }
+  iniciarRonda();
+});
+$('boton-equipos-volver').addEventListener('click', volverASala);
 
 // ----------------------------- INTRO -----------------------------
 function iniciarRonda() {
@@ -486,7 +715,24 @@ function iniciarRonda() {
     return;
   }
 
+  // Si se ha ido alguien, puede que algún minijuego ya no encaje: lo saltamos
+  if (!partida.modoPrueba) {
+    const configPartida = { ...config, modo: partida.modo };
+    while (partida.indice < partida.lista.length) {
+      const { modulo, carpeta } = partida.lista[partida.indice];
+      const motivo = motivoNoCompatible(modulo, conectados().length, configPartida);
+      if (!motivo) break;
+      console.info(`Saltamos "${modulo.nombre || carpeta}": ${motivo}`);
+      partida.lista.splice(partida.indice, 1);
+    }
+    if (partida.indice >= partida.lista.length) {
+      mostrarPodio();
+      return;
+    }
+  }
+
   const { modulo, carpeta } = partida.lista[partida.indice];
+  const info = infoMinijuego(modulo);
   mostrarFase('INTRO');
 
   $('intro-ronda').textContent = partida.modoPrueba
@@ -495,6 +741,11 @@ function iniciarRonda() {
   $('intro-nombre').textContent = modulo.nombre || carpeta;
   $('intro-instrucciones').textContent = modulo.instrucciones || '';
   $('intro-autor').textContent = modulo.autor ? `Hecho por ${modulo.autor}` : '';
+  let detalles = `${textoJugadores(info)} jugadores  ·  ${textoEquipos(info)}`;
+  if (partida.equipos && info.equipos === 'no') detalles = '👤 Cada uno juega solo: tu equipo gana la media de sus jugadores';
+  else if (partida.equipos) detalles = '🤝 ¡Se juega por equipos!';
+  $('intro-detalles').textContent = detalles;
+  $('intro-doble').hidden = !esRondaDoble();
 
   mandarPantalla('todos', PANTALLA_MIRA_TELE);
 
@@ -531,7 +782,20 @@ async function jugarRonda() {
     nombre: j.nombre,
     color: hexDeColor(j.color),
     indiceColor: j.color,
+    equipo: equipoDe(partida.equipos, j.id)?.id ?? null, // id del equipo, o null si es individual
   }));
+
+  // Equipos de esta ronda (solo en modo equipos), con los jugadores conectados
+  const idsRonda = new Set(jugadoresRonda.map((j) => j.id));
+  const equiposRonda = partida.equipos
+    ? partida.equipos.map((e) => ({
+      id: e.id,
+      nombre: e.nombre,
+      emoji: e.emoji,
+      color: e.color,
+      jugadores: [...e.ids].filter((id) => idsRonda.has(id)),
+    }))
+    : null;
 
   const ronda = {
     modulo,
@@ -541,7 +805,7 @@ async function jugarRonda() {
     intervalos: new Set(), // intervalos de ctx.cuentaAtras
     idsJugadores: new Set(jugadoresRonda.map((j) => j.id)),
   };
-  ronda.ctx = crearCtx(ronda, jugadoresRonda);
+  ronda.ctx = crearCtx(ronda, jugadoresRonda, equiposRonda);
   actual = ronda;
 
   try {
@@ -568,11 +832,14 @@ async function jugarRonda() {
 }
 
 // Crea el objeto ctx que recibe el minijuego (ver CLAUDE.md)
-function crearCtx(ronda, jugadoresRonda) {
+function crearCtx(ronda, jugadoresRonda, equiposRonda) {
   return {
     contenedor,
     jugadores: jugadoresRonda,
     colores: COLORES,
+    modo: equiposRonda ? 'equipos' : 'individual',
+    equipos: equiposRonda, // null en modo individual
+    rondaDoble: esRondaDoble(),
 
     mandarPantalla(para, pantalla) {
       if (actual !== ronda) return; // el minijuego ya ha terminado: no pisamos otras pantallas
@@ -724,15 +991,44 @@ function terminarMinijuego({ sinPuntos = false, conError = false } = {}) {
 
   if (sinPuntos) return;
 
-  // 4. Sumar los puntos (solo números de verdad, redondeados)
+  // 4. Sumar los puntos (solo números de verdad, redondeados; x2 si es la ronda doble)
+  const multiplicador = esRondaDoble() ? 2 : 1;
   const sumados = {};
   for (const j of jugadores.values()) {
     const n = Math.round(Number(puntosRonda[j.id]));
-    sumados[j.id] = Number.isFinite(n) ? n : 0;
+    sumados[j.id] = Number.isFinite(n) ? n * multiplicador : 0;
     j.puntos += sumados[j.id];
   }
 
-  mostrarResultados(sumados);
+  // 5. En modo equipos, puntos de cada equipo:
+  //    - si el minijuego da puntos al equipo directamente ({ e1: 100 }), esos;
+  //    - si no, la MEDIA de lo que han ganado sus jugadores en esta ronda
+  //      (así un equipo con más gente no tiene ventaja).
+  let sumadosEquipo = null;
+  if (partida.equipos) {
+    sumadosEquipo = {};
+    for (const e of partida.equipos) {
+      const directo = Number(puntosRonda[e.id]);
+      let ganado = 0;
+      if (puntosRonda[e.id] != null && Number.isFinite(directo)) {
+        ganado = Math.round(directo) * multiplicador;
+      } else {
+        const miembros = [...e.ids].filter((id) => ronda.idsJugadores.has(id));
+        if (miembros.length > 0) {
+          ganado = Math.round(miembros.reduce((suma, id) => suma + (sumados[id] || 0), 0) / miembros.length);
+        }
+      }
+      sumadosEquipo[e.id] = ganado;
+      e.puntos += ganado;
+    }
+  }
+
+  mostrarResultados(sumados, sumadosEquipo);
+}
+
+// ¿La ronda actual es la última y vale doble?
+function esRondaDoble() {
+  return Boolean(partida && partida.finalDoble && partida.indice === partida.lista.length - 1);
 }
 
 // Bucle principal: ~60 veces por segundo
@@ -763,7 +1059,18 @@ function bucle(ahora) {
 requestAnimationFrame(bucle);
 
 // ----------------------------- RESULTADOS -----------------------------
-function mostrarResultados(sumados) {
+// Nombres de los jugadores de un equipo, separados por comas
+function nombresDeEquipo(e) {
+  return [...e.ids].map((id) => jugadores.get(id)?.nombre).filter(Boolean).join(', ');
+}
+
+// "+10", "0", "-5"
+function conSigno(n) {
+  return n >= 0 ? `+${n}` : String(n);
+}
+
+// sumados: puntos de esta ronda por jugador. sumadosEquipo: por equipo (o null)
+function mostrarResultados(sumados, sumadosEquipo) {
   mostrarFase('RESULTADOS');
 
   const { modulo, carpeta } = partida.lista[partida.indice];
@@ -771,16 +1078,35 @@ function mostrarResultados(sumados) {
   $('resultados-titulo').textContent = partida.modoPrueba
     ? '🧪 Modo prueba'
     : `Ronda ${partida.indice + 1} de ${partida.lista.length}`;
-  $('resultados-subtitulo').textContent = nombreJuego;
+  $('resultados-subtitulo').textContent = nombreJuego + (esRondaDoble() ? '  ·  ⭐ Puntos x2' : '');
+  $('th-nombre').textContent = partida.equipos ? 'Equipo' : 'Jugador';
 
-  // Tabla ordenada por puntos totales
+  // Filas de la tabla: equipos o jugadores, ordenados por puntos totales
+  const filas = partida.equipos
+    ? [...partida.equipos].sort((a, b) => b.puntos - a.puntos).map((e) => ({
+      nombre: `${e.emoji} ${e.nombre}`,
+      detalle: nombresDeEquipo(e),
+      hex: e.color,
+      ganados: sumadosEquipo[e.id] || 0,
+      total: e.puntos,
+      desconectado: false,
+    }))
+    : ordenadosPorPuntos().map((j) => ({
+      nombre: j.nombre,
+      detalle: '',
+      hex: hexDeColor(j.color),
+      ganados: sumados[j.id] || 0,
+      total: j.puntos,
+      desconectado: !j.conectado,
+    }));
+
   const tbody = $('tabla-resultados');
   tbody.replaceChildren();
-  ordenadosPorPuntos().forEach((j, i) => {
+  filas.forEach((f, i) => {
     const fila = document.createElement('tr');
-    fila.style.setProperty('--color', hexDeColor(j.color));
+    fila.style.setProperty('--color', f.hex);
     fila.style.animationDelay = `${i * 0.08}s`;
-    if (!j.conectado) fila.classList.add('desconectado');
+    if (f.desconectado) fila.classList.add('desconectado');
 
     const celdaPos = document.createElement('td');
     celdaPos.textContent = i + 1;
@@ -789,30 +1115,40 @@ function mostrarResultados(sumados) {
     celdaNombre.className = 'celda-nombre';
     const bola = document.createElement('span');
     bola.className = 'bola';
+    const textos = document.createElement('span');
     const nombre = document.createElement('span');
-    nombre.textContent = j.nombre;
-    celdaNombre.append(bola, nombre);
+    nombre.textContent = f.nombre;
+    textos.append(nombre);
+    if (f.detalle) {
+      const detalle = document.createElement('small');
+      detalle.className = 'miembros';
+      detalle.textContent = f.detalle;
+      textos.append(detalle);
+    }
+    celdaNombre.append(bola, textos);
 
     const celdaRonda = document.createElement('td');
-    const ganados = sumados[j.id] || 0;
-    celdaRonda.className = ganados > 0 ? 'mas-puntos' : 'sin-puntos';
-    const textoGanados = ganados >= 0 ? `+${ganados}` : String(ganados);
-    celdaRonda.textContent = textoGanados;
+    celdaRonda.className = f.ganados > 0 ? 'mas-puntos' : 'sin-puntos';
+    celdaRonda.textContent = conSigno(f.ganados);
 
     const celdaTotal = document.createElement('td');
     celdaTotal.className = 'total';
-    celdaTotal.textContent = j.puntos;
+    celdaTotal.textContent = f.total;
 
     fila.append(celdaPos, celdaNombre, celdaRonda, celdaTotal);
     tbody.appendChild(fila);
+  });
 
-    // Cada móvil ve lo que ha ganado
+  // Cada móvil ve lo que ha ganado (él o su equipo)
+  for (const j of jugadores.values()) {
+    const equipo = equipoDe(partida.equipos, j.id);
+    const ganados = equipo ? sumadosEquipo[equipo.id] || 0 : sumados[j.id] || 0;
     mandarPantalla(j.id, {
       tipo: 'espera',
       emoji: ganados > 0 ? '🎉' : '😅',
-      texto: `${textoGanados} puntos`,
+      texto: equipo ? `${conSigno(ganados)} puntos para el ${equipo.nombre}` : `${conSigno(ganados)} puntos`,
     });
-  });
+  }
 
   // Botón de seguir
   const boton = $('boton-siguiente');
@@ -849,22 +1185,30 @@ const MEDALLAS = { 1: '🥇', 2: '🥈', 3: '🥉' };
 
 function mostrarPodio() {
   mostrarFase('PODIO_FINAL');
-  const ordenados = ordenadosPorPuntos();
+
+  // Entradas del podio: equipos o jugadores, de más a menos puntos
+  const ordenados = partida && partida.equipos
+    ? [...partida.equipos].sort((a, b) => b.puntos - a.puntos).map((e) => ({
+      id: e.id, nombre: `${e.emoji} ${e.nombre}`, detalle: nombresDeEquipo(e), hex: e.color, puntos: e.puntos,
+    }))
+    : ordenadosPorPuntos().map((j) => ({
+      id: j.id, nombre: j.nombre, detalle: '', hex: hexDeColor(j.color), puntos: j.puntos,
+    }));
 
   // Posición de cada uno (si empatan a puntos, comparten puesto)
-  const posicion = (j) => 1 + ordenados.filter((o) => o.puntos > j.puntos).length;
+  const posicion = (x) => 1 + ordenados.filter((o) => o.puntos > x.puntos).length;
 
   // Podio: el 2º a la izquierda, el 1º en el centro y el 3º a la derecha
   const podio = $('podio');
   podio.replaceChildren();
   for (const indice of [1, 0, 2]) {
-    const j = ordenados[indice];
-    if (!j) continue;
-    const pos = posicion(j);
+    const x = ordenados[indice];
+    if (!x) continue;
+    const pos = posicion(x);
 
     const columna = document.createElement('div');
     columna.className = `escalon escalon-${indice + 1}`;
-    columna.style.setProperty('--color', hexDeColor(j.color));
+    columna.style.setProperty('--color', x.hex);
 
     const medalla = document.createElement('div');
     medalla.className = 'medalla';
@@ -872,11 +1216,11 @@ function mostrarPodio() {
 
     const nombre = document.createElement('div');
     nombre.className = 'nombre-podio';
-    nombre.textContent = j.nombre;
+    nombre.textContent = x.nombre;
 
     const puntos = document.createElement('div');
     puntos.className = 'puntos-podio';
-    puntos.textContent = `${j.puntos} pts`;
+    puntos.textContent = x.detalle ? `${x.puntos} pts · ${x.detalle}` : `${x.puntos} pts`;
 
     const bloque = document.createElement('div');
     bloque.className = 'bloque';
@@ -889,30 +1233,35 @@ function mostrarPodio() {
   // El resto, en una lista debajo
   const resto = $('resto-podio');
   resto.replaceChildren();
-  ordenados.slice(3).forEach((j) => {
+  ordenados.slice(3).forEach((x) => {
     const li = document.createElement('li');
-    li.style.setProperty('--color', hexDeColor(j.color));
+    li.style.setProperty('--color', x.hex);
     const pos = document.createElement('span');
     pos.className = 'pos';
-    pos.textContent = `${posicion(j)}º`;
+    pos.textContent = `${posicion(x)}º`;
     const bola = document.createElement('span');
     bola.className = 'bola';
     const nombre = document.createElement('span');
-    nombre.textContent = j.nombre;
+    nombre.textContent = x.detalle ? `${x.nombre} (${x.detalle})` : x.nombre;
     const puntos = document.createElement('span');
     puntos.className = 'puntos-resto';
-    puntos.textContent = `${j.puntos} pts`;
+    puntos.textContent = `${x.puntos} pts`;
     li.append(pos, bola, nombre, puntos);
     resto.appendChild(li);
   });
 
-  // Cada móvil ve en qué puesto ha quedado
-  for (const j of ordenados) {
-    const pos = posicion(j);
+  // Cada móvil ve en qué puesto ha quedado (él o su equipo)
+  for (const j of jugadores.values()) {
+    const equipo = partida ? equipoDe(partida.equipos, j.id) : null;
+    const x = ordenados.find((o) => o.id === (equipo ? equipo.id : j.id));
+    if (!x) continue;
+    const pos = posicion(x);
     mandarPantalla(j.id, {
       tipo: 'espera',
       emoji: MEDALLAS[pos] || '👏',
-      texto: `¡Has quedado ${pos}º con ${j.puntos} puntos!`,
+      texto: equipo
+        ? `¡Tu equipo (${equipo.nombre}) ha quedado ${pos}º con ${x.puntos} puntos!`
+        : `¡Has quedado ${pos}º con ${x.puntos} puntos!`,
     });
   }
 }
@@ -944,7 +1293,7 @@ window.addEventListener('unhandledrejection', (evento) => {
 
 // Esc durante la intro o un minijuego → volver a la sala sin puntos
 document.addEventListener('keydown', (evento) => {
-  if (evento.key === 'Escape' && (fase === 'INTRO' || fase === 'JUGANDO')) {
+  if (evento.key === 'Escape' && (fase === 'INTRO' || fase === 'JUGANDO' || fase === 'EQUIPOS')) {
     volverASala();
   }
 });

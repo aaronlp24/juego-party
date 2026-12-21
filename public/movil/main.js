@@ -119,6 +119,12 @@ function limpiarCodigo(texto) {
 inputCodigo.value = salaDeLaURL || (sesion && sesion.codigo) || '';
 inputNombre.value = (sesion && sesion.nombre) || '';
 
+// Si viene del QR de la tele, el código ya está puesto: solo falta el nombre.
+if (salaDeLaURL) {
+  document.getElementById('subtitulo-entrar').textContent = `Sala ${salaDeLaURL} ✅ Ahora escribe tu nombre`;
+  if (!inputNombre.value) inputNombre.focus();
+}
+
 // Mientras escribe el código, lo vamos limpiando.
 inputCodigo.addEventListener('input', () => {
   inputCodigo.value = limpiarCodigo(inputCodigo.value);

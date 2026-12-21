@@ -30,6 +30,7 @@ app.use(express.static(path.join(CARPETA, 'public')));
 // Librerías 3D servidas desde node_modules (así el juego funciona sin internet)
 app.use('/libs/three', express.static(path.join(CARPETA, 'node_modules', 'three')));
 app.use('/libs/rapier', express.static(path.join(CARPETA, 'node_modules', '@dimforge', 'rapier3d-compat')));
+app.use('/libs/qrcode', express.static(path.join(CARPETA, 'node_modules', 'qrcode-generator', 'dist')));
 
 // La tele pregunta aquí qué dirección tienen que escribir los móviles
 app.get('/api/info', (req, res) => res.json({ puerto: PUERTO, ips: ipsLocales() }));

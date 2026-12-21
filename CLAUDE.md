@@ -16,6 +16,8 @@ server.js                      ← servidor (Express + Socket.IO), solo cartero
 public/
   tele.html                    ← pantalla grande  (se abre en /tele)
   tele/main.js, tele/tele.css  ← lógica del juego, fases, puntos
+  tele/configuracion.js        ← opciones de partida y pantalla ⚙️ Configurar
+  tele/equipos.js              ← equipos (modo por equipos)
   movil.html                   ← mando del móvil (se abre en /)
   movil/main.js, movil/movil.css
   movil/mandos/<tipo>.js       ← un archivo por tipo de mando
@@ -30,7 +32,8 @@ Librerías 3D (instaladas con npm y servidas por el servidor, funcionan sin inte
 { "imports": {
   "three": "/libs/three/build/three.module.js",
   "three/addons/": "/libs/three/examples/jsm/",
-  "@dimforge/rapier3d-compat": "/libs/rapier/dist/rapier.mjs"
+  "@dimforge/rapier3d-compat": "/libs/rapier/dist/rapier.mjs",
+  "qrcode-generator": "/libs/qrcode/qrcode.mjs"
 } }
 ```
 El cliente de Socket.IO se carga con `<script src="/socket.io/socket.io.js"></script>` (crea la función global `io`).
@@ -82,22 +85,28 @@ export default {
   nombre: 'Nombre bonito',
   autor: 'Quién lo ha hecho',
   instrucciones: 'Frase corta que sale en la tele antes de empezar',
+  jugadores: { min: 2, max: 8 },     // opcional (por defecto 1–8): para cuántos jugadores es
+  equipos: 'no',                     // opcional: 'no' (individual, por defecto) | 'si' (individual o equipos) | 'solo' (solo equipos)
+  numEquipos: [2, 3, 4],             // opcional: con cuántos equipos funciona (solo si equipos ≠ 'no')
   empezar(jugadores, ctx) {},        // puede ser async (p. ej. para cargar Rapier). Reinicia aquí TODO el estado.
   alRecibirInput(idJugador, datos) {},
   actualizar(dt) {},                 // ~60 veces/s, dt en segundos
   haTerminado() { return false; },
-  puntos() { return { j1: 100 } },   // puntos ganados en ESTA ronda, por id
+  puntos() { return { j1: 100 } },   // puntos ganados en ESTA ronda, por id de jugador (y/o de equipo, ver abajo)
   limpiar() {},                      // quitar listeners, liberar 3D/físicas
   // opcionales: alDesconectarseJugador(id), alVolverJugador(id)
 };
 ```
 La tele llama a los métodos con `this` = el propio objeto. No se llama a `actualizar`/`alRecibirInput` hasta que `empezar` ha terminado.
 
-`jugadores` = `[{ id, nombre, color /* hex */, indiceColor }]` (los conectados al empezar).
+`jugadores` = `[{ id, nombre, color /* hex */, indiceColor, equipo /* id del equipo o null */ }]` (los conectados al empezar). **Un minijuego tiene que funcionar con cualquier número de jugadores entre su `min` y su `max`**: la tele no lo saca en partidas que no encajan.
 
 `ctx`:
 - `ctx.contenedor`: `<div>` a pantalla completa donde el minijuego dibuja lo que quiera (DOM, canvas, Three.js). Se vacía solo al terminar.
 - `ctx.jugadores`: lo mismo que `jugadores`.
+- `ctx.modo`: `'individual'` o `'equipos'`.
+- `ctx.equipos`: `null` en modo individual; si no, `[{ id /* 'e1'… */, nombre, emoji, color /* hex */, jugadores: [ids] }]` (2 a 4 equipos).
+- `ctx.rondaDoble`: `true` si es la última ronda y vale el doble (la tele ya multiplica los puntos; es solo para enseñarlo si quieres).
 - `ctx.colores`: `COLORES`.
 - `ctx.mandarPantalla(para, pantalla)`: `para` = id o `"todos"`.
 - `ctx.cuentaAtras(segundos, alAcabar)`: enseña un contador en la tele; devuelve `{ parar(), restante() }`.
@@ -106,9 +115,19 @@ La tele llama a los métodos con `this` = el propio objeto. No se llama a `actua
 
 Para que un minijuego salga en el juego, añade una línea en `public/minijuegos/lista.js`. Las carpetas que empiezan por `_` son plantillas.
 
+### Puntos en modo equipos
+- `puntos()` puede devolver puntos por **jugador** (`{ j1: 100 }`), por **equipo** (`{ e1: 100 }`) o las dos cosas.
+- Si un equipo tiene puntos directos (`e1`), el equipo gana esos. Si no, gana la **media** de lo que han ganado sus jugadores en la ronda (así un equipo con más gente no tiene ventaja). Por eso un minijuego individual (`equipos: 'no'`) también vale en modo equipos sin cambiar nada.
+- Los puntos de cada jugador se siguen guardando, pero el marcador y el podio son de equipos.
+
 ## Fases de la tele
-`CARGANDO → SALA_ESPERA → INTRO (5 s) → JUGANDO → RESULTADOS → … → PODIO_FINAL → SALA_ESPERA`.
-Modo pruebas en la sala de espera: elegir un minijuego y jugarlo solo (vale con 1 jugador). `Esc` durante un minijuego vuelve a la sala.
+`CARGANDO → SALA_ESPERA (⇄ CONFIGURAR) → [EQUIPOS] → INTRO (5 s) → JUGANDO → RESULTADOS → … → PODIO_FINAL → SALA_ESPERA`.
+- **CONFIGURAR** (botón ⚙️ en la sala, código en `public/tele/configuracion.js`): modo individual/equipos, nº de equipos (2–4), cómo se forman (cada uno elige en el móvil / al azar), incluir individuales en modo equipos, nº de rondas, última ronda doble y qué minijuegos entran. Se guarda en `localStorage` de la tele. Se guardan los minijuegos **desactivados**, así uno nuevo entra solo.
+- Solo entran en la partida los minijuegos activados que encajan con los jugadores conectados y el modo. Si durante la partida se va alguien y uno deja de encajar, se salta.
+- **EQUIPOS** (solo en modo equipos): los móviles reciben botones con los equipos (o su equipo si es al azar); la tele deja mezclar al azar y empieza con "¡Listos!" cuando nadie está sin equipo y ningún equipo está vacío. Código de equipos en `public/tele/equipos.js`.
+- La sala de espera enseña un **QR** con `http://…/?sala=CÓDIGO`: el móvil se abre con el código puesto y solo pide el nombre. Librería `qrcode-generator` (npm), servida en `/libs/qrcode/` e importada con el import map.
+
+Modo pruebas en la sala de espera: elegir un minijuego y jugarlo solo (vale con 1 jugador, no mira si encaja; si es `equipos: 'solo'` o el modo es equipos, hace equipos al azar). `Esc` durante un minijuego o al formar equipos vuelve a la sala.
 
 ## Probar
 `npm install` y luego `npm start` (o `npm run dev`, que reinicia solo al cambiar `server.js`). Tele: `http://localhost:3000/tele`. Móviles: `http://<IP-del-PC>:3000` (en el mismo WiFi). Para probar sin móviles, abre varias pestañas en `http://localhost:3000`.

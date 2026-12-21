@@ -32,9 +32,13 @@ Juego party web para **2 a 8 jugadores**: la **tele o el PC** hace de pantalla p
 ## 🎮 Jugar
 
 1. En el PC (o en la tele conectada al PC), abre **http://localhost:3000/tele**
-2. Cada jugador abre en su móvil la dirección que pone en la tele (la de `📱 Móviles`) y escribe el **código de sala**.
+2. Cada jugador **escanea el QR** de la tele con la cámara del móvil y escribe su **nombre**. (También se puede escribir la dirección que pone en la tele y el código de sala.)
 3. Los móviles tienen que estar en el **mismo WiFi** que el PC.
-4. Cuando estéis todos, pulsad **¡Empezar!**
+4. Con **⚙️ Configurar partida** elegís:
+   - **Modo:** individual o **por equipos** (2, 3 o 4 equipos; cada uno elige en su móvil o al azar).
+   - **Rondas** y si la **última ronda vale doble**.
+   - **Qué minijuegos entran** (todos o solo algunos).
+5. Pulsad **¡Empezar!** Solo salen los minijuegos que encajan con el número de jugadores y el modo.
 
 **Probar sin móviles:** abre varias pestañas en `http://localhost:3000` y cada una hará de jugador.
 
@@ -56,8 +60,14 @@ Juego party web para **2 a 8 jugadores**: la **tele o el PC** hace de pantalla p
    ```js
    { carpeta: 'mi-juego' },
    ```
-4. Arranca el juego, abre la tele y usa el **🛠️ Modo pruebas** para jugar solo tu minijuego.
-5. Durante el minijuego, la tecla **Esc** te devuelve a la sala.
+4. En el `index.js` de tu minijuego, rellena **para cuántos jugadores es** y si se juega **por equipos**:
+   ```js
+   jugadores: { min: 2, max: 8 },  // la tele no lo pondrá si hay menos o más gente
+   equipos: 'no',                  // 'no' = individual · 'si' = individual o equipos · 'solo' = solo equipos
+   ```
+   Un juego individual también vale en modo equipos: cada equipo gana la media de lo que hacen sus jugadores. Si tu juego es de equipos de verdad, mira cómo lo hace la `_plantilla-3d` con `ctx.equipos`.
+5. Arranca el juego, abre la tele y usa el **🧪 Modo pruebas** para jugar solo tu minijuego.
+6. Durante el minijuego, la tecla **Esc** te devuelve a la sala.
 
 Las plantillas están muy comentadas: léelas para entender cada parte. Si usas Claude Code, puedes pedirle *"crea un minijuego nuevo a partir de la plantilla 3D que haga…"*.
 
@@ -117,6 +127,8 @@ Las tareas están en la pestaña **[Issues](https://github.com/aaronlp24/juego-p
 server.js                 ← servidor (solo pasa mensajes)
 public/
   tele.html, tele/        ← pantalla grande: fases, marcador, podio
+    configuracion.js      ← ⚙️ configurar partida
+    equipos.js            ← modo por equipos
   movil.html, movil/      ← mandos del móvil
     mandos/               ← un archivo por tipo de mando
   comun/colores.js        ← colores de los jugadores

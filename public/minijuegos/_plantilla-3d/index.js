@@ -94,6 +94,16 @@ export default {
   autor: 'El equipo',
   instrucciones: 'Mueve tu bola con el joystick. ¡No te caigas del suelo!',
 
+  // Para cuántos jugadores es (la tele no lo pondrá en partidas con más o menos gente)
+  jugadores: { min: 1, max: 8 },
+  // 'no' = individual. 'si' = individual o por equipos. 'solo' = solo por equipos.
+  // Este acepta equipos: en modo equipos, cada bola sale del color de su equipo
+  // (mira crearBola). Los puntos los seguimos dando por jugador y la tele
+  // calcula la media de cada equipo.
+  equipos: 'si',
+  // Con cuántos equipos funciona (2, 3 o 4). Si no lo pones, con todos.
+  numEquipos: [2, 3, 4],
+
   // -----------------------------------------------------------
   //  EMPEZAR: es "async" porque tiene que esperar a que cargue
   //  Rapier. La tele espera a que termine antes de llamar a
@@ -320,9 +330,15 @@ function crearBola(jugador, numero) {
   // El grupo sigue al cuerpo; dentro, solo la bola gira.
   const grupo = new THREE.Group();
 
+  // Color: el del jugador, o el de su equipo si estamos en modo equipos.
+  // ctx.equipos es null en modo individual; si no, una lista de
+  // { id, nombre, emoji, color, jugadores: [ids] }. jugador.equipo = id de su equipo.
+  const equipo = ctx.equipos ? ctx.equipos.find((e) => e.id === jugador.equipo) : null;
+  const color = equipo ? equipo.color : jugador.color;
+
   // Icosaedro con pocas caras + flatShading = aspecto "low-poly"
   const geo = new THREE.IcosahedronGeometry(RADIO_BOLA, 1);
-  const mat = new THREE.MeshStandardMaterial({ color: jugador.color, flatShading: true });
+  const mat = new THREE.MeshStandardMaterial({ color, flatShading: true });
   paraLiberar.push(geo, mat);
   const malla = new THREE.Mesh(geo, mat);
   malla.castShadow = true;
@@ -333,7 +349,7 @@ function crearBola(jugador, numero) {
   etiqueta.textContent = jugador.nombre;   // textContent, ¡nunca innerHTML con nombres!
   etiqueta.style.cssText =
     'color:white; font:bold 18px sans-serif; padding:2px 8px; border-radius:8px;' +
-    'background:rgba(0,0,0,0.55); border-bottom:3px solid ' + jugador.color + ';';
+    'background:rgba(0,0,0,0.55); border-bottom:3px solid ' + color + ';';
   const nombre = new CSS2DObject(etiqueta);
   nombre.position.set(0, RADIO_BOLA + 0.6, 0);
   grupo.add(nombre);

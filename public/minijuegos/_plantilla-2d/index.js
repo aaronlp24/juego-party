@@ -52,6 +52,13 @@ export default {
   autor: 'El equipo',
   instrucciones: 'Elige un número del 1 al 4. ¡Si aciertas el que sale, ganas!',
 
+  // Para cuántos jugadores es (la tele no lo pondrá en partidas con más o menos gente)
+  jugadores: { min: 1, max: 8 },
+  // 'no' = individual. 'si' = individual o por equipos. 'solo' = solo por equipos.
+  // Un juego individual también puede salir en modo equipos: cada equipo gana
+  // la media de los puntos de sus jugadores (eso lo hace la tele sola).
+  equipos: 'no',
+
   // -----------------------------------------------------------
   //  EMPEZAR: se llama una vez al empezar el minijuego.
   //  Aquí reiniciamos TODO el estado y dibujamos la pantalla.

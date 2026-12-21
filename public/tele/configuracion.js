@@ -1,0 +1,261 @@
+// =============================================================
+//  CONFIGURACIÓN DE LA PARTIDA
+//  - Qué opciones hay (modo, equipos, rondas…) y sus valores por defecto.
+//  - Leer los datos de cada minijuego (para cuántos jugadores es, equipos…).
+//  - Decidir si un minijuego se puede jugar con la partida actual.
+//  - Pintar la pantalla del configurador (⚙️ Configurar partida).
+//  La configuración se guarda en el navegador de la tele (localStorage)
+//  para que la próxima vez salga igual.
+// =============================================================
+
+const CLAVE = 'juegoparty-config';
+export const MAX_JUGADORES = 8;
+const OPCIONES_RONDAS = [3, 5, 6, 8, 10, 0]; // 0 = todos los minijuegos elegidos
+
+export function configPorDefecto() {
+  return {
+    modo: 'individual',          // 'individual' | 'equipos'
+    numEquipos: 2,               // 2, 3 o 4
+    formarEquipos: 'elegir',     // 'elegir' (cada uno en su móvil) | 'azar'
+    individualesEnEquipos: true, // en modo equipos, ¿también salen minijuegos individuales?
+    rondas: 6,                   // número de minijuegos por partida (0 = todos)
+    finalDoble: false,           // ¿la última ronda vale el doble?
+    desactivados: [],            // carpetas de minijuegos que NO entran en la partida
+  };
+  // Guardamos los DESACTIVADOS (y no los activados) para que un minijuego
+  // nuevo que añada alguien al grupo entre en la partida sin tener que marcarlo.
+}
+
+export function cargarConfig() {
+  try {
+    const guardada = JSON.parse(localStorage.getItem(CLAVE));
+    if (guardada && typeof guardada === 'object') return { ...configPorDefecto(), ...guardada };
+  } catch (e) {
+    // Si está estropeada, usamos la de por defecto
+  }
+  return configPorDefecto();
+}
+
+export function guardarConfig(config) {
+  try {
+    localStorage.setItem(CLAVE, JSON.stringify(config));
+  } catch (e) {
+    // Sin localStorage no se recuerda, pero funciona igual
+  }
+}
+
+// -------------------------------------------------------------
+//  Datos de cada minijuego (todos opcionales; ver CLAUDE.md):
+//    jugadores:  { min: 2, max: 8 }          por defecto 1–8
+//    equipos:    'no' | 'si' | 'solo'        por defecto 'no'
+//    numEquipos: [2, 3, 4]                   con cuántos equipos funciona
+// -------------------------------------------------------------
+export function infoMinijuego(modulo) {
+  const j = modulo.jugadores || {};
+  const min = limitar(entero(j.min, 1), 1, MAX_JUGADORES);
+  const max = limitar(entero(j.max, MAX_JUGADORES), min, MAX_JUGADORES);
+  const equipos = ['no', 'si', 'solo'].includes(modulo.equipos) ? modulo.equipos : 'no';
+  let numEquipos = Array.isArray(modulo.numEquipos)
+    ? modulo.numEquipos.filter((n) => Number.isInteger(n) && n >= 2 && n <= 4)
+    : [];
+  if (numEquipos.length === 0) numEquipos = [2, 3, 4];
+  return { min, max, equipos, numEquipos };
+}
+
+// ¿Se puede jugar este minijuego con estos jugadores y esta configuración?
+// Devuelve null si SÍ, o un texto que explica por qué NO.
+export function motivoNoCompatible(modulo, numJugadores, config) {
+  const info = infoMinijuego(modulo);
+  if (numJugadores < info.min) return `Necesita al menos ${info.min} jugadores`;
+  if (numJugadores > info.max) return `Es para ${info.max} jugadores como mucho`;
+  if (config.modo === 'individual' && info.equipos === 'solo') return 'Solo se juega por equipos';
+  if (config.modo === 'equipos') {
+    if (info.equipos === 'no' && !config.individualesEnEquipos) return 'Es individual';
+    if (info.equipos !== 'no' && !info.numEquipos.includes(config.numEquipos)) {
+      return `Solo funciona con ${unirConY(info.numEquipos)} equipos`;
+    }
+  }
+  return null;
+}
+
+export function textoJugadores(info) {
+  return info.min === info.max ? `👥 ${info.min}` : `👥 ${info.min}–${info.max}`;
+}
+
+export function textoEquipos(info) {
+  if (info.equipos === 'solo') return '🤝 Solo equipos';
+  if (info.equipos === 'si') return '🤝 Equipos o individual';
+  return '👤 Individual';
+}
+
+// Resumen corto para la sala de espera.
+// numJugables = minijuegos que encajan con los jugadores de ahora.
+// Si todavía no hay jugadores, se cuentan los activados (numActivados).
+export function resumenConfig(config, numJugables, numJugadores, numActivados) {
+  if (numJugadores === 0) numJugables = numActivados;
+  const partes = [];
+  if (config.modo === 'equipos') {
+    const como = config.formarEquipos === 'azar' ? 'al azar' : 'cada uno elige';
+    partes.push(`🤝 ${config.numEquipos} equipos (${como})`);
+  } else {
+    partes.push('👤 Individual');
+  }
+  const rondas = config.rondas > 0 ? Math.min(config.rondas, numJugables) : numJugables;
+  partes.push(`🎲 ${rondas} ${rondas === 1 ? 'ronda' : 'rondas'}`);
+  partes.push(`🧩 ${numJugables} ${numJugables === 1 ? 'minijuego disponible' : 'minijuegos disponibles'}`);
+  if (config.finalDoble) partes.push('⭐ Final doble');
+  return partes.join('  ·  ');
+}
+
+// =============================================================
+//  PANTALLA DEL CONFIGURADOR
+//  Se vuelve a pintar entera cada vez que se cambia algo.
+//    raiz:        <div> donde se pinta
+//    minijuegos:  [{ carpeta, modulo }] los que han cargado bien
+//    numJugadores: jugadores conectados ahora mismo
+//    config:      la configuración actual
+//    alCambiar:   función que recibe la configuración nueva
+// =============================================================
+export function pintarConfigurador(raiz, { minijuegos, numJugadores, config, alCambiar }) {
+  const cambiar = (cambios) => alCambiar({ ...config, ...cambios });
+  // Recordamos dónde estaba el scroll de cada columna para que no salte arriba al repintar
+  const scrolls = [...raiz.children].map((c) => c.scrollTop);
+  raiz.replaceChildren();
+
+  // ---------------- Columna izquierda: opciones ----------------
+  const opciones = crear('div', 'config-columna');
+
+  opciones.append(bloque('Modo de juego',
+    segmentos(
+      [{ valor: 'individual', texto: '👤 Individual' }, { valor: 'equipos', texto: '🤝 Por equipos' }],
+      config.modo,
+      (modo) => cambiar({ modo }),
+    ),
+  ));
+
+  if (config.modo === 'equipos') {
+    opciones.append(bloque('Número de equipos',
+      segmentos([2, 3, 4].map((n) => ({ valor: n, texto: String(n) })), config.numEquipos,
+        (numEquipos) => cambiar({ numEquipos })),
+    ));
+    opciones.append(bloque('¿Cómo se forman?',
+      segmentos(
+        [{ valor: 'elegir', texto: '📱 Cada uno elige' }, { valor: 'azar', texto: '🔀 Al azar' }],
+        config.formarEquipos,
+        (formarEquipos) => cambiar({ formarEquipos }),
+      ),
+      casilla('Incluir minijuegos individuales (tu equipo gana la media de sus jugadores)',
+        config.individualesEnEquipos, (individualesEnEquipos) => cambiar({ individualesEnEquipos })),
+    ));
+  }
+
+  opciones.append(bloque('Rondas',
+    segmentos(OPCIONES_RONDAS.map((n) => ({ valor: n, texto: n === 0 ? 'Todos' : String(n) })), config.rondas,
+      (rondas) => cambiar({ rondas })),
+  ));
+
+  opciones.append(bloque('Extras',
+    casilla('⭐ La última ronda vale el doble', config.finalDoble, (finalDoble) => cambiar({ finalDoble })),
+  ));
+
+  // ---------------- Columna derecha: minijuegos ----------------
+  const columnaJuegos = crear('div', 'config-columna');
+  const activos = minijuegos.filter((m) => !config.desactivados.includes(m.carpeta));
+
+  const cabecera = crear('div', 'config-cabecera-juegos');
+  const titulo = crear('h3', '', `Minijuegos (${activos.length} de ${minijuegos.length})`);
+  const todos = crear('button', 'boton boton-pequeno', 'Todos');
+  todos.addEventListener('click', () => cambiar({ desactivados: [] }));
+  const ninguno = crear('button', 'boton boton-pequeno', 'Ninguno');
+  ninguno.addEventListener('click', () => cambiar({ desactivados: minijuegos.map((m) => m.carpeta) }));
+  cabecera.append(titulo, todos, ninguno);
+
+  const lista = crear('ul', 'config-minijuegos');
+  for (const { carpeta, modulo } of minijuegos) {
+    const info = infoMinijuego(modulo);
+    const activo = !config.desactivados.includes(carpeta);
+    const motivo = motivoNoCompatible(modulo, numJugadores, config);
+
+    const li = crear('li', 'config-minijuego');
+    li.classList.toggle('apagado', !activo);
+    li.classList.toggle('no-encaja', activo && Boolean(motivo));
+
+    const etiqueta = document.createElement('label');
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.checked = activo;
+    check.addEventListener('change', () => {
+      const sin = config.desactivados.filter((c) => c !== carpeta);
+      cambiar({ desactivados: check.checked ? sin : [...sin, carpeta] });
+    });
+    const nombre = crear('span', 'config-nombre', modulo.nombre || carpeta);
+    etiqueta.append(check, nombre);
+
+    const insignias = crear('div', 'config-insignias');
+    insignias.append(
+      crear('span', 'insignia', textoJugadores(info)),
+      crear('span', 'insignia', textoEquipos(info)),
+    );
+    if (modulo.autor) insignias.append(crear('span', 'insignia insignia-autor', `✏️ ${modulo.autor}`));
+
+    li.append(etiqueta, insignias);
+    if (activo && motivo) li.append(crear('div', 'config-motivo', `⚠️ Ahora no saldrá: ${motivo}`));
+    lista.append(li);
+  }
+  if (minijuegos.length === 0) lista.append(crear('li', 'config-motivo', 'No hay minijuegos que funcionen.'));
+
+  columnaJuegos.append(cabecera, lista);
+  raiz.append(opciones, columnaJuegos);
+  [opciones, columnaJuegos].forEach((columna, i) => { columna.scrollTop = scrolls[i] || 0; });
+}
+
+// ---------------- Piezas pequeñas para pintar ----------------
+
+function crear(etiqueta, clase, texto) {
+  const el = document.createElement(etiqueta);
+  if (clase) el.className = clase;
+  if (texto != null) el.textContent = texto; // textContent: nunca innerHTML
+  return el;
+}
+
+function bloque(titulo, ...hijos) {
+  const div = crear('div', 'config-bloque');
+  div.append(crear('h3', '', titulo), ...hijos);
+  return div;
+}
+
+// Fila de botones de los que solo uno está elegido
+function segmentos(opciones, actual, alElegir) {
+  const fila = crear('div', 'segmentos');
+  for (const { valor, texto } of opciones) {
+    const boton = crear('button', 'segmento', texto);
+    boton.classList.toggle('elegido', valor === actual);
+    boton.addEventListener('click', () => alElegir(valor));
+    fila.append(boton);
+  }
+  return fila;
+}
+
+function casilla(texto, marcada, alCambiar) {
+  const etiqueta = crear('label', 'casilla');
+  const check = document.createElement('input');
+  check.type = 'checkbox';
+  check.checked = marcada;
+  check.addEventListener('change', () => alCambiar(check.checked));
+  etiqueta.append(check, crear('span', '', texto));
+  return etiqueta;
+}
+
+function entero(valor, porDefecto) {
+  const n = Number(valor);
+  return Number.isInteger(n) ? n : porDefecto;
+}
+
+function limitar(n, min, max) {
+  return Math.min(max, Math.max(min, n));
+}
+
+function unirConY(numeros) {
+  if (numeros.length === 1) return String(numeros[0]);
+  return numeros.slice(0, -1).join(', ') + ' o ' + numeros[numeros.length - 1];
+}

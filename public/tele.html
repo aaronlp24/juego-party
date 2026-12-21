@@ -12,7 +12,8 @@
   { "imports": {
     "three": "/libs/three/build/three.module.js",
     "three/addons/": "/libs/three/examples/jsm/",
-    "@dimforge/rapier3d-compat": "/libs/rapier/dist/rapier.mjs"
+    "@dimforge/rapier3d-compat": "/libs/rapier/dist/rapier.mjs",
+    "qrcode-generator": "/libs/qrcode/qrcode.mjs"
   } }
   </script>
 
@@ -38,8 +39,14 @@
       <div class="tarjeta sala-entrar">
         <p class="etiqueta">Código de sala</p>
         <p class="codigo-sala" id="codigo-sala">----</p>
-        <p class="etiqueta">Entra desde el móvil en:</p>
-        <ul class="lista-urls" id="lista-urls"></ul>
+        <div class="sala-qr-fila">
+          <!-- QR: al escanearlo se abre el móvil con el código de sala ya puesto -->
+          <div class="qr" id="qr-sala" aria-label="Código QR para entrar"></div>
+          <div>
+            <p class="etiqueta">📷 Escanea el QR o entra en:</p>
+            <ul class="lista-urls" id="lista-urls"></ul>
+          </div>
+        </div>
       </div>
 
       <!-- Columna derecha: jugadores -->
@@ -52,8 +59,10 @@
 
     <div class="sala-botones">
       <button class="boton boton-principal" id="boton-empezar" disabled>¡Empezar!</button>
+      <button class="boton boton-secundario" id="boton-configurar">⚙️ Configurar partida</button>
       <button class="boton boton-secundario" id="boton-pantalla-completa">⛶ Pantalla completa</button>
     </div>
+    <p class="resumen-config" id="resumen-config"></p>
     <p class="pista" id="pista-empezar"></p>
 
     <details class="modo-pruebas" id="modo-pruebas">
@@ -67,11 +76,35 @@
     </details>
   </section>
 
+  <!-- ===================== CONFIGURAR PARTIDA ===================== -->
+  <section class="fase" data-fase="CONFIGURAR">
+    <h2 class="titulo-fase">⚙️ Configurar partida</h2>
+    <!-- Lo pinta configuracion.js -->
+    <div class="configurador" id="configurador"></div>
+    <p class="resumen-config" id="resumen-config-configurar"></p>
+    <button class="boton boton-principal" id="boton-config-listo">✔ Listo</button>
+  </section>
+
+  <!-- ===================== FORMAR EQUIPOS ===================== -->
+  <section class="fase" data-fase="EQUIPOS">
+    <h2 class="titulo-fase">🤝 Formad los equipos</h2>
+    <p class="subtitulo" id="equipos-subtitulo"></p>
+    <div class="equipos-columnas" id="equipos-columnas"></div>
+    <p class="pista" id="equipos-pista"></p>
+    <div class="sala-botones">
+      <button class="boton boton-principal" id="boton-equipos-listos">¡Listos!</button>
+      <button class="boton boton-secundario" id="boton-equipos-azar">🔀 Mezclar al azar</button>
+      <button class="boton boton-secundario" id="boton-equipos-volver">Volver a la sala</button>
+    </div>
+  </section>
+
   <!-- ===================== INTRO (antes de cada minijuego) ===================== -->
   <section class="fase" data-fase="INTRO">
     <p class="intro-ronda" id="intro-ronda">Ronda 1 de 6</p>
     <h2 class="intro-nombre" id="intro-nombre">Minijuego</h2>
+    <p class="intro-detalles" id="intro-detalles"></p>
     <p class="intro-instrucciones" id="intro-instrucciones"></p>
+    <p class="intro-doble" id="intro-doble" hidden>⭐ ¡Esta ronda vale el DOBLE! ⭐</p>
     <p class="intro-autor" id="intro-autor"></p>
     <p class="intro-cuenta" id="intro-cuenta">5</p>
   </section>
@@ -93,7 +126,7 @@
     <p class="subtitulo" id="resultados-subtitulo"></p>
     <table class="tabla-resultados">
       <thead>
-        <tr><th>#</th><th>Jugador</th><th>Ronda</th><th>Total</th></tr>
+        <tr><th>#</th><th id="th-nombre">Jugador</th><th>Ronda</th><th>Total</th></tr>
       </thead>
       <tbody id="tabla-resultados"></tbody>
     </table>
