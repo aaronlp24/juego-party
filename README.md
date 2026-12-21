@@ -42,7 +42,17 @@ Juego party web para **2 a 8 jugadores**: la **tele o el PC** hace de pantalla p
 
 **Probar sin móviles:** abre varias pestañas en `http://localhost:3000` y cada una hará de jugador.
 
-**Jugar por internet:** el juego también se puede subir a un servidor con Docker (`docker compose up -d --build`).
+### 🌍 Jugar por internet (cada uno desde su casa)
+El juego está siempre encendido en el servidor de Jan, con HTTPS:
+
+- 📺 **Tele:** https://server.tailf22772.ts.net/tele
+- 📱 **Móviles:** https://server.tailf22772.ts.net (o escanead el QR de la tele)
+
+Abre la tele **desde esa dirección** (no desde `localhost`), así el QR y la dirección que enseña son los buenos.
+
+El servidor se actualiza solo con lo último de `main` como mucho un minuto después de que se junte un cambio, pero **nunca en mitad de una partida**: espera a que no haya nadie conectado. Si al acabar de jugar dejáis la tele o algún móvil con el juego abierto, la actualización espera hasta que lo cerréis.
+
+Para montarlo en otro servidor: `docker compose up -d --build` (el puerto se cambia con `PUERTO_JUEGO` en un archivo `.env`).
 
 ### Si los móviles no consiguen entrar
 - La primera vez que arrancas, **Windows pregunta si deja que Node.js use la red**: marca **"Redes privadas"** y acepta.
