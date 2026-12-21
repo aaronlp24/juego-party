@@ -1,0 +1,13 @@
+# Arranca el juego con: docker compose up -d --build
+# Explicado en DESPLIEGUE.md (Opción C: Raspberry Pi + Tailscale Funnel)
+services:
+  juego-party:
+    build: .
+    container_name: juego-party
+    ports:
+      # PUERTO_JUEGO: el puerto del servidor (3000 si no se dice otro).
+      # En la Pi de casa el 3000 está ocupado: allí se usa el 3100 (ver DESPLIEGUE.md).
+      - "${PUERTO_JUEGO:-3000}:3000"
+    environment:
+      TZ: Europe/Madrid
+    restart: unless-stopped
