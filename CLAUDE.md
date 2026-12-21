@@ -21,14 +21,18 @@ public/
   tele/sonido.js               ← sonido (Howler): sonar(), musica(), silenciar
   tele/efectos.js              ← confeti y números animados (GSAP)
   sonidos/                     ← sonidos comunes del juego
+  avatares/                    ← imágenes de los avatares de los jugadores
   movil.html                   ← mando del móvil (se abre en /)
   movil/main.js, movil/movil.css
   movil/mandos/<tipo>.js       ← un archivo por tipo de mando
   comun/colores.js             ← colores de los jugadores (compartido)
+  comun/dibujo.js              ← pintar dibujos del mando "dibujo" (móvil y tele)
+  comun/avatares.js            ← lista de avatares (para añadir o quitar, aquí)
   minijuegos/lista.js          ← lista de minijuegos activos
   minijuegos/<carpeta>/index.js← cada minijuego
   minijuegos/_plantilla-2d/    ← plantilla para copiar (2D)
   minijuegos/_plantilla-3d/    ← plantilla para copiar (3D)
+  minijuegos/_plantilla-dibujo/← ejemplo de cómo usar el mando "dibujo"
 ```
 Librerías (instaladas con npm y servidas por el servidor desde `node_modules`, funcionan sin internet). La tele tiene este import map:
 ```json
@@ -47,28 +51,28 @@ Librerías (instaladas con npm y servidas por el servidor desde `node_modules`, 
 El cliente de Socket.IO se carga con `<script src="/socket.io/socket.io.js"></script>` (crea la función global `io`).
 
 ## Jugadores y colores
-- Cada jugador tiene `id` (texto, p. ej. `"j3"`, lo pone el servidor), `nombre` (máx. 12 letras) y `color` (índice 0–7 en `COLORES` de `public/comun/colores.js`, cada uno `{ nombre, hex }`).
+- Cada jugador tiene `id` (texto, p. ej. `"j3"`, lo pone el servidor), `nombre` (máx. 12 letras) , `color` (índice 0–7 en `COLORES` de `public/comun/colores.js`, cada uno `{ nombre, hex }`) y `avatar` (id de `AVATARES` en `public/comun/avatares.js`, p. ej. `"gato"`; lo elige en el móvil al entrar y se recuerda en `localStorage`). Para pasar un id a imagen: `rutaAvatar(id)` (si no existe, da el primero).
 
 ## Mensajes de Socket.IO (el contrato)
 **Tele → servidor**
 | Evento | Datos | Respuesta / efecto |
 |---|---|---|
-| `crear-sala` | `{ codigoAnterior, token }` + callback | callback `{ codigo, jugadores:[{id,nombre,color,conectado}], abierta }`. Si `codigoAnterior` existe y `token` coincide, recupera esa sala (recarga o reconexión de la tele). Si no, crea una nueva. |
+| `crear-sala` | `{ codigoAnterior, token }` + callback | callback `{ codigo, jugadores:[{id,nombre,color,avatar,conectado}], abierta }`. Si `codigoAnterior` existe y `token` coincide, recupera esa sala (recarga o reconexión de la tele). Si no, crea una nueva. |
 | `pantalla` | `{ para, pantalla }` | `para` = id de jugador o `"todos"`. El servidor se la manda a esos móviles y la guarda como su "última pantalla" (se reenvía si el móvil se reconecta). |
 | `estado-sala` | `{ abierta }` | `false` al empezar partida (ya no entra gente nueva, solo pueden volver los que estaban). `true` al volver a la sala de espera (el servidor borra a los desconectados y avisa con `jugador-sale` + `eliminado:true`). |
 
 **Servidor → tele**
 | Evento | Datos |
 |---|---|
-| `jugador-entra` | `{ id, nombre, color, conectado:true }` |
+| `jugador-entra` | `{ id, nombre, color, avatar, conectado:true }` |
 | `jugador-sale` | `{ id, eliminado }`: `eliminado:true` → quitarlo de la lista; `false` → marcarlo como desconectado (puede volver). |
-| `jugador-vuelve` | `{ id, nombre, color, conectado:true }` (conserva sus puntos en la tele) |
+| `jugador-vuelve` | `{ id, nombre, color, avatar, conectado:true }` (conserva sus puntos en la tele) |
 | `input` | `{ id, datos }`: lo que ha enviado ese móvil |
 
 **Móvil → servidor**
 | Evento | Datos | Respuesta |
 |---|---|---|
-| `unirse` | `{ codigo, nombre, token }` + callback | `{ ok:true, codigo, id, nombre, color, teleConectada }` o `{ ok:false, error:"texto para enseñar" }`. Si ya hay alguien con ese nombre y el mismo `token`, es el mismo jugador volviendo. |
+| `unirse` | `{ codigo, nombre, token, avatar }` + callback | `{ ok:true, codigo, id, nombre, color, avatar, teleConectada }` o `{ ok:false, error:"texto para enseñar" }`. Si ya hay alguien con ese nombre y el mismo `token`, es el mismo jugador volviendo. |
 | `input` | cualquier objeto (ver mandos) | se reenvía a la tele |
 | `salir` | — | sale de la sala |
 
@@ -85,6 +89,7 @@ La tele manda `{ tipo, ...opciones }`. Cada tipo es un archivo `public/movil/man
 | `botones` | `titulo?`, `opciones`: `["A","B"]` o `[{texto, color?}]`, `unaVez?` (por defecto `true`: tras pulsar se bloquean) | `{ accion:"boton", indice }` |
 | `texto` | `titulo?`, `placeholder?`, `maxLongitud?` (80) | `{ accion:"texto", valor }` |
 | `joystick` | `titulo?`, `boton?` (texto de un botón de acción opcional) | `{ accion:"joystick", x, y }` (−1..1; x: izq→der, y: arriba −1 → abajo +1, como la pantalla), unas 20 veces/s solo si cambia, y `{x:0,y:0}` al soltar. Si hay botón: `{ accion:"boton", pulsado:true/false }` |
+| `dibujo` | `titulo?`, `colores?` (lista de hex), `fondo?` (`"#ffffff"`), `boton?` (texto, por defecto `"✅ ¡Listo!"`; `false` = sin botón), `enVivo?` (`false`), `unaVez?` (`true`) | `{ accion:"dibujo", trazos }` al pulsar el botón. Si `enVivo`: `{ accion:"trazo", id, color, grosor, puntos }` (trozos nuevos ~12 veces/s), `{ accion:"deshacer" }`, `{ accion:"borrar" }`. Trazo = `{ color, grosor, puntos:[x0,y0,x1,y1…] }` (todo de 0 a 1, lienzo cuadrado). En la tele, `crearLienzo()` de `public/comun/dibujo.js` lo pinta todo con `lienzo.recibir(datos)`; ver `_plantilla-dibujo`. |
 
 ## Plantilla de minijuego
 `public/minijuegos/<carpeta>/index.js` exporta por defecto un objeto:
@@ -107,7 +112,7 @@ export default {
 ```
 La tele llama a los métodos con `this` = el propio objeto. No se llama a `actualizar`/`alRecibirInput` hasta que `empezar` ha terminado.
 
-`jugadores` = `[{ id, nombre, color /* hex */, indiceColor, equipo /* id del equipo o null */ }]` (los conectados al empezar). **Un minijuego tiene que funcionar con cualquier número de jugadores entre su `min` y su `max`**: la tele no lo saca en partidas que no encajan.
+`jugadores` = `[{ id, nombre, color /* hex */, indiceColor, avatar /* dirección de la imagen, p. ej. "/avatares/gato.svg" */, equipo /* id del equipo o null */ }]` (los conectados al empezar). **Un minijuego tiene que funcionar con cualquier número de jugadores entre su `min` y su `max`**: la tele no lo saca en partidas que no encajan.
 
 `ctx`:
 - `ctx.contenedor`: `<div>` a pantalla completa donde el minijuego dibuja lo que quiera (DOM, canvas, Three.js). Se vacía solo al terminar.

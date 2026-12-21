@@ -1,33 +1,35 @@
 // =============================================================
 //  MANDO DEL MÓVIL (main.js)
-//  - Vista "entrar": escribir código de sala + nombre.
+//  - Vista "entrar": escribir código de sala + nombre y elegir avatar.
 //  - Vista "juego": enseña el mando que le diga la tele.
 //  El móvil NO tiene lógica de juego: solo envía lo que pulsa el
 //  jugador y enseña lo que la tele le manda (ver CLAUDE.md).
 // =============================================================
 
 import { COLORES } from '/comun/colores.js';
+import { AVATARES, avatarDe, rutaAvatar, avatarAlAzar } from '/comun/avatares.js';
 
 // ---------- Registro de mandos ----------
 // Cada tipo de pantalla que puede mandar la tele tiene su archivo
 // en /movil/mandos/<tipo>.js.
 //
-// CÓMO AÑADIR UN TIPO NUEVO (por ejemplo "dibujo"):
-//   1. Crea public/movil/mandos/dibujo.js con:
+// CÓMO AÑADIR UN TIPO NUEVO:
+//   1. Crea public/movil/mandos/<tipo>.js con:
 //        export default function (contenedor, pantalla, enviar) {
 //          // ...crea tus elementos dentro de "contenedor"...
 //          return { destruir() { /* quita intervalos, listeners... */ } };
 //        }
-//   2. Impórtalo aquí arriba:   import dibujo from './mandos/dibujo.js';
-//   3. Añádelo al objeto MANDOS: { espera, botones, texto, joystick, dibujo }
+//   2. Impórtalo aquí arriba:   import miMando from './mandos/mi-mando.js';
+//   3. Añádelo al objeto MANDOS: { espera, botones, ..., miMando }
 //   4. Apúntalo en la tabla de mandos de CLAUDE.md (¡avisa al grupo!).
 import espera from './mandos/espera.js';
 import botones from './mandos/botones.js';
 import texto from './mandos/texto.js';
 import joystick from './mandos/joystick.js';
+import dibujo from './mandos/dibujo.js';
 import equilibrio from './mandos/equilibrio.js';
 
-const MANDOS = { espera, botones, texto, joystick, equilibrio };
+const MANDOS = { espera, botones, texto, joystick, dibujo, equilibrio };
 
 // ---------- Elementos de la página ----------
 const vistaEntrar = document.getElementById('vista-entrar');
@@ -38,6 +40,8 @@ const inputNombre = document.getElementById('input-nombre');
 const botonEntrar = document.getElementById('boton-entrar');
 const errorEntrar = document.getElementById('error-entrar');
 const nombreJugador = document.getElementById('nombre-jugador');
+const avatarJugador = document.getElementById('avatar-jugador');
+const selectorAvatar = document.getElementById('selector-avatar');
 const botonSalir = document.getElementById('boton-salir');
 const avisoTele = document.getElementById('aviso-tele');
 const zonaMando = document.getElementById('zona-mando');
@@ -48,7 +52,9 @@ const zonaMando = document.getElementById('zona-mando');
 // El nombre, además, se recuerda en localStorage para rellenarlo la próxima vez.
 const CLAVE_SESION = 'juegoparty-sesion';
 const CLAVE_NOMBRE = 'juegoparty-nombre';
-let sesion = leerSesion();      // { codigo, nombre, token } o null
+const CLAVE_AVATAR = 'juegoparty-avatar';
+let sesion = leerSesion();      // { codigo, nombre, token, avatar } o null
+let avatarElegido = leerAvatar(); // id del avatar elegido (ver /comun/avatares.js)
 let unido = false;              // ¿estamos dentro de una sala ahora mismo?
 let primeraConexion = true;     // la primera vez que conecta el socket
 let mandoActual = null;         // el mando que se está enseñando ({ destruir })
@@ -80,11 +86,22 @@ function leerSesion() {
   return null;
 }
 
+// El avatar de la última vez (de esta pestaña o, si no, del móvil).
+// La primera vez, uno al azar. Si ya no existe (lo han quitado de la lista), otro.
+function leerAvatar() {
+  let id = sesion && sesion.avatar;
+  try {
+    if (!id) id = localStorage.getItem(CLAVE_AVATAR);
+  } catch (e) { /* da igual */ }
+  return AVATARES.some((a) => a.id === id) ? id : avatarAlAzar();
+}
+
 function guardarSesion(datos) {
   sesion = datos;
   try {
     sessionStorage.setItem(CLAVE_SESION, JSON.stringify(datos));
     if (datos.nombre) localStorage.setItem(CLAVE_NOMBRE, datos.nombre);
+    if (datos.avatar) localStorage.setItem(CLAVE_AVATAR, datos.avatar);
   } catch (e) {
     // Sin localStorage no podremos reconectar solos, pero se puede jugar.
   }
@@ -122,9 +139,46 @@ inputNombre.value = (sesion && sesion.nombre) || '';
 
 // Si viene del QR de la tele, el código ya está puesto: solo falta el nombre.
 if (salaDeLaURL) {
-  document.getElementById('subtitulo-entrar').textContent = `Sala ${salaDeLaURL} ✅ Ahora escribe tu nombre`;
+  document.getElementById('subtitulo-entrar').textContent = `Sala ${salaDeLaURL} ✅ Escribe tu nombre y elige avatar`;
   if (!inputNombre.value) inputNombre.focus();
 }
+
+// ---------- Elegir avatar ----------
+// Un botón con la imagen de cada avatar; el elegido sale marcado.
+function pintarSelectorAvatar() {
+  selectorAvatar.replaceChildren();
+  for (const avatar of AVATARES) {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'opcion-avatar';
+    boton.setAttribute('role', 'radio');
+    boton.setAttribute('aria-label', avatar.nombre);
+    boton.dataset.id = avatar.id;
+    const imagen = document.createElement('img');
+    imagen.src = rutaAvatar(avatar.id);
+    imagen.alt = avatar.nombre;
+    imagen.draggable = false;
+    boton.append(imagen);
+    boton.addEventListener('click', () => elegirAvatar(avatar.id));
+    selectorAvatar.append(boton);
+  }
+  marcarAvatar();
+}
+
+function elegirAvatar(id) {
+  avatarElegido = avatarDe(id).id;
+  marcarAvatar();
+}
+
+function marcarAvatar() {
+  for (const boton of selectorAvatar.children) {
+    const elegido = boton.dataset.id === avatarElegido;
+    boton.classList.toggle('elegido', elegido);
+    boton.setAttribute('aria-checked', elegido ? 'true' : 'false');
+  }
+}
+
+pintarSelectorAvatar();
 
 // Mientras escribe el código, lo vamos limpiando.
 inputCodigo.addEventListener('input', () => {
@@ -175,7 +229,8 @@ function unirse(codigo, nombre, silencioso) {
   if (!silencioso) enseñarError('');
 
   // timeout: si en 8 s no contesta el servidor, nos avisa con "err".
-  socket.timeout(8000).emit('unirse', { codigo, nombre, token }, (err, res) => {
+  const avatar = avatarElegido;
+  socket.timeout(8000).emit('unirse', { codigo, nombre, token, avatar }, (err, res) => {
     botonEntrar.disabled = false;
 
     if (err || !res || !res.ok) {
@@ -187,11 +242,13 @@ function unirse(codigo, nombre, silencioso) {
     }
 
     // ¡Dentro! Guardamos la sesión para poder volver si se recarga.
-    guardarSesion({ codigo: res.codigo || codigo, nombre: res.nombre || nombre, token });
+    guardarSesion({ codigo: res.codigo || codigo, nombre: res.nombre || nombre, token, avatar: res.avatar || avatar });
     unido = true;
 
     ponerMiColor(res.color);
     nombreJugador.textContent = res.nombre || nombre;
+    avatarJugador.src = rutaAvatar(res.avatar || avatar);
+    avatarJugador.alt = avatarDe(res.avatar || avatar).nombre;
     avisoTele.classList.toggle('oculto', res.teleConectada !== false);
 
     vistaEntrar.classList.add('oculto');

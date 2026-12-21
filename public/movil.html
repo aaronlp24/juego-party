@@ -28,6 +28,10 @@
       <input id="input-nombre" type="text" maxlength="12"
              autocorrect="off" spellcheck="false" placeholder="Máx. 12 letras">
 
+      <label id="etiqueta-avatar">Tu avatar</label>
+      <!-- main.js lo llena con los avatares de /comun/avatares.js -->
+      <div id="selector-avatar" class="selector-avatar" role="radiogroup" aria-labelledby="etiqueta-avatar"></div>
+
       <button id="boton-entrar" class="boton-grande" type="submit">Entrar</button>
       <p id="error-entrar" class="error" role="alert"></p>
     </form>
@@ -37,6 +41,7 @@
   <main id="vista-juego" class="vista oculto">
     <!-- Cabecera con el nombre del jugador sobre su color -->
     <header class="cabecera">
+      <img id="avatar-jugador" class="avatar-jugador" alt="">
       <span id="nombre-jugador" class="nombre-jugador"></span>
       <button id="boton-salir" class="boton-salir" type="button" aria-label="Salir">✕</button>
     </header>

@@ -173,7 +173,6 @@ body {
   padding: 1.2vh 2vh;
   border-radius: 2vh;
   background: rgba(0, 0, 0, 0.25);
-  border-left: 1vh solid var(--color);
   font-size: 3.6vh;
   font-weight: 800;
   text-align: left;
@@ -203,6 +202,20 @@ body {
   border-radius: 50%;
   background: var(--color);
   box-shadow: 0 0 1.5vh var(--color);
+}
+/* Con avatar: la imagen dentro de un aro del color del jugador */
+.bola.con-avatar {
+  width: 5.5vh;
+  height: 5.5vh;
+  padding: 0.4vh;
+  box-shadow: none;
+}
+.bola.con-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 .sala-vacia { font-size: 3vh; opacity: 0.7; margin: 3vh 0 0; }
@@ -344,7 +357,7 @@ body {
   font-weight: 800;
 }
 .tabla-resultados tbody tr { animation: entrar-jugador 0.5s ease both; }
-.tabla-resultados td:first-child { border-radius: 2vh 0 0 2vh; border-left: 1vh solid var(--color); }
+.tabla-resultados td:first-child { border-radius: 2vh 0 0 2vh; }
 .tabla-resultados td:last-child { border-radius: 0 2vh 2vh 0; }
 .tabla-resultados tr.desconectado { opacity: 0.45; filter: grayscale(1); }
 .celda-nombre { display: flex; align-items: center; gap: 1.5vh; text-align: left; }
@@ -372,6 +385,16 @@ body {
 .escalon-3 { animation-delay: 0s; }
 
 .medalla { font-size: 9vh; line-height: 1; }
+.avatar-podio {
+  width: 12vh;
+  height: 12vh;
+  margin: 1vh 0;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 0.7vh solid var(--color);
+  box-shadow: 0 0 3vh var(--color);
+}
+.escalon-1 .avatar-podio { width: 15vh; height: 15vh; }
 .nombre-podio {
   font-size: 4.5vh;
   font-weight: 900;
@@ -562,11 +585,9 @@ body {
   background: rgba(0, 0, 0, 0.25);
   border-radius: 2vh;
   padding: 1.4vh 2vh;
-  border-left: 0.8vh solid #2ed573;
   transition: opacity 0.2s;
 }
-.config-minijuego.apagado { opacity: 0.45; border-left-color: rgba(255, 255, 255, 0.3); }
-.config-minijuego.no-encaja { border-left-color: #ff9f1a; }
+.config-minijuego.apagado { opacity: 0.45; }
 .config-minijuego label {
   display: flex;
   align-items: center;

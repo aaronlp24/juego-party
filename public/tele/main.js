@@ -15,6 +15,7 @@
 // =============================================================
 
 import { COLORES } from '/comun/colores.js';
+import { rutaAvatar } from '/comun/avatares.js';
 import {
   cargarConfig, guardarConfig, infoMinijuego, motivoNoCompatible,
   textoJugadores, textoEquipos, resumenConfig, pintarConfigurador,
@@ -46,7 +47,7 @@ const contenedor = $('contenedor-minijuego');
 let fase = 'CARGANDO';
 let codigoSala = null;          // código de la sala actual (null hasta que el servidor responda)
 
-// Jugadores de la sala: id → { id, nombre, color (índice 0-7), conectado, puntos }
+// Jugadores de la sala: id → { id, nombre, color (índice 0-7), avatar (id), conectado, puntos }
 const jugadores = new Map();
 
 let minijuegosValidos = [];     // [{ carpeta, modulo }] los que han cargado bien
@@ -80,6 +81,21 @@ if (!token) {
 // Devuelve el color hex de un índice de color (o gris si no existe)
 function hexDeColor(indice) {
   return COLORES[indice] ? COLORES[indice].hex : '#888888';
+}
+
+// Bolita de un jugador: su avatar con un aro de su color (--color).
+// avatar = null → solo la bolita de color (para los equipos, que no tienen avatar).
+function crearBola(avatar) {
+  const bola = document.createElement('span');
+  bola.className = 'bola';
+  if (avatar !== null) {
+    bola.classList.add('con-avatar');
+    const imagen = document.createElement('img');
+    imagen.alt = '';
+    imagen.src = rutaAvatar(avatar);
+    bola.append(imagen);
+  }
+  return bola;
 }
 
 // Lista de jugadores conectados
@@ -171,7 +187,7 @@ function alRecibirSala(respuesta) {
     partida = null;
     jugadores.clear();
     for (const j of listaServidor) {
-      jugadores.set(j.id, { id: j.id, nombre: j.nombre, color: j.color, conectado: j.conectado !== false, puntos: 0 });
+      jugadores.set(j.id, { id: j.id, nombre: j.nombre, color: j.color, avatar: j.avatar, conectado: j.conectado !== false, puntos: 0 });
     }
     irASalaEspera();
     return;
@@ -188,11 +204,12 @@ function alRecibirSala(respuesta) {
       const estabaConectado = antes.conectado;
       antes.nombre = j.nombre;
       antes.color = j.color;
+      antes.avatar = j.avatar;
       antes.conectado = ahoraConectado;
       if (!estabaConectado && ahoraConectado) avisarMinijuego('alVolverJugador', j.id);
       if (estabaConectado && !ahoraConectado) avisarMinijuego('alDesconectarseJugador', j.id);
     } else {
-      jugadores.set(j.id, { id: j.id, nombre: j.nombre, color: j.color, conectado: ahoraConectado, puntos: 0 });
+      jugadores.set(j.id, { id: j.id, nombre: j.nombre, color: j.color, avatar: j.avatar, conectado: ahoraConectado, puntos: 0 });
     }
   }
   // Los que ya no están en el servidor, fuera
@@ -208,7 +225,7 @@ function alRecibirSala(respuesta) {
 // ----------------------- Eventos de jugadores -----------------------
 
 function alEntrarJugador(j) {
-  jugadores.set(j.id, { id: j.id, nombre: j.nombre, color: j.color, conectado: true, puntos: 0 });
+  jugadores.set(j.id, { id: j.id, nombre: j.nombre, color: j.color, avatar: j.avatar, conectado: true, puntos: 0 });
   // Solo entra gente nueva con la sala abierta (sala de espera)
   mandarPantalla(j.id, PANTALLA_DENTRO);
   sonar('entrar');
@@ -231,9 +248,10 @@ function alVolverJugador(j) {
     // Conserva sus puntos
     antes.nombre = j.nombre;
     antes.color = j.color;
+    antes.avatar = j.avatar;
     antes.conectado = true;
   } else {
-    jugadores.set(j.id, { id: j.id, nombre: j.nombre, color: j.color, conectado: true, puntos: 0 });
+    jugadores.set(j.id, { id: j.id, nombre: j.nombre, color: j.color, avatar: j.avatar, conectado: true, puntos: 0 });
   }
   avisarMinijuego('alVolverJugador', j.id);
   // En la sala de espera le recordamos que está dentro
@@ -383,15 +401,14 @@ function pintarJugadores() {
     if (!li) {
       li = document.createElement('li');
       li.className = 'jugador';
-      const bola = document.createElement('span');
-      bola.className = 'bola';
       const nombre = document.createElement('span');
       nombre.className = 'nombre';
-      li.append(bola, nombre);
+      li.append(crearBola(j.avatar ?? ''), nombre);
       lista.appendChild(li);
       elementosJugador.set(j.id, li);
     }
     li.querySelector('.nombre').textContent = j.nombre; // textContent: nunca innerHTML con nombres
+    li.querySelector('.bola img').src = rutaAvatar(j.avatar); // por si ha cambiado de avatar al volver
     li.style.setProperty('--color', hexDeColor(j.color));
     li.classList.toggle('desconectado', !j.conectado);
   }
@@ -690,12 +707,10 @@ function chipJugador(j) {
   li.className = 'jugador';
   li.classList.toggle('desconectado', !j.conectado);
   li.style.setProperty('--color', hexDeColor(j.color));
-  const bola = document.createElement('span');
-  bola.className = 'bola';
   const nombre = document.createElement('span');
   nombre.className = 'nombre';
   nombre.textContent = j.nombre;
-  li.append(bola, nombre);
+  li.append(crearBola(j.avatar ?? ''), nombre);
   return li;
 }
 
@@ -792,6 +807,7 @@ async function jugarRonda() {
     nombre: j.nombre,
     color: hexDeColor(j.color),
     indiceColor: j.color,
+    avatar: rutaAvatar(j.avatar),  // dirección de la imagen, p. ej. '/avatares/gato.svg'
     equipo: equipoDe(partida.equipos, j.id)?.id ?? null, // id del equipo, o null si es individual
   }));
 
@@ -1125,6 +1141,7 @@ function mostrarResultados(sumados, sumadosEquipo) {
     ? [...partida.equipos].sort((a, b) => b.puntos - a.puntos).map((e) => ({
       nombre: `${e.emoji} ${e.nombre}`,
       detalle: nombresDeEquipo(e),
+      avatar: null,
       hex: e.color,
       ganados: sumadosEquipo[e.id] || 0,
       total: e.puntos,
@@ -1132,6 +1149,7 @@ function mostrarResultados(sumados, sumadosEquipo) {
     }))
     : ordenadosPorPuntos().map((j) => ({
       nombre: j.nombre,
+      avatar: j.avatar ?? '',
       detalle: '',
       hex: hexDeColor(j.color),
       ganados: sumados[j.id] || 0,
@@ -1152,8 +1170,7 @@ function mostrarResultados(sumados, sumadosEquipo) {
 
     const celdaNombre = document.createElement('td');
     celdaNombre.className = 'celda-nombre';
-    const bola = document.createElement('span');
-    bola.className = 'bola';
+    const bola = crearBola(f.avatar);
     const textos = document.createElement('span');
     const nombre = document.createElement('span');
     nombre.textContent = f.nombre;
@@ -1234,10 +1251,10 @@ function mostrarPodio() {
   // Entradas del podio: equipos o jugadores, de más a menos puntos
   const ordenados = partida && partida.equipos
     ? [...partida.equipos].sort((a, b) => b.puntos - a.puntos).map((e) => ({
-      id: e.id, nombre: `${e.emoji} ${e.nombre}`, detalle: nombresDeEquipo(e), hex: e.color, puntos: e.puntos,
+      id: e.id, nombre: `${e.emoji} ${e.nombre}`, detalle: nombresDeEquipo(e), hex: e.color, avatar: null, puntos: e.puntos,
     }))
     : ordenadosPorPuntos().map((j) => ({
-      id: j.id, nombre: j.nombre, detalle: '', hex: hexDeColor(j.color), puntos: j.puntos,
+      id: j.id, nombre: j.nombre, detalle: '', hex: hexDeColor(j.color), avatar: j.avatar ?? '', puntos: j.puntos,
     }));
 
   // Posición de cada uno (si empatan a puntos, comparten puesto)
@@ -1271,7 +1288,16 @@ function mostrarPodio() {
     bloque.className = 'bloque';
     bloque.textContent = pos;
 
-    columna.append(medalla, nombre, puntos, bloque);
+    columna.append(medalla);
+    // Los jugadores salen con su avatar grande (los equipos no tienen)
+    if (x.avatar !== null) {
+      const avatar = document.createElement('img');
+      avatar.className = 'avatar-podio';
+      avatar.alt = '';
+      avatar.src = rutaAvatar(x.avatar);
+      columna.append(avatar);
+    }
+    columna.append(nombre, puntos, bloque);
     podio.appendChild(columna);
   }
 
@@ -1284,8 +1310,7 @@ function mostrarPodio() {
     const pos = document.createElement('span');
     pos.className = 'pos';
     pos.textContent = `${posicion(x)}º`;
-    const bola = document.createElement('span');
-    bola.className = 'bola';
+    const bola = crearBola(x.avatar);
     const nombre = document.createElement('span');
     nombre.textContent = x.detalle ? `${x.nombre} (${x.detalle})` : x.nombre;
     const puntos = document.createElement('span');

@@ -1,0 +1,12 @@
+# Arranca el juego con: docker compose up -d --build
+services:
+  juego-party:
+    build: .
+    container_name: juego-party
+    ports:
+      # PUERTO_JUEGO: el puerto del servidor (3000 si no se dice otro).
+      # Para usar otro, ponlo en un archivo .env: PUERTO_JUEGO=3100
+      - "${PUERTO_JUEGO:-3000}:3000"
+    environment:
+      TZ: Europe/Madrid
+    restart: unless-stopped

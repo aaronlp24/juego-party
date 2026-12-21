@@ -32,7 +32,7 @@ Juego party web para **2 a 8 jugadores**: la **tele o el PC** hace de pantalla p
 ## 🎮 Jugar
 
 1. En el PC (o en la tele conectada al PC), abre **http://localhost:3000/tele**
-2. Cada jugador **escanea el QR** de la tele con la cámara del móvil y escribe su **nombre**. (También se puede escribir la dirección que pone en la tele y el código de sala.)
+2. Cada jugador **escanea el QR** de la tele con la cámara del móvil, escribe su **nombre** y elige su **avatar**. (También se puede escribir la dirección que pone en la tele y el código de sala.)
 3. Los móviles tienen que estar en el **mismo WiFi** que el PC.
 4. Con **⚙️ Configurar partida** elegís:
    - **Modo:** individual o **por equipos** (2, 3 o 4 equipos; cada uno elige en su móvil o al azar).
@@ -42,7 +42,17 @@ Juego party web para **2 a 8 jugadores**: la **tele o el PC** hace de pantalla p
 
 **Probar sin móviles:** abre varias pestañas en `http://localhost:3000` y cada una hará de jugador.
 
-**Jugar por internet:** el juego también se puede subir a un servidor. Está todo explicado en [DESPLIEGUE.md](DESPLIEGUE.md).
+### 🌍 Jugar por internet (cada uno desde su casa)
+El juego está siempre encendido en el servidor de Jan, con HTTPS:
+
+- 📺 **Tele:** https://server.tailf22772.ts.net/tele
+- 📱 **Móviles:** https://server.tailf22772.ts.net (o escanead el QR de la tele)
+
+Abre la tele **desde esa dirección** (no desde `localhost`), así el QR y la dirección que enseña son los buenos.
+
+El servidor se actualiza solo con lo último de `main` como mucho un minuto después de que se junte un cambio, pero **nunca en mitad de una partida**: espera a que no haya nadie conectado. Si al acabar de jugar dejáis la tele o algún móvil con el juego abierto, la actualización espera hasta que lo cerréis.
+
+Para montarlo en otro servidor: `docker compose up -d --build` (el puerto se cambia con `PUERTO_JUEGO` en un archivo `.env`).
 
 ### Si los móviles no consiguen entrar
 - La primera vez que arrancas, **Windows pregunta si deja que Node.js use la red**: marca **"Redes privadas"** y acepta.
@@ -65,7 +75,7 @@ Juego party web para **2 a 8 jugadores**: la **tele o el PC** hace de pantalla p
    jugadores: { min: 2, max: 8 },  // la tele no lo pondrá si hay menos o más gente
    equipos: 'no',                  // 'no' = individual · 'si' = individual o equipos · 'solo' = solo equipos
    ```
-   Un juego individual también vale en modo equipos: cada equipo gana la media de lo que hacen sus jugadores. Si tu juego es de equipos de verdad, mira cómo lo hace la `_plantilla-3d` con `ctx.equipos`.
+   Un juego individual también vale en modo equipos: cada equipo gana la media de lo que hacen sus jugadores. Si tu juego es de equipos de verdad, mira cómo lo hace la `_plantilla-3d` con `ctx.equipos`. Para dibujar con el dedo, mira la `_plantilla-dibujo`.
 5. Arranca el juego, abre la tele y usa el **🧪 Modo pruebas** para jugar solo tu minijuego.
 6. Durante el minijuego, la tecla **Esc** te devuelve a la sala.
 7. Para darle vidilla: `ctx.sonido('go')` suena un efecto, `ctx.musica(...)` pone música y `ctx.confeti()` lanza confeti. Tienes todos los detalles en CLAUDE.md.
@@ -132,13 +142,17 @@ public/
     equipos.js            ← modo por equipos
     sonido.js, efectos.js ← sonido, confeti y animaciones
   sonidos/                ← sonidos comunes (provisionales: ¡cambiadlos por los buenos!)
+  avatares/               ← imágenes de los avatares (provisionales: ¡cambiadlas por las buenas!)
   movil.html, movil/      ← mandos del móvil
     mandos/               ← un archivo por tipo de mando
   comun/colores.js        ← colores de los jugadores
+  comun/dibujo.js         ← pintar los dibujos del móvil en la tele
+  comun/avatares.js       ← lista de avatares (para añadir o quitar uno, aquí)
   minijuegos/
     lista.js              ← qué minijuegos salen en el juego
     _plantilla-2d/        ← plantilla para copiar
     _plantilla-3d/        ← plantilla 3D para copiar
+    _plantilla-dibujo/    ← ejemplo del mando de dibujar con el dedo
 ```
 
 ## 🛠️ Tecnología
