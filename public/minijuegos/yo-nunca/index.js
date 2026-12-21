@@ -169,7 +169,7 @@ function ensenarFinal() {
   const pecadores = jugadores.filter((j) => veces[j.id] === maximo);
   el.numero.textContent = '¡Fin!';
   el.intro.textContent = maximo > 0 ? `${pecadores.length > 1 ? 'Los más pecadores' : 'El más pecador'} de la noche…` : 'Sois todos unos santos…';
-  el.frase.textContent = maximo > 0 ? `${pecadores.map((j) => j.nombre).join(' y ')} 😈` : '😇😇😇';
+  el.frase.textContent = maximo > 0 ? `${unirNombres(pecadores.map((j) => j.nombre))} 😈` : '😇😇😇';
   el.resultado.replaceChildren(maximo > 0 ? columna(`${maximo} de ${frases.length}`, pecadores, 'yn-beben') : '');
   ctx.mensaje('😈 ¡El más pecador!');
   ctx.sonido('fanfarria');
@@ -280,6 +280,12 @@ function imagenAvatar(j) {
   img.alt = '';
   img.style.borderColor = j.color;
   return img;
+}
+
+// "Ana", "Ana y Biel", "Ana, Biel y Carla"
+function unirNombres(nombres) {
+  if (nombres.length <= 1) return nombres.join('');
+  return nombres.slice(0, -1).join(', ') + ' y ' + nombres[nombres.length - 1];
 }
 
 // Desordena una lista (algoritmo de Fisher-Yates)
