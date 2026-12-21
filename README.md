@@ -70,6 +70,7 @@ Todos los minijuegos del juego, explicados. **Si haces uno, añade aquí su fich
 |---|---|---|---|---|---|
 | 🛒 [Carrito de supermercado](#-carrito-de-supermercado) | Ian | 2–8 | Individual | Joystick | 55 s |
 | ⚖️ [No lo sueltes](#️-no-lo-sueltes) | Ian | 2–8 | Individual | Inclinar el móvil | 45 s |
+| ⚡ [Reflejos](#-reflejos) 🍺 | Aaron | 2–8 | Individual | Un botón | 5 rondas |
 
 > En **modo equipos** también salen los minijuegos individuales: cada equipo gana la **media** de lo que hacen sus jugadores.
 
@@ -93,6 +94,17 @@ Cada jugador tiene una bola en un plato redondo. ¡Que no se caiga!
 - **Puntos:** 10 por cada segundo que aguantas (como mucho, 450).
 - **Se acaba:** cuando se caen todos o a los 45 segundos.
 - **Ojo:** el sensor del móvil solo funciona con **HTTPS**, o sea, jugando en el [servidor de Jan](#-jugar-por-internet-cada-uno-desde-su-casa). En casa con `http://192.168…` el móvil dice que no tiene sensor.
+
+### ⚡ Reflejos
+*Hecho por Aaron · 2 a 8 jugadores · individual · 🍺 de beber · `reflejos`*
+
+En la tele hay un semáforo en rojo. En un momento al azar se pone **verde**… ¡y hay que pulsar!
+
+- **Cómo se juega:** el botón **«⚡ ¡YA!»** ya está en el móvil desde el principio. Púlsalo en cuanto la tele se ponga verde.
+- **Trampa:** a veces la tele se pone **amarilla** un momento antes. ¡No piques!
+- **Quién bebe 🍺:** si pulsas antes de tiempo, **2 sorbos**. El más lento de la ronda (o quien no pulsa), **1 sorbo**.
+- **Puntos por ronda:** 30 el más rápido, 20 el segundo y 10 el tercero.
+- **Se acaba:** después de 5 rondas. El tiempo incluye lo que tarda el WiFi, más o menos igual para todos.
 
 ### 📐 Plantillas (ejemplos para copiar)
 No son juegos de verdad: son ejemplos cortos y muy comentados para empezar el tuyo. Cuando haya bastantes minijuegos, se quitarán de la partida.
