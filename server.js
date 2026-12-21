@@ -7,13 +7,14 @@
 // =============================================================
 import express from 'express';
 import { app as editorQuiz } from './editor-quiz/server.js';
-import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync } from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Server } from 'socket.io';
+// Para el número de versión
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync } from 'node:fs';
 
 const CARPETA = path.dirname(fileURLToPath(import.meta.url));
 const PUERTO = Number(process.env.PORT) || 3000;
