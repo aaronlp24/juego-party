@@ -1,6 +1,8 @@
-# 🎉 Juego Party
+# 🐸 Charcadas
 
-Juego party web para **2 a 8 jugadores**: la **tele o el PC** hace de pantalla principal y los **móviles** de los jugadores son los mandos, desde el navegador y sin instalar nada.
+> Nombre provisional (por el meme de la charca 🐸). Antes se llamaba «Juego Party»; el repo, Docker y el código siguen usando `juego-party`.
+
+**Charcadas** es un juego party web para **2 a 8 jugadores**: la **tele o el PC** hace de pantalla principal y los **móviles** de los jugadores son los mandos, desde el navegador y sin instalar nada.
 
 > Las reglas técnicas del proyecto (cómo se hablan la tele, los móviles y los minijuegos) están en [CLAUDE.md](CLAUDE.md). Si usas Claude Code, las lee solo.
 

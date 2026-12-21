@@ -1,5 +1,5 @@
 // =============================================================
-//  SERVIDOR DEL JUEGO PARTY
+//  SERVIDOR DE CHARCADAS (antes "Juego Party")
 //  Solo hace de "cartero": crea salas, une jugadores y pasa
 //  mensajes entre la tele y los móviles.
 //  La lógica del juego NO va aquí: va en la tele (public/tele/).
@@ -349,7 +349,7 @@ io.on('connection', (socket) => {
 });
 
 servidor.listen(PUERTO, () => {
-  console.log('\n🎉 Juego Party arrancado\n');
+  console.log('\n🐸 Charcadas arrancado\n');
   console.log(`📺 Tele:    http://localhost:${PUERTO}/tele`);
   const ips = ipsLocales();
   if (ips.length === 0) console.log(`📱 Móviles: http://localhost:${PUERTO}  (no se ha encontrado la red WiFi)`);

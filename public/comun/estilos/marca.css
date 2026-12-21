@@ -1,6 +1,6 @@
 /* =============================================================
    MARCA DEL JUEGO (tele y móvil)
-   Colores principales, letra del cuerpo y el título «JUEGO PARTY».
+   Colores principales, letra del cuerpo y el título «CHARCADAS» (nombre provisional).
    Si cambias algo aquí, cambia en las dos pantallas.
    ============================================================= */
 :root {
@@ -18,13 +18,13 @@ body {
   line-height: 1.2;
 }
 
-/* El h1 conserva su nombre accesible. Las dos palabras se pintan por separado. */
+/* El h1 conserva su nombre accesible. El nombre se pinta en dos trozos: «CHARCA» en blanco y «DAS» en amarillo. */
 .titulo-juego {
   flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: calc(.1 * var(--letra));
+  gap: calc(.02 * var(--letra));
   width: calc(8.15 * var(--letra));
   height: calc(1.55 * var(--letra));
   margin: 0;
@@ -41,9 +41,9 @@ body {
   text-shadow: 0 .045em #b8e1ff, 0 .09em var(--tinta);
   transform: rotate(-2deg);
 }
-.titulo-juego::before { content: "Juego" / ""; }
+.titulo-juego::before { content: "Charca" / ""; }
 .titulo-juego::after {
-  content: "Party" / "";
+  content: "das" / "";
   color: var(--sol);
   text-shadow: 0 .045em #ff9736, 0 .09em var(--tinta);
   transform: rotate(3deg);
