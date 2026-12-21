@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juego Party · Editor de frases</title>
+<!-- Estilos del juego (letras, colores, cielo y pradera): así el editor se ve como la web -->
+<link rel="stylesheet" href="../comun/estilos/fuentes.css">
+<link rel="stylesheet" href="../comun/estilos/dibujos.css">
+<link rel="stylesheet" href="../comun/estilos/marca.css">
+<link rel="stylesheet" href="../tele/estilos/fondo.css">
+<style>
+/* Medidas en px: el editor se usa en el PC o en el móvil, no en la tele */
+:root { --borde: 3px solid var(--tinta); --verde: #1f9d62; }
+* { box-sizing: border-box; }
+body { margin: 0 auto; padding: 24px 28px 48px; max-width: 900px; font-size: 16px; background: none; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--paisaje); }
+h1, h2, p { margin: 0; }
+[hidden] { display: none !important; }
+
+/* ---------- Cabecera ---------- */
+header { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 20px; }
+header .titulo-juego { --letra: 38px; }
+h1 { font: 400 34px/1.05 var(--titulo); color: #fff; -webkit-text-stroke: 7px var(--tinta); paint-order: stroke fill; text-shadow: 0 4px var(--tinta); }
+
+/* ---------- Pestañas de juegos ---------- */
+.juegos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.juegos button { flex: 1 1 200px; }
+.juegos button[aria-pressed=true] { background: var(--azul); color: #fff; box-shadow: inset 0 -4px #1346ae, 0 4px var(--tinta); }
+
+/* ---------- Tarjeta ---------- */
+section { padding: 22px; border-radius: 26px; background: #fff; border: var(--borde); box-shadow: 0 5px var(--tinta), 0 14px 26px #2676ac38; }
+h2 { font: 400 24px var(--titulo); display: flex; align-items: center; gap: 10px; }
+#cuenta { margin-left: auto; font: 900 14px Nunito, sans-serif; padding: 3px 12px; border-radius: 99px; background: #e5f3ff; border: 2px solid var(--tinta); }
+label { display: block; font-size: 14px; font-weight: 900; margin: 16px 0 6px; }
+.fila { display: flex; gap: 10px; align-items: center; }
+input { font: inherit; font-weight: 800; color: var(--tinta); width: 100%; min-width: 0; padding: 11px 13px;
+  background: #f3f9ff; border: 2.5px solid var(--tinta); border-radius: 14px; box-shadow: inset 0 3px #d8ebff; }
+input::placeholder { color: #7c90ad; }
+input:focus { outline: 3px solid var(--sol); outline-offset: 1px; background: #fff; }
+.antes { flex: none; font-weight: 900; color: #3d5577; white-space: nowrap; }
+
+/* ---------- Botones como los del juego ---------- */
+button { font: inherit; font-weight: 900; font-size: 15px; color: var(--tinta); cursor: pointer; white-space: nowrap;
+  padding: 10px 16px; background: #fff; border: var(--borde); border-radius: 14px;
+  box-shadow: inset 0 -4px #daeaff, 0 4px var(--tinta); transition: transform .12s; }
+button:enabled:hover { transform: translateY(-2px); }
+button:enabled:active { transform: translateY(3px); box-shadow: inset 0 3px #152f5930; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+#anadir button { background: var(--sol); box-shadow: inset 0 -4px #ffac33, 0 4px var(--tinta); }
+
+/* ---------- Lista de frases ---------- */
+#lista { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+#lista li { display: flex; align-items: center; gap: 8px; }
+#lista input { box-shadow: none; background: #fff; border-width: 2px; }
+#lista li.nueva input { background: #fff8d6; }
+#lista .quitar { padding: 8px 11px; box-shadow: inset 0 -3px #ffd9e1, 0 3px var(--tinta); }
+#lista .guardando input { border-color: var(--azul); }
+.leyenda { font-size: 13px; color: #6a7f9c; margin-top: 10px; }
+.leyenda b { background: #fff8d6; padding: 0 6px; border-radius: 6px; border: 1px solid #e0c35a; }
+#vacia { margin-top: 14px; color: #6a7f9c; font-weight: 800; }
+
+/* Aviso de "guardado" abajo */
+#aviso { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 10px 18px; border-radius: 99px;
+  background: var(--tinta); color: #fff; font-weight: 900; box-shadow: 0 6px 18px #0005; opacity: 0; transition: opacity .2s; pointer-events: none; }
+#aviso.visible { opacity: 1; }
+#aviso.error { background: #c71642; }
+
+@media (max-width: 600px) {
+  body { padding: 14px 12px 70px; }
+  section { padding: 16px; border-radius: 22px; }
+  header .titulo-juego { --letra: 28px; }
+  h1 { font-size: 27px; }
+  #anadir { flex-wrap: wrap; }
+  #anadir .antes { width: 100%; }
+  #anadir input { flex: 1; }
+}
+</style>
+<header>
+  <div class="titulo-juego" role="img" aria-label="Juego Party"></div>
+  <h1>Editor de frases</h1>
+</header>
+<nav class="juegos" id="juegos" aria-label="Juego"></nav>
+<section>
+  <h2><span id="titulo"></span><span id="cuenta"></span></h2>
+  <label for="nueva">➕ Añadir una frase</label>
+  <form class="fila" id="anadir">
+    <span class="antes" id="antes"></span>
+    <input id="nueva" maxlength="120" required autocomplete="off" placeholder="Escribe aquí la tuya…">
+    <button>Añadir</button>
+  </form>
+  <label for="buscar">🔎 Buscar</label>
+  <input id="buscar" type="search" placeholder="Busca una frase para cambiarla o quitarla">
+  <p class="leyenda">Pincha en una frase para cambiarla (se guarda al salir de la casilla o con Enter). Las <b>amarillas</b> son las que habéis añadido vosotros.</p>
+  <ul id="lista"></ul>
+  <p id="vacia" hidden>No hay ninguna frase con eso.</p>
+</section>
+<div id="aviso" role="status"></div>
+
+<script type="module">
+// OJO: las frases las escribe la gente. Siempre con textContent / value, nunca innerHTML.
+const $ = (id) => document.getElementById(id);
+let juegos = [];
+let actual = new URLSearchParams(location.search).get('juego');
+
+function avisar(texto, error = false) {
+  const aviso = $('aviso');
+  aviso.textContent = texto;
+  aviso.classList.toggle('error', error);
+  aviso.classList.add('visible');
+  clearTimeout(avisar.tiempo);
+  avisar.tiempo = setTimeout(() => aviso.classList.remove('visible'), error ? 4000 : 1600);
+}
+
+// Manda un cambio al servidor y repinta con la lista que devuelve
+async function guardar(cambio) {
+  try {
+    const r = await fetch('./guardar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ juego: actual, ...cambio }) });
+    const respuesta = await r.json();
+    if (!r.ok) { avisar(respuesta.error || 'No se ha podido guardar.', true); return false; }
+    juegos.find((j) => j.id === actual).frases = respuesta.frases;
+    pintarLista();
+    avisar('✅ Guardado');
+    return true;
+  } catch {
+    avisar('No hay conexión con el servidor.', true);
+    return false;
+  }
+}
+
+function pintarPestanas() {
+  $('juegos').replaceChildren(...juegos.map((j) => {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.textContent = j.nombre;
+    boton.setAttribute('aria-pressed', String(j.id === actual));
+    boton.onclick = () => { actual = j.id; history.replaceState(null, '', '?juego=' + j.id); $('buscar').value = ''; pintar(); };
+    return boton;
+  }));
+}
+
+function pintarLista() {
+  const juego = juegos.find((j) => j.id === actual);
+  const filtro = $('buscar').value.trim().toLowerCase();
+  const visibles = juego.frases.filter((f) => f.texto.toLowerCase().includes(filtro));
+  $('cuenta').textContent = juego.frases.length + ' frases';
+  $('vacia').hidden = visibles.length > 0;
+  // Las nuevas (amarillas) primero, para encontrarlas rápido
+  const ordenadas = [...visibles.filter((f) => !f.original).reverse(), ...visibles.filter((f) => f.original)];
+  $('lista').replaceChildren(...ordenadas.map((frase) => {
+    const li = document.createElement('li');
+    li.classList.toggle('nueva', !frase.original);
+    const caja = document.createElement('input');
+    caja.value = frase.texto;
+    caja.maxLength = 120;
+    caja.setAttribute('aria-label', 'Frase');
+    const cambiar = async () => {
+      const texto = caja.value.trim();
+      if (texto === frase.texto) return;
+      if (!texto) { caja.value = frase.texto; return; }
+      li.classList.add('guardando');
+      if (!(await guardar({ anterior: frase.texto, texto }))) { caja.value = frase.texto; li.classList.remove('guardando'); }
+    };
+    caja.onchange = cambiar;
+    caja.onkeydown = (e) => { if (e.key === 'Enter') caja.blur(); if (e.key === 'Escape') { caja.value = frase.texto; caja.blur(); } };
+    const quitar = document.createElement('button');
+    quitar.className = 'quitar';
+    quitar.type = 'button';
+    quitar.textContent = '🗑️';
+    quitar.title = 'Quitar esta frase';
+    quitar.setAttribute('aria-label', 'Quitar «' + frase.texto + '»');
+    quitar.onclick = () => { if (confirm('¿Quitar esta frase?\n\n' + frase.texto)) guardar({ anterior: frase.texto }); };
+    li.append(caja, quitar);
+    return li;
+  }));
+}
+
+function pintar() {
+  if (!juegos.some((j) => j.id === actual)) actual = juegos[0].id;
+  const juego = juegos.find((j) => j.id === actual);
+  $('titulo').textContent = juego.nombre;
+  $('antes').textContent = juego.antes;
+  pintarPestanas();
+  pintarLista();
+}
+
+$('buscar').oninput = pintarLista;
+$('anadir').onsubmit = async (e) => {
+  e.preventDefault();
+  if (await guardar({ texto: $('nueva').value })) { $('nueva').value = ''; $('buscar').value = ''; pintarLista(); }
+};
+
+try {
+  juegos = await (await fetch('./juegos')).json();
+  pintar();
+} catch {
+  avisar('No se han podido cargar las frases.', true);
+}
+</script>
+</html>

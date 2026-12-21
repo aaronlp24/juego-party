@@ -15,6 +15,7 @@
 // =============================================================
 
 import { RETOS } from './retos.js';
+import { frasesGuardadas } from '../../comun/frases-guardadas.js';
 
 const RONDAS = 4;
 const SEGUNDOS_RETO = 60;       // tiempo para hacer el reto
@@ -49,10 +50,14 @@ export default {
   jugadores: { min: 2, max: 8 },
   equipos: 'no',
 
-  empezar(lista, herramientas) {
+  // Así sale el botón "✏️ Editar retos" en ⚙️ Configurar
+  editor: { enlace: '/editor-frases/?juego=ruleta-retos', texto: '✏️ Editar retos' },
+
+  // async: antes de empezar lee las frases que se hayan añadido con el editor
+  async empezar(lista, herramientas) {
     ctx = herramientas;
     jugadores = lista;
-    retos = barajar([...RETOS]);
+    retos = barajar([...await frasesGuardadas('ruleta-retos', RETOS)]);
     ronda = 0;
     giro = 0;
     vecesElegido = Object.fromEntries(jugadores.map((j) => [j.id, 0]));

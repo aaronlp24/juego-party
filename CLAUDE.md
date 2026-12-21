@@ -7,12 +7,16 @@ Juego party web para 2–8 jugadores: la **tele/PC** es la pantalla principal y 
 - **Toda la lógica del juego va en la tele.** El servidor solo hace de cartero. El móvil solo envía lo que pulsa el jugador y muestra lo que la tele le dice.
 - Las **físicas** de los juegos de acción se calculan **solo en la tele**.
 - Cada minijuego vive en **su propia carpeta** y no toca archivos de otros.
-- **Archivos compartidos** (no se tocan sin avisar al grupo): `server.js`, `public/tele.html`, `public/tele/*`, `public/movil.html`, `public/movil/*`, `public/comun/*`, `public/minijuegos/lista.js` (en este último solo se añaden líneas).
+- **Archivos compartidos** (no se tocan sin avisar al grupo): `server.js`, `editores/*`, `public/tele.html`, `public/tele/*`, `public/movil.html`, `public/movil/*`, `public/comun/*`, `public/minijuegos/lista.js` (en este último solo se añaden líneas).
 - Nunca uses `innerHTML` con texto que venga de jugadores (nombres, respuestas): usa `textContent`.
 
 ## Estructura
 ```
 server.js                      ← servidor (Express + Socket.IO), solo cartero
+editores/comun.js              ← editores: quién puede editar (local o con CLAVE_EDITOR) y guardar en datos/
+editor-quiz/                   ← editor de preguntas del Quiz (/editor-quiz/)
+editor-frases/                 ← editor de frases de los juegos de beber (/editor-frases/)
+datos/                         ← lo que guardan los editores. NO está en git; la tele lo lee en /datos/…
 public/
   tele.html                    ← pantalla grande  (se abre en /tele)
   tele/main.js                 ← lógica del juego, fases, puntos
@@ -31,6 +35,7 @@ public/
   comun/dibujo.js              ← pintar dibujos del mando "dibujo" (móvil y tele)
   comun/avatares.js            ← lista de avatares (para añadir o quitar, aquí)
   comun/estilos/               ← fuentes, dibujos y colores que usan la tele y el móvil
+  comun/frases-guardadas.js    ← juegos de frases: junta las suyas con las del editor
   minijuegos/lista.js          ← lista de minijuegos activos
   minijuegos/<carpeta>/index.js← cada minijuego
   minijuegos/_plantilla-2d/    ← plantilla para copiar (2D)
@@ -119,8 +124,10 @@ export default {
   puntos() { return { j1: 100 } },   // puntos ganados en ESTA ronda, por id de jugador (y/o de equipo, ver abajo)
   limpiar() {},                      // quitar listeners, liberar 3D/físicas
   // opcionales: alDesconectarseJugador(id), alVolverJugador(id)
+  // editor: { enlace: '/editor-frases/?juego=mi-juego', texto: '✏️ Editar frases' } → botón en ⚙️ Configurar
 };
 ```
+**Juegos de frases con editor:** la lista original va en un `.js` del juego; para que salga en `/editor-frases/`, añádelo a `JUEGOS` en `editor-frases/server.js`, pon `editor` en el minijuego y en un `empezar` async usa `await frasesGuardadas('mi-juego', MIS_FRASES)` (de `public/comun/frases-guardadas.js`).
 La tele llama a los métodos con `this` = el propio objeto. No se llama a `actualizar`/`alRecibirInput` hasta que `empezar` ha terminado.
 
 `jugadores` = `[{ id, nombre, color /* hex */, indiceColor, avatar /* dirección de la imagen, p. ej. "/avatares/gato.svg" */, equipo /* id del equipo o null */ }]` (los conectados al empezar). **Un minijuego tiene que funcionar con cualquier número de jugadores entre su `min` y su `max`**: la tele no lo saca en partidas que no encajan.

@@ -15,6 +15,7 @@
 // =============================================================
 
 import { FRASES } from './frases.js';
+import { frasesGuardadas } from '../../comun/frases-guardadas.js';
 
 const RONDAS = 6;               // frases por partida
 const SEGUNDOS = 15;            // tiempo para contestar
@@ -43,10 +44,14 @@ export default {
   jugadores: { min: 2, max: 8 },
   equipos: 'no',
 
-  empezar(lista, herramientas) {
+  // Así sale el botón "✏️ Editar frases" en ⚙️ Configurar
+  editor: { enlace: '/editor-frases/?juego=yo-nunca', texto: '✏️ Editar frases' },
+
+  // async: antes de empezar lee las frases que se hayan añadido con el editor
+  async empezar(lista, herramientas) {
     ctx = herramientas;
     jugadores = lista;
-    frases = barajar([...FRASES]).slice(0, RONDAS);
+    frases = barajar([...await frasesGuardadas('yo-nunca', FRASES)]).slice(0, RONDAS);
     ronda = 0;
     veces = Object.fromEntries(jugadores.map((j) => [j.id, 0]));
     conectados = new Set(jugadores.map((j) => j.id));

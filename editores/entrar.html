@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juego Party · Editor</title>
+<!-- Página que sale al abrir un editor desde fuera del PC del servidor: pide la clave -->
+<link rel="stylesheet" href="../comun/estilos/fuentes.css">
+<link rel="stylesheet" href="../comun/estilos/dibujos.css">
+<link rel="stylesheet" href="../comun/estilos/marca.css">
+<link rel="stylesheet" href="../tele/estilos/fondo.css">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 20px; font-size: 16px; background: none; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--paisaje); }
+main { width: min(100%, 420px); display: grid; justify-items: center; gap: 18px; }
+.titulo-juego { --letra: 40px; }
+form { width: 100%; padding: 24px; background: #fff; border: 3px solid var(--tinta); border-radius: 26px; box-shadow: 0 5px var(--tinta), 0 14px 26px #2676ac38; }
+h1 { margin: 0 0 6px; font: 400 26px var(--titulo); }
+p { margin: 0; font-size: 14px; color: #3d5577; }
+input { font: inherit; font-weight: 800; color: var(--tinta); width: 100%; margin: 16px 0 12px; padding: 12px 14px; background: #f3f9ff; border: 2.5px solid var(--tinta); border-radius: 14px; }
+input:focus { outline: 3px solid var(--sol); }
+button { width: 100%; font: 400 21px var(--titulo); color: var(--tinta); padding: 11px; cursor: pointer; background: var(--sol); border: 3px solid var(--tinta); border-radius: 14px; box-shadow: inset 0 -5px #ffac33, 0 5px var(--tinta); }
+button:active { transform: translateY(3px); }
+#error { margin-top: 12px; color: #b31c45; font-weight: 900; min-height: 1.2em; }
+</style>
+<main>
+  <div class="titulo-juego" role="img" aria-label="Juego Party"></div>
+  <form id="entrar">
+    <h1>🔒 Editor de preguntas</h1>
+    <p>Escribe la clave del editor. Te la da quien lleva el servidor.</p>
+    <input id="clave" type="password" autocomplete="current-password" placeholder="Clave" required maxlength="200" aria-label="Clave">
+    <button>Entrar</button>
+    <p id="error" role="status"></p>
+  </form>
+</main>
+<script type="module">
+const error = document.getElementById('error');
+document.getElementById('entrar').onsubmit = async (e) => {
+  e.preventDefault();
+  error.textContent = '';
+  try {
+    const r = await fetch('./entrar', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ clave: document.getElementById('clave').value }) });
+    if (r.ok) return location.reload();
+    error.textContent = (await r.json()).error || 'No se ha podido entrar.';
+  } catch { error.textContent = 'No hay conexión con el servidor.'; }
+};
+</script>
+</html>

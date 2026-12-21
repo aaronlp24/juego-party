@@ -7,6 +7,7 @@
 // =============================================================
 import express from 'express';
 import { app as editorQuiz } from './editor-quiz/server.js';
+import { app as editorFrases } from './editor-frases/server.js';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
@@ -29,6 +30,10 @@ app.get('/', (req, res) => res.sendFile(path.join(CARPETA, 'public', 'movil.html
 app.get('/tele', (req, res) => res.sendFile(path.join(CARPETA, 'public', 'tele.html')));
 app.get('/editor-quiz', (req, res, next) => req.path.endsWith('/') ? next() : res.redirect('/editor-quiz/'));
 app.use('/editor-quiz', editorQuiz);
+app.get('/editor-frases', (req, res, next) => req.path.endsWith('/') ? next() : res.redirect('/editor-frases/' + (req.url.split('?')[1] ? '?' + req.url.split('?')[1] : '')));
+app.use('/editor-frases', editorFrases);
+// Lo que se guarda con los editores (preguntas, frases, fotos). La tele lo lee de aquí.
+app.use('/datos', express.static(path.join(CARPETA, 'datos'), { dotfiles: 'ignore', index: false }));
 app.use(express.static(path.join(CARPETA, 'public')));
 
 // Librerías 3D servidas desde node_modules (así el juego funciona sin internet)

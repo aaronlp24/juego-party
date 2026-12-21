@@ -50,9 +50,32 @@ El juego está siempre encendido en el servidor de Jan, con HTTPS:
 
 Abre la tele **desde esa dirección** (no desde `localhost`), así el QR y la dirección que enseña son los buenos.
 
-El servidor se actualiza solo con lo último de `main` como mucho un minuto después de que se junte un cambio, pero **nunca en mitad de una partida**: espera a que no haya nadie conectado. Si al acabar de jugar dejáis la tele o algún móvil con el juego abierto, la actualización espera hasta que lo cerréis.
+#### 🔄 Cuándo se pone la versión nueva
+El servidor de Jan se actualiza solo cuando se junta algo en `main`, pero **nunca en mitad de una partida**:
+
+1. Más o menos **cada minuto** mira si hay algo nuevo en `main`.
+2. Si lo hay, pregunta al juego si hay alguna sala en uso (`/api/salas`). Una sala está en uso si **la tele o algún móvil** tiene el juego abierto.
+3. **Solo si no hay ninguna**, descarga lo nuevo y reinicia el juego (tarda unos segundos). Si hay alguien, lo vuelve a mirar al minuto siguiente.
+4. **Las páginas no se recargan solas.** Como solo se actualiza cuando nadie tiene el juego abierto, la próxima vez que abráis la tele o el móvil ya sale la versión nueva. Si tenéis una pestaña vieja abierta de antes, recargadla (F5).
+
+⚠️ Si al acabar de jugar dejáis la tele o algún móvil con el juego abierto, **la actualización espera** hasta que lo cerréis.
+
+Las preguntas y frases que guardéis con los editores **no se pierden** al actualizar (están en un volumen de Docker aparte).
 
 Para montarlo en otro servidor: `docker compose up -d --build` (el puerto se cambia con `PUERTO_JUEGO` en un archivo `.env`).
+
+### ✏️ Editar preguntas y frases
+Los juegos de preguntas y frases tienen editor: **⚙️ Configurar partida → 🧩 Minijuegos** y el botón amarillo de cada juego.
+
+- **Quiz Party** → ✏️ Editar preguntas (`/editor-quiz/`)
+- **Yo nunca**, **¿Quién es más probable…?** y **Ruleta de retos** → ✏️ Editar frases/preguntas/retos (`/editor-frases/`). Se pueden añadir, cambiar y quitar frases (también las que vienen con el juego).
+
+**¿Quién puede editar?**
+- **Desde el PC donde corre el servidor** (`localhost`): siempre, sin clave.
+- **Desde fuera** (el servidor de Jan, un móvil…): pide una **clave**. Te la da quien lleva el servidor; él la pone en su archivo `.env` con la línea `CLAVE_EDITOR=la-clave` y reinicia (`docker compose up -d --build`). Sin esa línea, desde fuera no se puede editar.
+- La clave **nunca** se sube al repo: se pasa por privado.
+
+**¿Dónde se guarda?** En la carpeta `datos/` del servidor, que **no está en git**: cada servidor tiene sus propias preguntas y frases, y actualizar el juego no las borra. Lo que viene con el juego (los archivos `.js` y `personalizadas.json`) sigue en git.
 
 ### Si los móviles no consiguen entrar
 - La primera vez que arrancas, **Windows pregunta si deja que Node.js use la red**: marca **"Redes privadas"** y acepta.
@@ -130,7 +153,7 @@ La tele hace una pregunta (*«¿Quién es más probable que… acabe llorando es
 - **Quién bebe 🍺:** el más votado (si hay empate, todos los empatados). La tele enseña quién ha votado a quién.
 - **Puntos:** 20 cada vez que votas a uno de los que beben (piensas como el grupo).
 - **Se acaba:** después de 5 preguntas (20 segundos para votar cada una).
-- **Vuestras preguntas:** están en `public/minijuegos/quien-es-mas-probable/preguntas.js`. ¡Meted las bromas del grupo!
+- **Vuestras preguntas:** con el botón **✏️ Editar preguntas** de ⚙️ Configurar (ver «✏️ Editar preguntas y frases» en «🎮 Jugar»). ¡Meted las bromas del grupo! Las que vienen con el juego están en `preguntas.js`.
 ### 🙊 Yo nunca
 *Hecho por Aaron · 2 a 8 jugadores · individual · 🍺 de beber · `yo-nunca`*
 
@@ -140,7 +163,7 @@ La tele dice una frase (*«Yo nunca he… mentido para no ir a un plan»*) y cad
 - **Quién bebe 🍺:** los que han dicho que sí. La tele los enseña a todos… ¡y quien no contesta a tiempo también bebe!
 - **Puntos:** 20 por cada «Yo sí» (premio a la sinceridad).
 - **Se acaba:** después de 6 frases (15 segundos cada una). Al final, la tele dice quién es **el más pecador** de la noche 😈.
-- **Vuestras frases:** están en `public/minijuegos/yo-nunca/frases.js`.
+- **Vuestras frases:** con el botón **✏️ Editar frases** de ⚙️ Configurar (ver «✏️ Editar preguntas y frases» en «🎮 Jugar»). Las que vienen con el juego están en `frases.js`.
 ### ⚡ Reflejos
 *Hecho por Aaron · 2 a 8 jugadores · individual · 🍺 de beber · `reflejos`*
 
@@ -170,7 +193,7 @@ La tele gira una ruleta con las caras de todos, elige a uno y le pone un reto (*
 - **Si dice que lo ha hecho:** los demás votan **«👍 Vale»** o **«👎 No vale»** (no se ve qué vota cada uno hasta el final).
 - **Quién bebe 🍺:** si se raja, **3 sorbos**. Si la mayoría dice que no vale, **2 sorbos**. Si vale, **+50 puntos** y **reparte 2 sorbos** a quien quiera.
 - **Se acaba:** después de 4 retos.
-- **Vuestros retos:** están en `public/minijuegos/ruleta-retos/retos.js`. Que sean para reírse, nada peligroso.
+- **Vuestros retos:** con el botón **✏️ Editar retos** de ⚙️ Configurar (ver «✏️ Editar preguntas y frases» en «🎮 Jugar»). Que sean para reírse, nada peligroso. Los que vienen con el juego están en `retos.js`.
 
 ### 📐 Plantillas (ejemplos para copiar)
 No son juegos de verdad: son ejemplos cortos y muy comentados para empezar el tuyo. Cuando haya bastantes minijuegos, se quitarán de la partida.

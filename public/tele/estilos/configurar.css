@@ -72,7 +72,7 @@
 .config-minijuegos { display: grid; gap: 1vh; padding: 0; margin: 0; list-style: none; }
 .config-minijuego { min-height: 9.6vh; display: flex; flex-direction: column; gap: .4vh; justify-content: center; padding: 1vh 1.4vh; }
 .config-minijuego.apagado label, .config-minijuego.apagado .config-insignias { opacity: .65; }
-.config-editar-quiz {
+.config-editar {
   align-self: flex-start;
   background: var(--sol);
   color: var(--tinta);
@@ -82,7 +82,7 @@
   border-radius: 1.4vh;
   text-decoration: none;
 }
-.config-editar-quiz:hover, .config-editar-quiz:focus-visible { background: #fff2a4; }
+.config-editar:hover, .config-editar:focus-visible { background: #fff2a4; }
 .config-nombre { font-size: var(--letra); font-weight: 800; }
 .config-insignias { display: flex; flex-wrap: wrap; gap: .7vh; }
 .insignia { font-size: min(1.85vh,2.25vw); color: var(--tinta); }

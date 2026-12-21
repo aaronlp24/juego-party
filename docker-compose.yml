@@ -12,6 +12,12 @@ services:
       # Tope de memoria del propio Node: si alguien intenta llenarla, se reinicia
       # solo el juego y no se ralentiza el resto del servidor
       NODE_OPTIONS: --max-old-space-size=256
+      # Clave para usar los editores de preguntas desde fuera (ponla en el archivo .env:
+      # CLAVE_EDITOR=loquesea). Sin clave, los editores solo funcionan desde el propio PC.
+      CLAVE_EDITOR: ${CLAVE_EDITOR:-}
+    volumes:
+      # Lo que se guarda con los editores. Al ser un volumen, sobrevive a las actualizaciones
+      - datos:/app/datos
     restart: unless-stopped
     # Límites para que el juego no pueda acaparar el ordenador entero
     cpus: "1.0"
@@ -21,3 +27,6 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+
+volumes:
+  datos:

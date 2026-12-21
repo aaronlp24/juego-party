@@ -16,22 +16,32 @@ function mezclar(lista) {
   return copia;
 }
 
-// El editor guarda cambios en JSON. Si el archivo falta, seguimos con las originales.
+// Lee una lista de preguntas en JSON. Si falla o no existe, da una lista vacía.
+async function leerJson(url) {
+  try {
+    const respuesta = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(2500) });
+    return respuesta.ok ? await respuesta.json() : [];
+  } catch { return []; }
+}
+
+// Preguntas = las de preguntas.js + las de personalizadas.json (vienen con el proyecto)
+// + las del editor, que el servidor guarda en /datos/quiz.json (fuera de git).
+// Si una pregunta se ha editado, la versión editada sustituye a la original.
 export async function cargarBanco() {
   const banco = structuredClone(preguntas);
-  try {
-    const url = new URL('./personalizadas.json', import.meta.url);
-    const respuesta = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(2500) });
-    if (!respuesta.ok) return preguntas;
-    for (const ficha of await respuesta.json()) {
-      if (!Object.hasOwn(banco, ficha.tema) || !Array.isArray(ficha.datos) || ficha.datos.length !== 5) continue;
-      const lista = banco[ficha.tema];
-      const indice = preguntas[ficha.tema].findIndex((_, i) => ficha.id === ficha.tema + '-' + i);
-      if (indice < 0) lista.push(ficha);
-      else lista[indice] = ficha;
-    }
-    return banco;
-  } catch { return preguntas; }
+  const [delProyecto, editadas] = await Promise.all([
+    leerJson(new URL('./personalizadas.json', import.meta.url)),
+    leerJson('/datos/quiz.json'),
+  ]);
+  for (const ficha of [...delProyecto, ...editadas]) {
+    if (!Object.hasOwn(banco, ficha.tema) || !Array.isArray(ficha.datos) || ficha.datos.length !== 5) continue;
+    const lista = banco[ficha.tema];
+    // Las originales se reconocen por su posición ("Anime-3"); las nuevas, por su id
+    const indice = lista.findIndex((otra, i) => (otra.id && otra.id === ficha.id) || ficha.id === ficha.tema + '-' + i);
+    if (indice < 0) lista.push(ficha);
+    else lista[indice] = ficha;
+  }
+  return banco;
 }
 
 export default {
@@ -40,6 +50,7 @@ export default {
   instrucciones: 'Vota un tema y responde 5 preguntas desde el móvil. ¡Hasta 20 puntos por acierto!',
   jugadores: { min: 1, max: 8 },
   equipos: 'si',
+  editor: { enlace: '/editor-quiz/', texto: '✏️ Editar preguntas' },
 
   async empezar(jugadores, ctx) {
     this.banco = await cargarBanco();

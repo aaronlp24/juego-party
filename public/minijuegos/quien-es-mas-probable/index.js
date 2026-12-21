@@ -16,6 +16,7 @@
 // =============================================================
 
 import { PREGUNTAS } from './preguntas.js';
+import { frasesGuardadas } from '../../comun/frases-guardadas.js';
 
 const RONDAS = 5;               // preguntas por partida
 const SEGUNDOS_VOTAR = 20;      // tiempo para votar
@@ -43,10 +44,14 @@ export default {
   jugadores: { min: 3, max: 8 },
   equipos: 'no',
 
-  empezar(lista, herramientas) {
+  // Así sale el botón "✏️ Editar preguntas" en ⚙️ Configurar
+  editor: { enlace: '/editor-frases/?juego=quien-es-mas-probable', texto: '✏️ Editar preguntas' },
+
+  // async: antes de empezar lee las frases que se hayan añadido con el editor
+  async empezar(lista, herramientas) {
     ctx = herramientas;
     jugadores = lista;
-    preguntas = barajar([...PREGUNTAS]).slice(0, RONDAS);
+    preguntas = barajar([...await frasesGuardadas('quien-es-mas-probable', PREGUNTAS)]).slice(0, RONDAS);
     ronda = 0;
     puntos = Object.fromEntries(jugadores.map((j) => [j.id, 0]));
     conectados = new Set(jugadores.map((j) => j.id));

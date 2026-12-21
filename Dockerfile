@@ -10,6 +10,10 @@ RUN npm ci --omit=dev
 # --chown: que el usuario "node" pueda leer los archivos aunque vengan con permisos raros
 COPY --chown=node:node . .
 
+# Carpeta donde los editores guardan preguntas y frases (en docker-compose.yml es un volumen,
+# así no se borra al actualizar). Tiene que ser del usuario "node" para poder escribir.
+RUN mkdir -p /app/datos && chown node:node /app/datos
+
 ENV NODE_ENV=production
 ENV PORT=3000
 EXPOSE 3000

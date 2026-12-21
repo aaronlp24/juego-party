@@ -17,3 +17,6 @@ Thumbs.db
 
 # Acceso local de Claude en Windows cuando Git no crea enlaces simbólicos
 /.claude/skills/taste-windows
+
+# Lo que se guarda con los editores (preguntas y frases). Vive en cada servidor, no en git
+datos/
