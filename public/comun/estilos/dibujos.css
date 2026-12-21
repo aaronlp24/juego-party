@@ -1,0 +1,87 @@
+/* =============================================================
+   DIBUJOS COMUNES (tele y móvil)
+   Ilustraciones vectoriales incrustadas para jugar sin red:
+   la pradera de abajo, las estrellas del título y los tres amiguitos
+   de la sala vacía. El cielo es distinto en cada pantalla
+   (está en tele/estilos/fondo.css y movil/estilos/fondo.css).
+   ============================================================= */
+:root {
+  --prado: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 300" preserveAspectRatio="none">\
+<defs>\
+<g id="hierba" fill="%23309e65"><path d="M0 9Q-14 3 -14 -7Q-5 -6 0 9M2 8Q0 -7 11 -13Q13 -1 2 8M9 10Q16 0 24 4Q21 10 9 10"/></g>\
+<g id="flor">\
+<path fill="none" stroke="%23279b5d" stroke-width="6" stroke-linecap="round" d="M0 36Q5 16 0 0"/>\
+<use href="%23hierba" transform="translate(3 28)"/>\
+<path d="M0 -9C-8 -31 -29 -10 -10 -3C-35 2 -15 25 -5 9C-1 35 22 17 10 5C33 10 25 -18 9 -9Q8 -22 0 -9" fill="%23fff"/>\
+<circle fill="%23ffb534" r="7"/>\
+</g>\
+</defs>\
+<path fill="%2374d9bb" d="M0 32Q159 45 379 223L1056 241Q1281 44 1440 16V300H0Z"/>\
+<path fill="%23abeb64" d="M0 61Q151 69 393 240L1028 245Q1239 107 1440 86V300H0Z"/>\
+<path fill="%2380d958" d="M0 205Q199 140 399 239Q603 279 1025 243Q1241 149 1440 132V300H0Z"/>\
+<path fill="%2353c477" d="M0 166C237 137 263 248 608 262S1207 191 1440 207V300H0Z"/>\
+<path fill="%2331af76" d="M0 278Q158 202 435 300H0ZM1061 300Q1228 231 1440 225V300Z"/>\
+<use href="%23flor" transform="translate(72 134) rotate(-17) scale(1.15)"/>\
+<use href="%23flor" transform="translate(138 162) rotate(9) scale(.65)"/>\
+<use href="%23flor" transform="translate(1357 186) rotate(16) scale(1.2)"/>\
+<use href="%23flor" transform="translate(1288 222) rotate(-11) scale(.7)"/>\
+<use href="%23hierba" x="51" y="223"/><use href="%23hierba" x="240" y="214"/>\
+<use href="%23hierba" x="396" y="264"/><use href="%23hierba" x="1160" y="242"/>\
+<use href="%23hierba" x="1409" y="154"/><use href="%23hierba" x="1301" y="143"/>\
+<g fill="%23e1fa87"><ellipse cx="176" cy="186" rx="8" ry="4"/><ellipse cx="195" cy="181" rx="5" ry="3"/>\
+<ellipse cx="1211" cy="220" rx="10" ry="4"/><ellipse cx="1387" cy="236" rx="8" ry="5"/>\
+<ellipse cx="1040" cy="277" rx="8" ry="4"/><ellipse cx="1020" cy="281" rx="5" ry="3"/></g>\
+</svg>');
+  --estrellas: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 150" >\
+<defs><g id="estrella" stroke="%23142d58" stroke-width="4" stroke-linejoin="round" fill="%23ffde34">\
+<path d="M0 -23 L7 -8 24 -5 12 7 15 24 0 15 -16 22 -13 6 -24 -7 -8 -9Z"/>\
+<path stroke="white" stroke-width="3" stroke-linecap="round" d="M-5 -5L-13 -4"/>\
+</g></defs>\
+<use href="%23estrella" transform="translate(37 83) rotate(-17)"/>\
+<use href="%23estrella" transform="translate(588 61) rotate(18) scale(.96)"/>\
+<g fill="white" stroke="white" stroke-linejoin="round" stroke-width="3">\
+<path d="M51 31l4 9 9 4 -9 3 -4 10 -3 -10 -9 -3 9 -4Z"/>\
+<path d="M571 91l2 7 7 3 -7 3 -2 7 -3 -7 -7 -3 7 -3Z"/>\
+</g>\
+</svg>');
+  --amigos: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180" >\
+<g fill="%23c6def7">\
+<ellipse cx="90" cy="151" rx="57" ry="9"/><ellipse cx="274" cy="151" rx="56" ry="9"/>\
+<ellipse cx="180" cy="162" rx="69" ry="10"/>\
+</g>\
+<g stroke="%23162d54" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">\
+<g transform="rotate(-11 88 100)">\
+<path fill="%23ff82a5" d="M55 73C22 23 62 8 76 61L87 60C86 5 132 9 111 71C154 101 127 157 91 151L72 151C29 151 19 95 55 73Z"/>\
+<path fill="%23e95b8e" stroke="none" d="M38 116Q74 153 126 116Q122 154 71 148Q47 146 38 116"/>\
+<path fill="%23ff82a5" d="M53 142C45 153 61 165 73 148M39 99C17 75 4 100 34 119"/>\
+<path stroke="white" stroke-width="5" d="M49 85l7 -6M53 46l1 5"/>\
+<path stroke-width="7" d="M67 98v6M100 97v6"/>\
+<path fill="none" d="M76 107Q84 118 92 107"/>\
+<path stroke="%23ef4b7f" stroke-width="6" d="M54 111h6M107 110h6"/>\
+</g>\
+<g transform="rotate(10 270 105)">\
+<path fill="%2357d8bb" d="M222 107Q217 94 231 70C237 39 252 44 259 63L288 63C316 23 318 67 317 80Q350 142 300 150L243 149Z"/>\
+<path stroke="none" fill="%232cbea2" d="M229 121Q281 150 321 115Q316 161 230 145Z"/>\
+<path fill="%2357d8bb" d="M307 138C312 157 291 160 288 145M323 95C348 67 361 103 327 111"/>\
+<path stroke="white" stroke-width="5" d="M258 75l9 -2"/>\
+<path stroke-width="7" d="M257 96v5"/>\
+<path fill="none" d="M290 100l9 -7M290 100l10 3M266 105Q273 116 281 105"/>\
+<path stroke="%23fd8998" stroke-width="6" d="M245 110h6M296 112h6"/>\
+</g>\
+<path fill="%23ffbd2e" d="M127 122Q92 146 111 104M232 133Q270 130 244 103M144 145Q128 165 154 164L165 151M199 150Q217 175 225 156L213 139"/>\
+<path fill="%23ffda39" d="M121 107C119 67 144 36 182 38C222 39 243 71 240 115C240 144 215 154 179 154C140 154 118 143 121 107Z"/>\
+<path fill="%23ffb521" stroke="none" d="M124 116C143 150 218 151 237 112Q239 155 169 151Q127 150 124 116"/>\
+<path stroke="white" stroke-width="7" d="M144 70q5 -9 17 -13"/>\
+<path stroke-width="9" d="M157 92v9M203 92v9"/>\
+<path fill="%23152947" d="M165 109Q179 114 194 109C193 135 167 133 165 109Z"/>\
+<path fill="%23ff7184" stroke="none" d="M170 120Q180 114 189 120Q180 133 170 120"/>\
+<path stroke="%23ff8d65" stroke-width="8" d="M141 112h8M211 112h8"/>\
+<path fill="%23ff6565" d="M153 43L167 8 200 39Q179 35 153 43Z"/>\
+<path fill="none" stroke="%23fff" d="M164 26l15 -2"/>\
+<circle cx="167" cy="9" r="7" fill="%23ffdf46"/>\
+<g stroke-width="3" fill="%23ffdc3f"><path d="M19 48l4 10 10 4 -10 3 -4 10 -4 -10 -10 -3 10 -4Z"/>\
+<path d="M325 17l5 12 12 5 -12 4 -5 13 -4 -13 -13 -4 13 -5Z"/></g>\
+<path fill="none" stroke="%235198fa" d="M220 12l-6 10M230 32l10 -6M128 19l7 8"/>\
+</g>\
+</svg>');
+}

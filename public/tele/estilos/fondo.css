@@ -1,0 +1,39 @@
+/* =============================================================
+   FONDO DE LA TELE: el cielo con nubes y cómo se monta el paisaje.
+   (La pradera está en comun/estilos/dibujos.css.)
+   ============================================================= */
+:root {
+  --cielo: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="none">\
+<defs>\
+<g id="nube">\
+<path fill="%23d0f4ff" d="M0 104Q-11 60 43 57C49 8 103 -8 136 33C174 11 222 26 232 71C268 64 302 86 301 104Q146 124 0 104"/>\
+<path fill="white" d="M0 96Q-11 51 35 48C38 2 100 -13 128 27C171 2 221 30 220 65Q275 47 301 104Q270 76 211 93Q182 61 131 80Q84 47 54 90Z"/>\
+</g>\
+<path id="luz" d="M0 -15 Q2 -2 12 0 Q2 2 0 15 Q-2 2 -12 0 Q-2 -2 0 -15" fill="white"/>\
+</defs>\
+<g opacity=".95">\
+<use href="%23nube" transform="translate(-116 123) scale(1.09)"/>\
+<use href="%23nube" transform="translate(1260 228) scale(.93)"/>\
+<use href="%23nube" transform="translate(1010 67) scale(.46)"/>\
+<use href="%23nube" transform="translate(235 277) scale(.72)"/>\
+<use href="%23nube" transform="translate(-180 443) scale(1.38)"/>\
+<use href="%23nube" transform="translate(1152 501) scale(1.52)"/>\
+</g>\
+<g fill="white">\
+<use href="%23luz" x="195" y="86"/><use href="%23luz" x="1210" y="174"/>\
+<use href="%23luz" x="98" y="355"/><use href="%23luz" x="1332" y="465"/>\
+<circle cx="115" cy="330" r="5"/><circle cx="1234" cy="158" r="4"/>\
+<circle cx="107" cy="57" r="6"/><circle cx="365" cy="167" r="4"/>\
+<circle cx="1290" cy="68" r="5"/><circle cx="57" cy="432" r="5"/>\
+</g>\
+<g stroke-width="10" stroke-linecap="round" fill="none">\
+<path stroke="%23ff677c" d="M273 148l17 -12M1343 360l-5 18M1058 165l13 11"/>\
+<path stroke="%23ffdf4a" d="M349 58l7 19M1386 164l13 -9M69 269l-7 15M180 469l-19 -3"/>\
+<path stroke="%235d72eb" d="M42 84l15 5M1139 34l-8 12M1283 400l16 -11"/>\
+</g>\
+</svg>');
+  --paisaje: var(--prado) center bottom / 100% 32% no-repeat,
+    var(--cielo) center / 100% 100% no-repeat,
+    repeating-conic-gradient(from -5deg at 50% 55%, #fff1 0deg 10deg, transparent 10deg 22.5deg),
+    linear-gradient(#49baff, #89e0ff 48%, #e0fbff 88%);
+}

@@ -1,0 +1,159 @@
+/* =============================================================
+   TELE · SALA DE ESPERA
+   Título, código de sala con QR, lista de jugadores, botones de
+   abajo y el modo pruebas.
+   ============================================================= */
+.fase[data-fase="SALA_ESPERA"] { gap: 1.45rem; padding-block: 2rem 9rem; }
+.titulo-juego { --letra: 10.6rem; }
+.sala-columnas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3.6rem;
+  width: min(100%, 136rem);
+  margin: 1rem 0 1.85rem;
+}
+.sala-columnas .tarjeta {
+  display: flex;
+  flex-direction: column;
+  min-height: 44.5rem;
+}
+.tarjeta > .etiqueta {
+  display: flex;
+  gap: 1.3rem;
+  justify-content: center;
+  align-items: center;
+  font: 400 3.9rem/1 var(--titulo);
+  margin: 0;
+  min-height: 5rem;
+}
+.tarjeta > .etiqueta::before {
+  content: "";
+  width: 4.2rem;
+  height: 4rem;
+  background: var(--icono) center / contain no-repeat;
+}
+.sala-entrar {
+  --icono: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 30" fill="%23ffda38" stroke="%23152f59" stroke-width="2.5" stroke-linejoin="round"><path transform="rotate(-12 16 15)" d="M4 5H28Q30 5 30 7V11A4 4 0 0 0 30 19V23Q30 25 28 25H4Q2 25 2 23V19A4 4 0 0 0 2 11V7Q2 5 4 5Z M20 6V10M20 13V17M20 20V25"/></svg>');
+}
+.codigo-sala {
+  color: var(--azul);
+  margin: .4rem 0 1.4rem;
+  font: 400 13.2rem/1 var(--titulo);
+  letter-spacing: .085em;
+  padding-left: .085em;
+  text-shadow: 0 .48rem #bfddff;
+}
+.sala-qr-fila {
+  display: flex;
+  gap: 3vh;
+  align-items: center;
+  justify-content: center;
+  text-align: left;
+  border-top: .35rem dashed #c9dded;
+  padding-top: 1.9rem;
+  margin-top: auto;
+}
+/* El QR: al escanearlo se abre el móvil con el código de sala ya puesto */
+.qr {
+  flex: none;
+  padding: 1vh;
+  background: #fff;
+  border: .29rem solid #c5d9f1;
+  border-radius: 1.5vh;
+  box-shadow: 0 1vh 3vh rgba(0, 0, 0, 0.4);
+}
+.qr img {
+  display: block;
+  width: 20vh;
+  height: 20vh;
+  image-rendering: pixelated; /* para que el QR se vea nítido al agrandarlo */
+}
+.qr:empty { display: none; }
+.sala-qr-fila .etiqueta { font-size: 2.28rem; margin: 0 0 .6rem; }
+.lista-urls {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-weight: 1000;
+  color: #144fc6;
+  font-size: 2.6rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.sala-jugadores {
+  --icono: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 30" stroke="%23152f59" stroke-width="2.5"><g fill="%23ff85aa"><rect x="16" y="16" width="18" height="10" rx="5"/><circle cx="24" cy="10" r="6"/></g><g fill="%2352dfba"><rect x="2" y="17" width="21" height="11" rx="5.5"/><circle cx="12" cy="9" r="7"/></g></svg>');
+}
+.sala-jugadores > .etiqueta { justify-content: flex-start; }
+.contador {
+  margin-left: auto;
+  background: #e0efff;
+  border-radius: 2rem;
+  padding: .8rem 1.9rem;
+  font: 1000 2.8rem/1.1 Nunito, sans-serif;
+  color: #154eac;
+}
+.sala-vacia {
+  display: grid;
+  justify-items: center;
+  gap: 1.8rem;
+  margin: 3vh 0 0;
+  font-size: 3vh;
+  font-weight: 900;
+  color: #445e80;
+  opacity: 0.7;
+}
+.sala-vacia::before {
+  content: "";
+  width: 38rem;
+  aspect-ratio: 2;
+  background: var(--amigos) center / contain no-repeat;
+  animation: entrar .42s ease-out;
+}
+
+.modo-pruebas {
+  position: absolute;
+  bottom: 2.6rem;
+  left: 2vw;
+  padding: 1rem 1.6rem;
+  background: #ffffffeb;
+  border: .28rem solid var(--tinta);
+  border-radius: 1.6rem;
+  text-align: left;
+  font-size: max(14px, 1.85rem);
+  max-width: 94%;
+}
+.modo-pruebas[open] { background: white; z-index: 1; box-shadow: var(--relieve); }
+.modo-pruebas summary { cursor: pointer; }
+.modo-pruebas-fila { display: flex; align-items: center; gap: 1rem; margin: 1rem 0; }
+.modo-pruebas select { font: inherit; border-radius: 1rem; padding: .7rem; max-width: 48vw; }
+.etiqueta-pequena { margin: 1rem 0; }
+.lista-rotos { color: #b31c45; max-height: 25vh; overflow: auto; }
+
+/* Pantallas estrechas o bajitas */
+@media (max-aspect-ratio: 6/5), (max-height: 580px) {
+  .modo-pruebas { position: static; }
+  .fase[data-fase="SALA_ESPERA"] { padding-bottom: 3.5rem; }
+}
+@media (max-aspect-ratio: 1/1), (max-width: 740px) {
+  .sala-columnas { grid-template-columns: 1fr; max-width: 67rem; }
+  .sala-columnas .sala-jugadores { min-height: 0; }
+  .sala-vacia { margin-top: 1rem; }
+  .sala-vacia::before { width: 27rem; }
+  .titulo-juego { --letra: 8rem; }
+}
+@media (max-width: 480px) {
+  .titulo-juego { --letra: 9vw; }
+  .fase[data-fase="SALA_ESPERA"] { padding-top: 54px; }
+  .sala-qr-fila { gap: 1.5rem; }
+  .sala-qr-fila .etiqueta, .lista-urls { font-size: 2.2rem; }
+  .qr { padding: 1.4rem; }
+  .qr img { width: 14rem; }
+  .codigo-sala { font-size: 11rem; }
+  .sala-columnas .sala-entrar { min-height: auto; }
+  .modo-pruebas-fila { flex-direction: column; }
+  .sala-vacia::before { width: 70%; }
+  .sala-columnas .tarjeta { padding-inline: 2rem; }
+}
+@media (max-width: 355px) {
+  .sala-qr-fila { flex-direction: column; text-align: center; }
+}

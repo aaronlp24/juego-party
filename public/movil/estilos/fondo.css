@@ -1,0 +1,40 @@
+/* =============================================================
+   FONDO DEL MÓVIL: el cielo (más alto que el de la tele, porque el
+   móvil va en vertical) y cómo se monta el paisaje.
+   (La pradera está en comun/estilos/dibujos.css.)
+   ============================================================= */
+:root {
+  --cielo: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 820" preserveAspectRatio="none">\
+<defs>\
+<g id="cumulus">\
+<path fill="%23d0f4ff" d="M0 56Q-4 30 18 28C20 0 52 -6 66 13Q103 -2 111 33Q140 22 152 56Z"/>\
+<path fill="white" d="M0 50Q-4 24 18 22C20 0 52 -6 66 13Q100 -2 110 30Q144 22 152 56Q134 42 110 47Q102 27 76 41Q43 30 21 51Z"/>\
+</g>\
+<path id="luz" d="M0 -10 Q2 -2 8 0 Q2 2 0 10 Q-2 2 -8 0 Q-2 -2 0 -10" fill="white"/>\
+</defs>\
+<use href="%23cumulus" transform="translate(-60 42) scale(.8)"/>\
+<use href="%23cumulus" transform="translate(332 212)"/>\
+<use href="%23cumulus" transform="translate(-63 298)"/>\
+<use href="%23cumulus" transform="translate(259 21) scale(.42)"/>\
+<use href="%23cumulus" transform="translate(-70 580) scale(2)"/>\
+<use href="%23cumulus" transform="translate(301 482) scale(1.7)"/>\
+<use href="%23luz" x="125" y="46"/><use href="%23luz" x="370" y="70"/>\
+<use href="%23luz" x="49" y="245"/><use href="%23luz" x="314" y="282"/>\
+<g fill="white"><circle cx="142" cy="33" r="3"/><circle cx="337" cy="82" r="3"/><circle cx="17" cy="270" r="4"/></g>\
+<g stroke-width="6" stroke-linecap="round">\
+<path stroke="%23ff677c" d="M84 26l5 8M363 311l6 -9"/>\
+<path stroke="%23ffda38" d="M227 67l7 -4M23 203l-2 8M375 159l7 3"/>\
+<path stroke="%235768e4" d="M158 88l7 -6M42 281l7 6M391 344l-3 10"/>\
+</g>\
+</svg>');
+  --paisaje: var(--prado) center bottom / max(100%, 56dvh) min(19%, 32vw) no-repeat,
+    var(--cielo) center top / max(100%, 50dvh) max(100%, 145vw) no-repeat,
+    repeating-conic-gradient(from -5deg at 50% 42%, #fff1 0deg 10deg, transparent 10deg 22.5deg),
+    linear-gradient(#49baff, #89e0ff 48%, #e0fbff 88%);
+}
+
+@media (min-aspect-ratio: 1/1) {
+  :root { --paisaje: var(--prado) center bottom / 100% 28% no-repeat,
+    repeating-conic-gradient(from -5deg at 50% 42%, #fff1 0deg 10deg, transparent 10deg 22.5deg),
+    linear-gradient(#49baff, #89e0ff 48%, #e0fbff 88%); }
+}

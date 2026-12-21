@@ -1,0 +1,111 @@
+/* =============================================================
+   MÓVIL · BASE
+   Lo que comparten todas las pantallas del móvil: variables,
+   botones, campos de texto y el botón grande amarillo.
+
+   Cada parte tiene SU archivo en esta carpeta (entrar.css,
+   juego.css, y uno por cada tipo de mando: botones.css,
+   joystick.css…). Si cambias una parte, toca solo el suyo.
+   ============================================================= */
+
+/* El juego asigna el color del jugador al entrar en la sala. */
+:root {
+  --mi-color: #3b82f6;
+  --mi-color-texto: white;
+  --hueco: clamp(9px, 3.2vmin, 16px);
+  --error: #b51c40;
+  --borde: 3px solid var(--tinta);
+  --relieve: 0 5px var(--tinta), 0 10px #145a9a33;
+}
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html, body {
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+body { position: fixed; inset: 0; }
+input, textarea {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+  font: inherit;
+  color: inherit;
+}
+button {
+  font: inherit;
+  border: var(--borde);
+  background: white;
+  color: inherit;
+  cursor: pointer;
+  transition: transform 80ms, box-shadow 80ms;
+}
+button:focus-visible { outline: 4px solid var(--azul); outline-offset: 3px; }
+button:disabled { opacity: .55; }
+.oculto, [hidden] { display: none !important; }
+.vista {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.boton-grande, .boton-accion {
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 12px 14px;
+  border-radius: 20px;
+  color: var(--tinta);
+  background: var(--sol);
+  font: 400 1.85rem/1.1 var(--titulo);
+  box-shadow: inset 0 -6px #ffae32, inset 0 4px #fff396, 0 4px var(--tinta);
+}
+.boton-grande:active, .boton-accion:active, .boton-accion.pulsado {
+  transform: translateY(4px);
+  box-shadow: inset 0 3px #0002;
+}
+
+.boton-accion {
+  flex: none;
+  height: clamp(90px, 22dvh, 160px);
+  font-size: clamp(1.6rem, 8vmin, 2.6rem);
+  touch-action: none;
+  overflow-wrap: anywhere;
+}
+
+/* Campos de texto (al entrar y en el mando "texto") */
+.form-entrar input, .area-texto {
+  width: 100%;
+  min-width: 0;
+  background: #f0f7ff;
+  border: 2px solid #a7c3e3;
+  box-shadow: inset 0 3px #152f590c;
+  border-radius: 15px;
+  padding: 12px 15px;
+  font-size: 1.3rem;
+  font-weight: 850;
+  outline: none;
+}
+.form-entrar input::placeholder, .area-texto::placeholder { color: #647d9d; opacity: 1; }
+.form-entrar input:focus, .area-texto:focus {
+  background: white;
+  border-color: var(--azul);
+  box-shadow: 0 0 0 4px #bde2ff;
+}
+
+@media (max-height: 390px) {
+  :root { --hueco: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none; }
+}

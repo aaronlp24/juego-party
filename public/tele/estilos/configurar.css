@@ -1,0 +1,85 @@
+/* =============================================================
+   TELE · CONFIGURAR PARTIDA  (lo pinta tele/configuracion.js)
+   ============================================================= */
+.fase[data-fase="CONFIGURAR"] { justify-content: flex-start; }
+.configurador {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 2rem;
+  width: min(100%, 150rem);
+  min-height: 0;
+  text-align: left;
+}
+.config-columna {
+  display: flex;
+  flex-direction: column;
+  gap: 2.2rem;
+  padding: .8rem .9rem 2rem;
+  min-width: 0;
+  overflow: auto;
+}
+.config-bloque, .config-minijuegos { padding: 2.2rem 2.5rem 2.8rem; border-radius: 2.5rem; }
+.config-columna h3 { margin: 0 0 1.3rem; font: 400 3.1rem var(--titulo); }
+/* Cuando hay equipos aparecen dos ajustes más. Se agrupan en un solo panel. */
+.config-columna:has(.config-bloque:nth-child(5)) {
+  background: white;
+  border: var(--borde);
+  border-radius: 2.5rem;
+  padding: 1.8rem 2.5rem;
+  margin: .8rem 1rem 1.6rem;
+  gap: 1.4rem;
+  box-shadow: var(--relieve);
+}
+.config-columna:has(.config-bloque:nth-child(5)) .config-bloque {
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+.config-columna:has(.config-bloque:nth-child(5)) h3 {
+  font-size: 2.6rem;
+  margin-bottom: .65rem;
+}
+.segmentos, .config-cabecera-juegos { display: flex; flex-wrap: wrap; gap: 1.2rem; }
+.segmento {
+  font-size: 2.35rem;
+  padding: .85rem 2rem 1.2rem;
+  border-radius: 1.5rem;
+  border-width: .28rem;
+  box-shadow: inset 0 -.3rem #daeaff;
+}
+.segmento.elegido { background: var(--azul); color: white; box-shadow: inset 0 -.35rem #1346ae; }
+.casilla, .config-minijuego label {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  cursor: pointer;
+}
+.casilla { margin-top: 1.3rem; font-size: 2.3rem; }
+.configurador input {
+  flex: none;
+  margin: 0;
+  accent-color: var(--azul);
+  width: 3rem;
+  height: 3rem;
+  cursor: pointer;
+}
+.config-cabecera-juegos { align-items: center; }
+.config-cabecera-juegos h3 { margin: 0 auto 0 0; }
+.config-minijuegos { list-style: none; margin: 0; }
+.config-minijuego + .config-minijuego {
+  padding-top: 1.6rem;
+  margin-top: 1.6rem;
+  border-top: .3rem dashed #cee1f3;
+}
+.config-minijuego.apagado { color: #5b6d84; }
+.config-nombre { font-size: 2.8rem; font-weight: 1000; }
+.config-insignias { display: flex; gap: 1rem; flex-wrap: wrap; margin: .6rem 0 0 4.2rem; }
+.insignia { background: #e5f3ff; font-size: 2rem; border-radius: 1rem; padding: .4rem 1rem; }
+.insignia-autor { background: transparent; }
+.config-motivo { margin: .75rem 0 0 4.2rem; color: #b82b43; font-size: 2rem; }
+
+@media (max-aspect-ratio: 1/1), (max-width: 740px) {
+  .configurador { display: block; overflow: auto; }
+}

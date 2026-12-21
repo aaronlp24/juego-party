@@ -15,7 +15,8 @@ Juego party web para 2–8 jugadores: la **tele/PC** es la pantalla principal y 
 server.js                      ← servidor (Express + Socket.IO), solo cartero
 public/
   tele.html                    ← pantalla grande  (se abre en /tele)
-  tele/main.js, tele/tele.css  ← lógica del juego, fases, puntos
+  tele/main.js                 ← lógica del juego, fases, puntos
+  tele/estilos/<pantalla>.css  ← estilos de la tele, uno por pantalla (sala, configurar, resultados…)
   tele/configuracion.js        ← opciones de partida y pantalla ⚙️ Configurar
   tele/equipos.js              ← equipos (modo por equipos)
   tele/sonido.js               ← sonido (Howler): sonar(), musica(), silenciar
@@ -23,11 +24,13 @@ public/
   sonidos/                     ← sonidos comunes del juego
   avatares/                    ← imágenes de los avatares de los jugadores
   movil.html                   ← mando del móvil (se abre en /)
-  movil/main.js, movil/movil.css
+  movil/main.js                ← mando: entrar en la sala y enseñar lo que manda la tele
+  movil/estilos/<parte>.css    ← estilos del móvil: entrar, juego y uno por tipo de mando
   movil/mandos/<tipo>.js       ← un archivo por tipo de mando
   comun/colores.js             ← colores de los jugadores (compartido)
   comun/dibujo.js              ← pintar dibujos del mando "dibujo" (móvil y tele)
   comun/avatares.js            ← lista de avatares (para añadir o quitar, aquí)
+  comun/estilos/               ← fuentes, dibujos y colores que usan la tele y el móvil
   minijuegos/lista.js          ← lista de minijuegos activos
   minijuegos/<carpeta>/index.js← cada minijuego
   minijuegos/_plantilla-2d/    ← plantilla para copiar (2D)
@@ -49,6 +52,14 @@ Librerías (instaladas con npm y servidas por el servidor desde `node_modules`, 
 - **Sonido:** Howler.js, cargado en `tele.html` con `<script src="/libs/howler/howler.min.js">` (globales `Howl` y `Howler`), y usado a través de `public/tele/sonido.js`. **Solo suena la tele**, nunca los móviles. Los sonidos comunes están en `public/sonidos/` (los de ahora son provisionales: se cambian sustituyendo el archivo o la ruta en `SONIDOS`). Botón 🔊/🔇 arriba a la derecha y tecla `M` (se recuerda en `localStorage`).
 - **Confeti** (canvas-confetti) y **animaciones** (GSAP): funciones en `public/tele/efectos.js`. Un minijuego puede hacer `import { gsap } from 'gsap';` para animar lo suyo.
 El cliente de Socket.IO se carga con `<script src="/socket.io/socket.io.js"></script>` (crea la función global `io`).
+
+## Estilos (CSS)
+Para no chocar al juntar ramas, los estilos están repartidos en archivos pequeños:
+- **Tele:** `public/tele/estilos/`: `base.css` (lo común: botones, tarjetas, títulos, lista de jugadores) y un archivo por pantalla: `sala`, `configurar`, `equipos`, `intro`, `jugando` (barra de mensajes de arriba), `resultados`, `podio`, `avisos`.
+- **Móvil:** `public/movil/estilos/`: `base.css`, `entrar.css`, `juego.css` (cabecera y zona del mando) y uno por tipo de mando (`espera`, `botones`, `texto`, `joystick`, `dibujo`).
+- **Común:** `public/comun/estilos/`: `fuentes.css` (letras incrustadas), `dibujos.css` (pradera, estrellas, amiguitos) y `marca.css` (colores `--tinta`, `--azul`, `--sol`, `--titulo` y el título «JUEGO PARTY»). Cada pantalla tiene su cielo en su `fondo.css`.
+- **Reglas:** cada clase vive en **un solo archivo**: si cambias una pantalla, toca solo el suyo. No repitas una regla al final para "pisar" la de arriba: cámbiala donde está. Un archivo nuevo se añade con su `<link>` en `tele.html` o `movil.html` (el orden importa: el de abajo manda). Las media queries van al final del archivo de su pantalla.
+- **Minijuegos:** sus estilos van dentro de su carpeta (p. ej. un `<style>` en `index.js`) con un **prefijo propio** en las clases (`rr-`, `mab-`…) para no pisar los de la tele. Pueden usar las variables `var(--tinta)`, `var(--titulo)`, `var(--sol)`, `var(--borde)`, `var(--relieve)`.
 
 ## Jugadores y colores
 - Cada jugador tiene `id` (texto, p. ej. `"j3"`, lo pone el servidor), `nombre` (máx. 12 letras) , `color` (índice 0–7 en `COLORES` de `public/comun/colores.js`, cada uno `{ nombre, hex }`) y `avatar` (id de `AVATARES` en `public/comun/avatares.js`, p. ej. `"gato"`; lo elige en el móvil al entrar y se recuerda en `localStorage`). Para pasar un id a imagen: `rutaAvatar(id)` (si no existe, da el primero).

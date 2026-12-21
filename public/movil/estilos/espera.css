@@ -1,0 +1,20 @@
+/* =============================================================
+   MANDO "espera": un emoji que da saltitos y un texto
+   ============================================================= */
+.mando-espera {
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  text-align: center;
+}
+.espera-emoji {
+  font-size: clamp(4rem, 25vmin, 8rem);
+  line-height: 1;
+  animation: saltar 2s ease-in-out infinite;
+}
+@keyframes saltar { 50% { transform: translateY(-10px) rotate(5deg); } }
+
+@media (max-height: 390px) {
+  .mando-espera { gap: 10px; }
+  .espera-texto { font-size: 1.3rem; padding: 12px; }
+}

@@ -1,0 +1,36 @@
+/* =============================================================
+   TELE · INTRO  (antes de cada minijuego: nombre, instrucciones
+   y la cuenta atrás de 5 segundos)
+   ============================================================= */
+.intro-ronda { font: 400 4rem var(--titulo); }
+.intro-nombre {
+  margin: 0;
+  font: 900 9.5rem/1.05 var(--titulo);
+  color: var(--sol);
+  -webkit-text-stroke: .095em var(--tinta);
+  paint-order: stroke fill;
+  text-shadow: 0 0.6vh 0 #ff6bcb, 0 1.2vh 3vh rgba(0, 0, 0, 0.5);
+  max-width: 90%;
+  overflow-wrap: anywhere;
+}
+.intro-detalles { padding: .8rem 2rem; background: #fff; border-radius: 1.8rem; }
+.intro-instrucciones {
+  margin: 0;
+  max-width: min(84vw, 138rem);
+  font-size: 4.4rem;
+  font-weight: 600;
+}
+.intro-doble { font: 400 4.6rem var(--titulo); }
+.intro-autor { margin: 0; font-size: 2.8rem; opacity: 0.75; }
+.intro-cuenta {
+  margin: 2vh 0 0;
+  font: 900 18rem/1 var(--titulo);
+  color: #ffd32a;
+  -webkit-text-stroke: .095em var(--tinta);
+  paint-order: stroke fill;
+  text-shadow: 0 1vh 0 #c46a00, 0 0 5vh rgba(255, 211, 42, 0.6);
+  max-width: 90%;
+  overflow-wrap: anywhere;
+}
+/* Latido del número (main.js quita y pone la clase cada segundo) */
+.late { animation: entrar .38s ease-out; }
