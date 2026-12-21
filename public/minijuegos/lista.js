@@ -11,6 +11,7 @@
 // =============================================================
 export const MINIJUEGOS = [
   { carpeta: 'quiz' },
+  { carpeta: 'tirar-cuerda' },
   { carpeta: '_plantilla-2d' },
   { carpeta: '_plantilla-3d' },
   { carpeta: '_plantilla-dibujo' },
