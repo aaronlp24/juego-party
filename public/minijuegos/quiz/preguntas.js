@@ -1,0 +1,43 @@
+// La primera respuesta es la correcta. El juego mezcla las cuatro al mostrarlas.
+export const preguntas = {
+  Anime: [
+    ['¿Qué quiere ser Naruto?', 'Hokage', 'Pirata', 'Detective', 'Alquimista'],
+    ['¿Quién es el capitán de los Sombrero de Paja?', 'Luffy', 'Zoro', 'Sanji', 'Usopp'],
+    ['¿Cuántas bolas de dragón hay en el conjunto original de la Tierra?', '7', '5', '9', '12'],
+    ['¿Qué Pokémon recibe Ash al empezar su viaje?', 'Pikachu', 'Charmander', 'Squirtle', 'Bulbasaur'],
+    ['¿Qué deporte practican en Haikyū!!?', 'Voleibol', 'Baloncesto', 'Fútbol', 'Tenis'],
+    ['¿Qué objeto encuentra Light Yagami en Death Note?', 'Un cuaderno', 'Una máscara', 'Un reloj', 'Una espada'],
+    ['¿Qué animal es Hamtaro?', 'Hámster', 'Conejo', 'Gato', 'Erizo'],
+    ['¿Cómo se llama la hermana de Tanjiro en Demon Slayer?', 'Nezuko', 'Shinobu', 'Mitsuri', 'Kanao'],
+  ],
+  Películas: [
+    ['¿Quién dirigió Titanic (1997)?', 'James Cameron', 'Steven Spielberg', 'Ridley Scott', 'George Lucas'],
+    ['¿Qué instrumento toca Miguel en Coco?', 'Guitarra', 'Piano', 'Violín', 'Trompeta'],
+    ['¿En qué ciudad transcurre Ratatouille?', 'París', 'Roma', 'Londres', 'Lyon'],
+    ['¿Qué pastilla elige Neo en Matrix?', 'Roja', 'Azul', 'Verde', 'Blanca'],
+    ['¿Qué tipo de pez es Nemo?', 'Pez payaso', 'Pez globo', 'Pez espada', 'Pez cirujano'],
+    ['¿Qué coche viaja en el tiempo en Regreso al futuro?', 'DeLorean', 'Mustang', 'Corvette', 'Ferrari'],
+    ['¿Cómo se llama el reino de Frozen?', 'Arendelle', 'Narnia', 'Gondor', 'Genovia'],
+    ['¿Qué película presenta el planeta desértico Arrakis?', 'Dune', 'Avatar', 'Marte', 'Interstellar'],
+  ],
+  'Cultura general': [
+    ['¿Cuál es el planeta más grande del sistema solar?', 'Júpiter', 'Saturno', 'Neptuno', 'Marte'],
+    ['¿Qué elemento químico tiene el símbolo Au?', 'Oro', 'Plata', 'Aluminio', 'Cobre'],
+    ['¿Cuál es la capital de Canadá?', 'Ottawa', 'Toronto', 'Montreal', 'Vancouver'],
+    ['¿Cuántos corazones tiene un pulpo?', '3', '1', '2', '4'],
+    ['¿Qué océano es el más extenso?', 'Pacífico', 'Atlántico', 'Índico', 'Ártico'],
+    ['¿Quién pintó La noche estrellada?', 'Van Gogh', 'Monet', 'Dalí', 'Picasso'],
+    ['¿Cuántas caras tiene un dodecaedro?', '12', '10', '8', '20'],
+    ['¿Qué idioma se habla mayoritariamente en Brasil?', 'Portugués', 'Español', 'Francés', 'Italiano'],
+  ],
+  España: [
+    ['¿En qué isla está el Teide?', 'Tenerife', 'Gran Canaria', 'Lanzarote', 'La Palma'],
+    ['¿Qué río pasa por Zaragoza?', 'Ebro', 'Tajo', 'Duero', 'Segura'],
+    ['¿En qué ciudad está la Alhambra?', 'Granada', 'Córdoba', 'Sevilla', 'Málaga'],
+    ['¿Qué comunidad autónoma tiene más provincias?', 'Castilla y León', 'Andalucía', 'Galicia', 'Cataluña'],
+    ['¿En qué ciudad se celebran los Sanfermines?', 'Pamplona', 'Bilbao', 'Logroño', 'Burgos'],
+    ['¿Quién escribió Don Quijote de la Mancha?', 'Miguel de Cervantes', 'Lope de Vega', 'Quevedo', 'Calderón de la Barca'],
+    ['¿Qué ciudad española acogió los Juegos Olímpicos de 1992?', 'Barcelona', 'Madrid', 'Valencia', 'Sevilla'],
+    ['¿Cuál es la capital de Extremadura?', 'Mérida', 'Cáceres', 'Badajoz', 'Plasencia'],
+  ],
+};
