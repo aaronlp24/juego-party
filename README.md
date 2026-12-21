@@ -38,6 +38,8 @@ Juego party web para **2 a 8 jugadores**: la **tele o el PC** hace de pantalla p
 
 **Probar sin móviles:** abre varias pestañas en `http://localhost:3000` y cada una hará de jugador.
 
+**Jugar por internet:** el juego también se puede subir a un servidor. Está todo explicado en [DESPLIEGUE.md](DESPLIEGUE.md).
+
 ### Si los móviles no consiguen entrar
 - La primera vez que arrancas, **Windows pregunta si deja que Node.js use la red**: marca **"Redes privadas"** y acepta.
 - Si dijiste que no, busca en Windows **"Permitir una aplicación a través del Firewall"** y activa **Node.js** en "Privada".

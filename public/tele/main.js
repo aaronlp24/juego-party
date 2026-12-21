@@ -409,17 +409,26 @@ function pintarModoPruebas() {
 async function pintarUrls() {
   const lista = $('lista-urls');
   let urls = [];
-  try {
-    const respuesta = await fetch('/api/info');
-    const info = await respuesta.json();
-    const puerto = info.puerto;
-    const ips = info.ips || [];
-    urls = ips.length > 0
-      ? ips.map((ip) => `http://${ip}:${puerto}`)
-      : [`http://localhost:${puerto}`];
-  } catch (error) {
-    console.error('No se ha podido leer /api/info:', error);
+  // Si la tele NO se ha abierto desde "localhost" (por ejemplo desde un servidor de
+  // internet como https://nuestrojuego.com/tele, o desde la IP del WiFi), los móviles
+  // tienen que entrar en esa misma dirección.
+  const esLocal = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  if (!esLocal) {
     urls = [location.origin];
+  } else {
+    // Abierta en "localhost": preguntamos al servidor la IP del PC en el WiFi de casa.
+    try {
+      const respuesta = await fetch('/api/info');
+      const info = await respuesta.json();
+      const puerto = info.puerto;
+      const ips = info.ips || [];
+      urls = ips.length > 0
+        ? ips.map((ip) => `http://${ip}:${puerto}`)
+        : [`http://localhost:${puerto}`];
+    } catch (error) {
+      console.error('No se ha podido leer /api/info:', error);
+      urls = [location.origin];
+    }
   }
   lista.replaceChildren();
   for (const url of urls) {
