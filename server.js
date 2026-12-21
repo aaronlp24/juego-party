@@ -38,6 +38,16 @@ app.use('/libs/gsap', express.static(path.join(CARPETA, 'node_modules', 'gsap'))
 // La tele pregunta aquí qué dirección tienen que escribir los móviles
 app.get('/api/info', (req, res) => res.json({ puerto: PUERTO, ips: ipsLocales() }));
 
+// Cuántas salas están en uso (con la tele o algún móvil conectado).
+// La usa el servidor de Jan para no actualizarse en mitad de una partida.
+app.get('/api/salas', (req, res) => {
+  let activas = 0;
+  for (const sala of salas.values()) {
+    if (sala.teleConectada || [...sala.jugadores.values()].some((j) => j.conectado)) activas++;
+  }
+  res.json({ activas });
+});
+
 // ---------- Salas ----------
 // codigo -> { codigo, teleToken, teleSocketId, teleConectada, abierta, jugadores, temporizadorBorrado }
 // jugadores: Map de id -> { id, nombre, token, color, socketId, conectado, ultimaPantalla }
