@@ -40,6 +40,8 @@ Juego party web para **2 a 8 jugadores**: la **tele o el PC** hace de pantalla p
    - **Qué minijuegos entran** (todos o solo algunos).
 5. Pulsad **¡Empezar!** Solo salen los minijuegos que encajan con el número de jugadores y el modo.
 
+**¿Qué versión tiene el servidor?** Arriba a la izquierda de la tele sale, muy pequeñito, algo como `v·e57a7b · 21/12 23:17`: una huella del código y cuándo arrancó el servidor. El mismo código da el mismo número en cualquier PC: si en tu PC (con lo último de `main`) y en el servidor de Jan sale igual, el servidor ya está al día.
+
 **Probar sin móviles:** abre varias pestañas en `http://localhost:3000` y cada una hará de jugador.
 
 ### 🌍 Jugar por internet (cada uno desde su casa)
