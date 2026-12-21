@@ -75,6 +75,7 @@ Todos los minijuegos del juego, explicados. **Si haces uno, añade aquí su fich
 | 👉 [¿Quién es más probable que…?](#-quién-es-más-probable-que) 🍺 | Aaron | 3–8 | Individual | Botones (votar) | 5 preguntas |
 | 🙊 [Yo nunca](#-yo-nunca) 🍺 | Aaron | 2–8 | Individual | Botones (sí / no) | 6 frases |
 | ⚡ [Reflejos](#-reflejos) 🍺 | Aaron | 2–8 | Individual | Un botón | 5 rondas |
+| 🃏 [Más alto o más bajo](#-más-alto-o-más-bajo) 🍺 | Aaron | 2–8 | Individual (por turnos) | Botones | 2–3 vueltas |
 
 > En **modo equipos** también salen los minijuegos individuales: cada equipo gana la **media** de lo que hacen sus jugadores.
 
@@ -149,6 +150,16 @@ En la tele hay un semáforo en rojo. En un momento al azar se pone **verde**… 
 - **Quién bebe 🍺:** si pulsas antes de tiempo, **2 sorbos**. El más lento de la ronda (o quien no pulsa), **1 sorbo**.
 - **Puntos por ronda:** 30 el más rápido, 20 el segundo y 10 el tercero.
 - **Se acaba:** después de 5 rondas. El tiempo incluye lo que tarda el WiFi, más o menos igual para todos.
+### 🃏 Más alto o más bajo
+*Hecho por Aaron · 2 a 8 jugadores · individual, por turnos · 🍺 de beber · `mas-alto-mas-bajo`*
+
+En la tele hay una carta boca arriba (del As al Rey). ¿La siguiente será más alta o más baja?
+
+- **Cómo se juega:** por turnos. Al que le toca le salen dos botones en el móvil: **«⬆️ Más alta»** o **«⬇️ Más baja»**. Si no elige en 10 segundos, elige el juego al azar.
+- **La cadena 🔥:** cada acierto alarga la cadena y el turno pasa al siguiente.
+- **Quién bebe 🍺:** si fallas (o sale la misma carta), bebes **tantos sorbos como cartas llevaba la cadena** (mínimo 1, máximo 5), y la cadena vuelve a 0.
+- **Puntos:** cada acierto vale 10 por la longitud de la cadena (10, 20, 30…).
+- **Se acaba:** después de 3 vueltas (2 si sois más de 4). As = 1, J = 11, Q = 12, K = 13.
 
 ### 📐 Plantillas (ejemplos para copiar)
 No son juegos de verdad: son ejemplos cortos y muy comentados para empezar el tuyo. Cuando haya bastantes minijuegos, se quitarán de la partida.
