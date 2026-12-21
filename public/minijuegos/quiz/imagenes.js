@@ -30,7 +30,7 @@ const DIAS_GUARDADO = 7;
 const CLAVE = 'quiz-imagenes';
 
 // Palabra que se añade al buscar, para no confundir "Origen" (la peli) con otra cosa
-const PISTA_TEMA = { Películas: 'película', Anime: 'anime' };
+const PISTA_TEMA = { Películas: 'película', Anime: 'anime', Videojuegos: 'videojuego' };
 
 // ----------------- Lo que ya hemos encontrado -----------------
 let guardadas = {};
@@ -78,6 +78,7 @@ const sirve = (pagina) => pagina && !pagina.missing && !pagina.pageprops;   // e
 const DESCRIPCION_TEMA = {
   Películas: /film|movie/i,
   Anime: /anime|manga|film|series|franchise|novel|video game/i,
+  Videojuegos: /video game|game|franchise|series|character/i,
 };
 
 // Sigue los cambios de título que hace Wikipedia (mayúsculas y redirecciones)

@@ -85,6 +85,27 @@ export const extras = {
     ],
     memoria: ['🏰', '⛪', '🏛️', '🏟️', '🏘️', '🏫'],
   },
+  Videojuegos: {
+    visuales: [
+      ['En **Super Mario Bros.**, ¿qué le pasa a Mario al coger esto?', '🍄', 'Se hace grande', 'Gana una vida', 'Lanza bolas de fuego', 'Se vuelve invencible'],
+      ['En **Minecraft**, ¿de qué material tiene que ser esta herramienta para picar obsidiana?', '⛏️', 'Diamante', 'Hierro', 'Oro', 'Piedra'],
+      ['En **The Legend of Zelda**, ¿cómo se llama la espada que solo puede empuñar el héroe?', '🗡️', 'Espada Maestra', 'Espada Biggoron', 'Espada Kokiri', 'Espada de los Sabios'],
+      ['En **Pac-Man**, ¿cómo se llama el fantasma rojo?', '👻', 'Blinky', 'Pinky', 'Inky', 'Clyde'],
+    ],
+    emojis: [
+      ['🍄 🐢 🏰 👸', 'Super Mario Bros.', 'The Legend of Zelda', 'Donkey Kong', 'Spyro'],
+      ['⚡ 🐭 🔴 ⚪', 'Pokémon', 'Digimon', 'Yo-kai Watch', 'Monster Hunter'],
+    ],
+    frase: [
+      ['¿En qué saga dicen «Wololo» los sacerdotes para convertir al enemigo?', 'Age of Empires', 'Warcraft', 'Civilization', 'StarCraft'],
+      ['¿Qué personaje no para de decir «¡Hey! ¡Escucha!» en **Ocarina of Time**?', 'Navi', 'Tingle', 'Midna', 'Fi'],
+    ],
+    binaria: [
+      ['**Tetris** se creó en la Unión Soviética.', true],
+      ['Mario salió por primera vez en **Super Mario Bros.**', false],
+    ],
+    memoria: ['🎮', '🕹️', '👾', '🏆', '💎', '🍄'],
+  },
 };
 
 export const progresivas = ['Pixelada', 'Zoom', 'Revelación'];

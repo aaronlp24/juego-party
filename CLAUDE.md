@@ -21,6 +21,7 @@ Las mismas que en el README. **Síguelas siempre** al escribir código o diseña
 3. **🔘 Botones y tarjetas como los del juego.**
    - En la tele, usad las clases que ya hay: `boton`, `boton-principal`, `boton-pequeno` y `tarjeta`.
    - Si hacéis los vuestros: borde gordo azul oscuro, esquinas redondeadas y relieve abajo.
+   - **Nada de `<select>`:** la lista que abre la pinta el navegador y queda fea. Usad `crearDesplegable()` de `public/comun/desplegable.js` (con `/comun/estilos/desplegable.css`): funciona igual, pero con nuestro estilo.
 4. **🚫 Nada de alertas del navegador** (`alert`, `confirm`, `prompt`): quedan feísimas. En su lugar:
    - un aviso del juego;
    - un botón **«↩️ Deshacer»**;
@@ -62,6 +63,7 @@ public/
   comun/avatares.js            ← lista de avatares (para añadir o quitar, aquí)
   comun/estilos/               ← fuentes, dibujos y colores que usan la tele y el móvil
   comun/frases-guardadas.js    ← juegos de frases: junta las suyas con las del editor
+  comun/desplegable.js         ← desplegable con el estilo del juego (en vez de <select>)
   minijuegos/lista.js          ← lista de minijuegos activos
   minijuegos/<carpeta>/index.js← cada minijuego
   minijuegos/<carpeta>/icono.svg← su icono (OBLIGATORIO, ver «Plantilla de minijuego»)
@@ -89,7 +91,7 @@ El cliente de Socket.IO se carga con `<script src="/socket.io/socket.io.js"></sc
 Para no chocar al juntar ramas, los estilos están repartidos en archivos pequeños:
 - **Tele:** `public/tele/estilos/`: `base.css` (lo común: botones, tarjetas, títulos, lista de jugadores) y un archivo por pantalla: `sala`, `configurar`, `equipos`, `intro`, `jugando` (barra de mensajes de arriba), `resultados`, `podio`, `avisos`.
 - **Móvil:** `public/movil/estilos/`: `base.css`, `entrar.css`, `juego.css` (cabecera y zona del mando) y uno por tipo de mando (`espera`, `botones`, `texto`, `joystick`, `dibujo`, `sala`).
-- **Común:** `public/comun/estilos/`: `fuentes.css` (letras incrustadas), `dibujos.css` (pradera, estrellas, amiguitos) y `marca.css` (colores `--tinta`, `--azul`, `--sol`, `--titulo` y el título «JUEGO PARTY»). Cada pantalla tiene su cielo en su `fondo.css`.
+- **Común:** `public/comun/estilos/`: `fuentes.css` (letras incrustadas), `dibujos.css` (pradera, estrellas, amiguitos) , `marca.css` (colores `--tinta`, `--azul`, `--sol`, `--titulo` y el título «JUEGO PARTY») y `desplegable.css` (el de `comun/desplegable.js`). Cada pantalla tiene su cielo en su `fondo.css`.
 - **Reglas:** cada clase vive en **un solo archivo**: si cambias una pantalla, toca solo el suyo. No repitas una regla al final para "pisar" la de arriba: cámbiala donde está. Un archivo nuevo se añade con su `<link>` en `tele.html` o `movil.html` (el orden importa: el de abajo manda). Las media queries van al final del archivo de su pantalla.
 - **Minijuegos:** sus estilos van dentro de su carpeta (p. ej. un `<style>` en `index.js`) con un **prefijo propio** en las clases (`rr-`, `mab-`…) para no pisar los de la tele. Pueden usar las variables `var(--tinta)`, `var(--titulo)`, `var(--sol)`, `var(--borde)`, `var(--relieve)`.
 
