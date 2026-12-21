@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Party · Editor</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:28px;max-width:1280px;background:#100f25;color:#faf8ff;font:16px/1.45 system-ui}
+header,.fila{display:flex;align-items:center;gap:12px}header{justify-content:space-between;margin-bottom:24px}
+h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:-1px}h2{font-size:19px;margin-bottom:14px}
+small,p,a{color:#bbb8d6;font-size:14px}a{color:#c3b0ff}strong{color:#c6aeff}
+main{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+section{padding:22px;border-radius:20px;background:#1d1b37;border:1px solid #353251;min-width:0}
+input,select,textarea,button,.boton{font:inherit;border:1px solid #464261;border-radius:10px;padding:11px;color:inherit;background:#13122a;min-width:0;width:100%}
+button,.boton{cursor:pointer;background:#373259;width:auto;white-space:nowrap;font-weight:650;font-size:14px}
+button:hover,.boton:hover{filter:brightness(1.25)}button:disabled{opacity:.55}
+label{display:block;color:#cecae6;font-size:14px;margin:12px 0 5px}
+textarea{resize:vertical;min-height:84px}#guardar{background:#a58aff;color:#17112c;width:100%;margin-top:20px;font-size:16px}
+#correcta{border-color:#59cba0}#estado{color:#8ce4bc;margin-top:8px}
+#vista{width:100%;aspect-ratio:5/3;object-fit:contain;background:#100f25;border-radius:12px}
+#resultados{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+#resultados button{width:100%;padding:0;overflow:hidden}#resultados img{display:block;width:100%;height:88px;object-fit:cover}
+#resultados a{font-size:12px}#mensaje{margin-top:10px}.espacio{margin-top:18px}
+@media(max-width:820px){main{grid-template-columns:1fr}body{padding:14px}section{padding:16px}}
+</style>
+<header><h1>Quiz <strong>Party</strong> · Editor</h1><small id="total"></small></header>
+<main>
+<section>
+<h2>Banco de preguntas clásicas</h2>
+<div class="fila"><select id="tema" aria-label="Tema"></select><button id="nueva">+ Nueva</button></div>
+<label for="lista">Pregunta del banco</label><select id="lista"></select>
+<form id="editor">
+<label for="texto">Enunciado</label><textarea id="texto" maxlength="150" required></textarea>
+<label for="correcta">Respuesta correcta</label><input id="correcta" required maxlength="50">
+<label>Otras opciones</label>
+<div id="otras"><input aria-label="Alternativa 1" required maxlength="50"><input aria-label="Alternativa 2" required maxlength="50"><input aria-label="Alternativa 3" required maxlength="50"></div>
+<button id="guardar">Guardar pregunta</button><p role="status" id="estado"></p>
+</form>
+</section>
+<section>
+<h2>Pista visual</h2>
+<img id="vista" alt="Vista previa de la pista" hidden>
+<p id="vacio">La pregunta se puede jugar sin imagen.</p>
+<div class="fila"><label class="boton" for="archivo">Subir imagen</label><input hidden type="file" id="archivo" accept="image/png,image/jpeg,image/webp"><button id="quitar" hidden>Quitar</button></div>
+<p id="credito"></p>
+<p class="espacio">Usa imágenes propias o autorizadas. Comprueba que la pista no muestre la respuesta.</p>
+<form class="fila espacio" id="busqueda"><input id="termino" placeholder="Lugar, objeto o título" aria-label="Buscar imagen" required maxlength="100"><button>Buscar</button></form>
+<p id="mensaje" role="status">Openverse · CC0 y dominio público</p>
+<div class="fila"><a id="cine" target="_blank" rel="noreferrer">Buscar en TMDB ↗</a><a id="anime" target="_blank" rel="noreferrer">MyAnimeList ↗</a></div>
+<div id="resultados"></div>
+</section>
+</main>
+<script type="module">
+const $ = id => document.getElementById(id);
+const campos = [$('texto'), $('correcta'), ...document.querySelectorAll('#otras input')];
+let banco, foto, fuente, generacion=0;
+function mostrar(url) {
+  $('vista').hidden = $('quitar').hidden = !url;
+  $('vacio').hidden = !!url;
+  if (url) $('vista').src = url;
+  else $('vista').removeAttribute('src');
+  $('credito').textContent = fuente || '';
+}
+function elegir() {
+  generacion++;
+  const ficha = banco.find(f=>f.id===$('lista').value);
+  campos.forEach((c,i)=>c.value=ficha?.datos[i] || '');
+  foto = ficha?.imagen ? 'mantener' : null;
+  fuente = ficha?.fuente || '';
+  mostrar(ficha?.imagen);
+  $('estado').textContent = '';
+}
+function listar(id) {
+  const opciones = banco.filter(f=>f.tema===$('tema').value).map(f=>new Option((f.imagen?'▣ ':'')+f.datos[0],f.id));
+  $('lista').replaceChildren(new Option('Nueva pregunta',''),...opciones);
+  $('lista').value = id ?? opciones[0]?.value ?? '';
+  $('total').textContent = banco.length + ' preguntas';
+  elegir();
+}
+$('tema').onchange=()=>listar();
+$('lista').onchange=elegir;
+$('nueva').onclick=()=>{listar('');$('texto').focus()};
+$('quitar').onclick=()=>{generacion++;foto=null;fuente='';mostrar(null)};
+async function importar(blob, origen) {
+  const turno=++generacion;
+  $('guardar').disabled=true;
+  try {
+    if(blob.size>15000000 || !['image/jpeg','image/webp','image/png'].includes(blob.type)) throw Error();
+    const img=await createImageBitmap(blob);
+    if(turno!==generacion){img.close();return}
+    const canvas=document.createElement('canvas');
+    const escala=Math.min(1,1200/img.width,720/img.height);
+    canvas.width=Math.max(1,Math.round(img.width*escala));
+    canvas.height=Math.max(1,Math.round(img.height*escala));
+    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+    img.close();
+    foto=canvas.toDataURL('image/webp',0.88);
+    fuente=origen;
+    mostrar(foto);
+    $('estado').textContent='Pista seleccionada. Guarda para aplicarla.';
+  } catch { $('estado').textContent='Elige un JPG, PNG o WebP de hasta 15 MB.' }
+  finally { $('guardar').disabled=false }
+}
+$('archivo').onchange=e=>{if(e.target.files[0]) importar(e.target.files[0],'');e.target.value=''};
+function enlaces(){
+  const q=encodeURIComponent($('termino').value.trim());
+  $('cine').href='https://www.themoviedb.org/search?query='+q;
+  $('anime').href='https://myanimelist.net/anime.php?q='+q;
+}
+$('termino').oninput=enlaces;
+enlaces();
+$('busqueda').onsubmit=async e=>{
+  e.preventDefault();
+  $('resultados').replaceChildren();
+  $('mensaje').textContent='Buscando en Openverse…';
+  const boton=e.target.querySelector('button');
+  boton.disabled=true;
+  try {
+    const r=await fetch('/buscar?q='+encodeURIComponent($('termino').value));
+    if(!r.ok) throw Error();
+    const resultados=await r.json();
+    $('mensaje').textContent=resultados.length?'Elige una imagen y revisa su fuente.':'Sin resultados. Prueba otro término.';
+    for(const item of resultados){
+      const bloque=document.createElement('div');
+      const b=document.createElement('button');
+      const img=new Image();
+      img.alt=item.titulo || 'Imagen';
+      img.src='/foto/'+item.id;
+      img.onerror=()=>{b.disabled=true;img.alt='No disponible'};
+      b.append(img);
+      b.onclick=async()=>{
+        const turno=generacion;
+        try {
+          const r=await fetch(img.src);
+          if(!r.ok) throw Error();
+          const blob=await r.blob();
+          if(turno===generacion) importar(blob,item.licencia.toUpperCase()+' · '+item.fuente);
+        } catch { $('mensaje').textContent='No se pudo importar esta imagen.' }
+      };
+      const a=document.createElement('a');
+      if(/^https?:\/\//.test(item.fuente)) a.href=item.fuente;
+      a.target='_blank';a.rel='noreferrer';a.textContent=item.licencia.toUpperCase()+' ↗';
+      bloque.append(b,a);$('resultados').append(bloque);
+    }
+  } catch { $('mensaje').textContent='No se pudo consultar Openverse. Puedes subir un archivo.' }
+  finally {boton.disabled=false}
+};
+$('editor').onsubmit=async e=>{
+  e.preventDefault();
+  const ficha={id:$('lista').value,tema:$('tema').value,datos:campos.map(c=>c.value.trim()),foto,fuente};
+  $('guardar').disabled=true;
+  try {
+    const r=await fetch('/guardar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ficha)});
+    const guardada=await r.json();
+    if(!r.ok){$('estado').textContent=guardada.error;return}
+    banco=[guardada,...banco.filter(f=>f.id!==guardada.id)];
+    listar(guardada.id);
+    $('estado').textContent='Guardada. Entrará en el sorteo de la próxima ronda.';
+  } catch { $('estado').textContent='No se pudo guardar. Comprueba el servidor local.' }
+  finally { $('guardar').disabled=false }
+};
+banco=await (await fetch('/banco')).json();
+for(const tema of ['Anime','Películas','Cultura general','España']) $('tema').add(new Option(tema));
+listar();
+</script></html>

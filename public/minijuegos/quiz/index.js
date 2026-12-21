@@ -15,6 +15,24 @@ function mezclar(lista) {
   return copia;
 }
 
+// El editor guarda cambios en JSON. Si el archivo falta, seguimos con las originales.
+export async function cargarBanco() {
+  const banco = structuredClone(preguntas);
+  try {
+    const url = new URL('./personalizadas.json', import.meta.url);
+    const respuesta = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(2500) });
+    if (!respuesta.ok) return preguntas;
+    for (const ficha of await respuesta.json()) {
+      if (!Object.hasOwn(banco, ficha.tema) || !Array.isArray(ficha.datos) || ficha.datos.length !== 5) continue;
+      const lista = banco[ficha.tema];
+      const indice = preguntas[ficha.tema].findIndex((_, i) => ficha.id === ficha.tema + '-' + i);
+      if (indice < 0) lista.push(ficha);
+      else lista[indice] = ficha;
+    }
+    return banco;
+  } catch { return preguntas; }
+}
+
 export default {
   nombre: 'Quiz Party',
   autor: 'Aaron',
@@ -22,7 +40,8 @@ export default {
   jugadores: { min: 1, max: 8 },
   equipos: 'si',
 
-  empezar(jugadores, ctx) {
+  async empezar(jugadores, ctx) {
+    this.banco = await cargarBanco();
     this.ctx = ctx;
     this.jugadoresActivos = jugadores;
     this.marcador = Object.fromEntries(jugadores.map(j => [j.id, 0]));
@@ -117,7 +136,7 @@ export default {
       const votos = this.temas.map(() => 0);
       for (const i of this.respuestas.values()) votos[i]++;
       this.tema = mezclar(this.temas.filter((_, i) => votos[i] === Math.max(...votos)))[0];
-      this.mazo = crearMazo(preguntas[this.tema], this.tema, mezclar, !estaSilenciado() && !!window.Howl);
+      this.mazo = crearMazo(this.banco[this.tema], this.tema, mezclar, !estaSilenciado() && !!window.Howl);
       this.estado.textContent = '¡Jugamos a ' + this.tema + '!';
       this.ctx.mandarPantalla('todos', { tipo: 'espera', texto: this.tema });
       this.ctx.esperar(1800, () => this.siguiente());
