@@ -1,0 +1,95 @@
+/* =============================================================
+   TELE · DECORADO CON MOVIMIENTO
+   El cielo y el prado de los menús, pero vivos: nubes que pasan,
+   confeti que cae, destellos y mariposas.
+   Las piezas las crea tele/decorado.js; aquí está cómo se mueven.
+
+   - Va DETRÁS de todo (z-index: -1) y no se puede pulsar.
+   - Durante los minijuegos se esconde entero, para no gastar.
+   - Solo se anima "transform" y "opacity": es lo que menos cuesta
+     y va fluido hasta en una tele 4K.
+   - Se mueve SIEMPRE, también si Windows tiene las animaciones quitadas
+     (mucha gente las quita sin saberlo). Por eso es todo suave y lento.
+   ============================================================= */
+.decorado {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--aire);
+}
+body[data-fase="JUGANDO"] .decorado { display: none; }
+.decorado > * { position: absolute; will-change: transform; }
+
+/* ---------- Nubes: cruzan la pantalla de izquierda a derecha ---------- */
+.deco-nube {
+  left: 0;
+  top: var(--arriba);
+  width: var(--ancho);
+  aspect-ratio: 302 / 116;
+  background: var(--nube) center / contain no-repeat;
+  animation: deco-pasar var(--dura) linear var(--retraso) infinite;
+}
+@keyframes deco-pasar { from { transform: translateX(-110%); } to { transform: translateX(105vw); } }
+
+/* ---------- Destellos: se encienden y se apagan ---------- */
+.deco-destello {
+  left: var(--x);
+  top: var(--arriba);
+  width: var(--ancho);
+  aspect-ratio: 1;
+  background: #fff;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: deco-brillar var(--dura) ease-in-out var(--retraso) infinite;
+}
+@keyframes deco-brillar {
+  0%, 100% { transform: scale(.2) rotate(-20deg); opacity: 0; }
+  50% { transform: scale(1) rotate(10deg); opacity: 1; }
+}
+
+/* ---------- Confeti: cae despacio dando vueltas ---------- */
+.deco-confeti {
+  left: var(--x);
+  top: 0;
+  width: 2.2vh;
+  height: .85vh;
+  border-radius: 1vh;
+  background: var(--color);
+  animation: deco-caer var(--dura) linear var(--retraso) infinite;
+}
+@keyframes deco-caer {
+  from { transform: translate(0, -5vh) rotate(0deg); }
+  25% { transform: translate(3vh, 17vh) rotate(130deg); }
+  50% { transform: translate(-1vh, 40vh) rotate(240deg); }
+  75% { transform: translate(3vh, 62vh) rotate(380deg); }
+  to { transform: translate(0, 85vh) rotate(500deg); }
+}
+
+/* ---------- Prado: tapa el confeti que llega abajo ---------- */
+.deco-prado { inset: auto 0 0; height: 32%; background: var(--prado) center / 100% 100% no-repeat; }
+
+/* ---------- Mariposas: vuelan por las esquinas del prado ---------- */
+.deco-mariposa {
+  left: var(--x);
+  bottom: 20vh;
+  width: 4.4vh;
+  aspect-ratio: 1;
+  animation: deco-volar var(--dura) ease-in-out var(--retraso) infinite;
+}
+.deco-mariposa::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" stroke="%23152f59" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><g fill="%23ff85aa"><path d="M29 28C20 6 2 6 5 21C7 31 19 33 29 31C16 34 11 43 16 49C23 55 30 43 30 33C30 43 37 55 44 49C49 43 44 34 31 31C41 33 53 31 55 21C58 6 40 6 31 28Z"/></g><path d="M30 22V42M30 22Q28 14 23 13M30 22Q32 14 37 13" fill="none"/></svg>') center / contain no-repeat;
+  animation: deco-aletear .32s ease-in-out infinite alternate;
+}
+.deco-mariposa.azul::before { filter: hue-rotate(230deg); }
+@keyframes deco-aletear { from { transform: scaleX(1); } to { transform: scaleX(.35); } }
+@keyframes deco-volar {
+  0%, 100% { transform: translate(0, 0) rotate(8deg); }
+  20% { transform: translate(5vh, -9vh) rotate(18deg); }
+  40% { transform: translate(12vh, -3vh) rotate(-6deg); }
+  60% { transform: translate(8vh, 6vh) rotate(-16deg); }
+  80% { transform: translate(-3vh, 4vh) rotate(-10deg); }
+}

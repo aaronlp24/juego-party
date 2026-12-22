@@ -23,6 +23,9 @@ body[data-fase="JUGANDO"] .boton-sonido:not(:hover, :focus-visible) { opacity: .
   color: white;
   font: 2.6vh system-ui, sans-serif;
 }
+/* El minijuego se abre en círculo, como en los dibujos animados */
+.fase.activa[data-fase="JUGANDO"] { animation: abrir-telon .7s ease-in; }
+@keyframes abrir-telon { from { clip-path: circle(0 at 50% 50%); } to { clip-path: circle(100vmax at 50% 50%); } }
 #contenedor-minijuego { position: absolute; inset: 0; overflow: hidden; }
 
 /* HUD: pequeño, arriba, encima del minijuego, sin bloquear clics */
@@ -46,7 +49,9 @@ body[data-fase="JUGANDO"] .boton-sonido:not(:hover, :focus-visible) { opacity: .
   padding: .7vh 2vh;
 }
 #hud-cuentas { display: flex; gap: 1vh; }
-.hud-cuenta.urgente { background: #c71642; box-shadow: 0 0 2vh #ff4757; }
+.hud-cuenta.urgente { background: #c71642; box-shadow: 0 0 2vh #ff4757; animation: latir-prisa 1s ease-out infinite; }
+/* Los últimos segundos laten */
+@keyframes latir-prisa { 0% { transform: scale(1.18); } 45%, 100% { transform: scale(1); } }
 
 /* Pantallas estrechas (p. ej. la tele en un móvil en vertical): la barra no se
    sale por los lados ni se mete debajo del botón de sonido. Si no cabe en una

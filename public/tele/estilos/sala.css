@@ -5,6 +5,24 @@
    ============================================================= */
 .fase[data-fase="SALA_ESPERA"] { gap: 1.45rem; padding-block: 2rem 3.5rem; }
 .titulo-juego { --letra: 10.6rem; }
+/* El título da un botecito de vez en cuando: primero «CHARCA» y luego «DAS» */
+.titulo-juego::before { --giro: -2deg; animation: botecito 4.5s 1s infinite; }
+.titulo-juego::after { --giro: 3deg; animation: botecito 4.5s 1.25s infinite; }
+@keyframes botecito {
+  0%, 20%, 100% { transform: rotate(var(--giro)); }
+  4% { transform: rotate(var(--giro)) translateY(.06em) scale(1.04, .93); }
+  10% { transform: rotate(calc(var(--giro) * -1)) translateY(-.14em) scale(.98, 1.04); }
+  15% { transform: rotate(var(--giro)) translateY(.02em) scale(1.02, .98); }
+}
+/* Cuando ya se puede empezar, el botón late para que se vea */
+#boton-empezar:enabled { animation: latir 1.6s ease-in-out infinite; }
+#boton-empezar:enabled:is(:hover, :active) { animation: none; }
+/* Los avatares de los que han entrado se balancean, cada uno a su ritmo */
+.sala-jugadores .bola { animation: balanceo 1.6s ease-in-out infinite alternate; }
+.sala-jugadores .jugador:nth-child(3n + 2) .bola { animation-duration: 1.9s; animation-delay: -.7s; }
+.sala-jugadores .jugador:nth-child(3n) .bola { animation-duration: 1.4s; animation-delay: -1.1s; }
+.sala-jugadores .desconectado .bola { animation: none; }
+@keyframes balanceo { from { transform: rotate(-7deg); } to { transform: rotate(7deg) translateY(-.4rem); } }
 .sala-columnas {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -107,7 +125,13 @@
   width: 38rem;
   aspect-ratio: 2;
   background: var(--amigos) center / contain no-repeat;
-  animation: entrar .42s ease-out;
+  transform-origin: 50% 90%;
+  animation: entrar .42s ease-out, amiguitos 2.4s .42s ease-in-out infinite;
+}
+@keyframes amiguitos {
+  0%, 100% { transform: rotate(-2.5deg); }
+  25%, 75% { transform: translateY(-1.1rem) scale(.99, 1.03); }
+  50% { transform: rotate(2.5deg); }
 }
 
 .modo-pruebas {

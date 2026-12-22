@@ -12,6 +12,7 @@
 //  Otros archivos de la tele:
 //    configuracion.js → opciones de la partida y pantalla ⚙️ Configurar
 //    equipos.js       → equipos y cómo repartir jugadores
+//    decorado.js      → fondo con movimiento de los menús
 // =============================================================
 
 import { COLORES } from '/comun/colores.js';
@@ -27,11 +28,13 @@ import {
   sonar, musica, pararMusica, MUSICA_SALA, estaSilenciado, alternarSilencio,
 } from '/tele/sonido.js';
 import { confeti, lluviaConfeti, contar } from '/tele/efectos.js';
+import { montarDecorado } from '/tele/decorado.js';
 
 // ----------------------------- Ajustes -----------------------------
 const MAX_JUGADORES = 8;
 const SEGUNDOS_INTRO = 5;        // cuenta atrás antes de cada minijuego
 const SEGUNDOS_RESULTADOS = 8;   // tiempo hasta pasar solo a la siguiente ronda
+const MS_ANTES_DE_MOVER = 1800;  // en resultados: lo que esperan las filas antes de cambiar de puesto
 
 // Pantallas que mandamos a los móviles (ver "Pantallas del móvil" en CLAUDE.md)
 const PANTALLA_DENTRO = { tipo: 'espera', emoji: '🎮', texto: '¡Estás dentro! Espera a que empiece la partida.' };
@@ -43,6 +46,8 @@ const CLAVE_TOKEN = 'tele-token';
 
 // Atajo para coger elementos del HTML por su id
 const $ = (id) => document.getElementById(id);
+
+montarDecorado($('decorado'));
 const contenedor = $('contenedor-minijuego');
 
 // ----------------------------- Estado -----------------------------
@@ -1305,13 +1310,19 @@ function mostrarResultados(sumados, sumadosEquipo) {
       desconectado: !j.conectado,
     }));
 
+  // En qué puesto estaba cada uno ANTES de esta ronda, para ver cómo sube o baja
+  const antes = [...filas].sort((a, b) => (b.total - b.ganados) - (a.total - a.ganados));
+  const mejor = filas.reduce((a, b) => (b.ganados > a.ganados ? b : a), filas[0]);
+
   const tbody = $('tabla-resultados');
   tbody.replaceChildren();
   filas.forEach((f, i) => {
     const fila = document.createElement('tr');
     fila.style.setProperty('--color', f.hex);
     fila.style.animationDelay = `${i * 0.08}s`;
+    fila.style.setProperty('--retraso', `${i * 0.08}s`);
     if (f.desconectado) fila.classList.add('desconectado');
+    if (f === mejor && f.ganados > 0) fila.classList.add('mejor');
 
     const celdaPos = document.createElement('td');
     celdaPos.textContent = i + 1;
@@ -1333,7 +1344,9 @@ function mostrarResultados(sumados, sumadosEquipo) {
 
     const celdaRonda = document.createElement('td');
     celdaRonda.className = f.ganados > 0 ? 'mas-puntos' : 'sin-puntos';
-    celdaRonda.textContent = conSigno(f.ganados);
+    const ganados = document.createElement('span');
+    ganados.textContent = conSigno(f.ganados);
+    celdaRonda.append(ganados);
 
     const celdaTotal = document.createElement('td');
     celdaTotal.className = 'total';
@@ -1343,10 +1356,10 @@ function mostrarResultados(sumados, sumadosEquipo) {
     fila.append(celdaPos, celdaNombre, celdaRonda, celdaTotal);
     tbody.appendChild(fila);
   });
+  moverAPuestos([...tbody.children], filas.map((f) => antes.indexOf(f)));
 
   // Sonido y confeti del color de quien más ha ganado en esta ronda
   sonar('puntos');
-  const mejor = filas.reduce((a, b) => (b.ganados > a.ganados ? b : a), filas[0]);
   if (mejor && mejor.ganados > 0) confeti({ colores: [mejor.hex, '#ffffff', '#ffd32a'], cantidad: 120 });
 
   // Cada móvil ve lo que ha ganado (él o su equipo)
@@ -1374,6 +1387,25 @@ function mostrarResultados(sumados, sumadosEquipo) {
       else boton.textContent = `Siguiente ▶ (${quedan})`;
     }, 1000);
   }
+}
+
+// Las filas de la tabla empiezan en el puesto que tenían antes de la ronda y,
+// cuando acaban de subir los puntos, cada una se va a su sitio nuevo.
+// puestosAntes[i] = en qué puesto estaba la fila i (0 = el primero)
+function moverAPuestos(filas, puestosAntes) {
+  const alturas = filas.map((fila) => fila.offsetTop);
+  filas.forEach((fila, i) => {
+    const antes = puestosAntes[i];
+    if (antes === i) return;
+    if (antes > i) fila.classList.add('sube');
+    const celdaPos = fila.firstElementChild;
+    celdaPos.textContent = antes + 1;
+    // "translate" va aparte de "transform": así no choca con la animación de entrar
+    fila.animate([{ translate: `0 ${alturas[antes] - alturas[i]}px` }, { translate: '0 0' }], {
+      delay: MS_ANTES_DE_MOVER, duration: 700, easing: 'cubic-bezier(.5, 0, .3, 1.2)', fill: 'backwards',
+    });
+    temporizadoresFase.add(setTimeout(() => { celdaPos.textContent = i + 1; }, MS_ANTES_DE_MOVER + 350));
+  });
 }
 
 function siguiente() {
@@ -1473,7 +1505,7 @@ function mostrarPodio() {
   const ganadores = ordenados.filter((x) => posicion(x) === 1).map((x) => x.hex);
   setTimeout(() => {
     if (fase === 'PODIO_FINAL') lluviaConfeti([...ganadores, '#ffd32a', '#ffffff'], 3);
-  }, 1200); // cuando ya ha subido el escalón del primero
+  }, 2300); // cuando ya ha subido el escalón del primero (ver podio.css)
 
   // Cada móvil ve en qué puesto ha quedado (él o su equipo)
   for (const j of jugadores.values()) {

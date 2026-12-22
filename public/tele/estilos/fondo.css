@@ -1,6 +1,7 @@
 /* =============================================================
    FONDO DE LA TELE: el cielo con nubes y cómo se monta el paisaje.
    (La pradera está en comun/estilos/dibujos.css.)
+   En los menús se ve la versión con movimiento: decorado.css.
    ============================================================= */
 :root {
   --cielo: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="none">\
@@ -32,8 +33,15 @@
 <path stroke="%235d72eb" d="M42 84l15 5M1139 34l-8 12M1283 400l16 -11"/>\
 </g>\
 </svg>');
+  /* Una nube suelta, para las que se mueven */
+  --nube: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 302 116">\
+<path fill="%23d0f4ff" d="M0 104Q-11 60 43 57C49 8 103 -8 136 33C174 11 222 26 232 71C268 64 302 86 301 104Q146 124 0 104"/>\
+<path fill="white" d="M0 96Q-11 51 35 48C38 2 100 -13 128 27C171 2 221 30 220 65Q275 47 301 104Q270 76 211 93Q182 61 131 80Q84 47 54 90Z"/>\
+</svg>');
+  /* El azul con los rayos de luz */
+  --aire: repeating-conic-gradient(from -5deg at 50% 55%, #fff1 0deg 10deg, transparent 10deg 22.5deg),
+    linear-gradient(#49baff, #89e0ff 48%, #e0fbff 88%);
   --paisaje: var(--prado) center bottom / 100% 32% no-repeat,
     var(--cielo) center / 100% 100% no-repeat,
-    repeating-conic-gradient(from -5deg at 50% 55%, #fff1 0deg 10deg, transparent 10deg 22.5deg),
-    linear-gradient(#49baff, #89e0ff 48%, #e0fbff 88%);
+    var(--aire);
 }
