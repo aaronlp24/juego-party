@@ -168,7 +168,108 @@ export const extras = {
   },
 };
 
-export const progresivas = ['Pixelada', 'Zoom', 'Revelación'];
+// ---------- Pixelada: adivinar qué sale en la imagen ----------
+// Sale una imagen con cuadros enormes que se van haciendo pequeños. Cada temática tiene
+// varios grupos (portadas, personajes, lugares…) y se elige uno al azar. Las otras tres
+// respuestas salen del mismo grupo. La imagen se busca sola en Wikipedia.
+//   titulos: 'Texto' o ['Respuesta', 'artículo de Wikipedia'] si no se llaman igual.
+//   portada: true → solo vale una imagen de una peli, un anime o un juego (ver imagenes.js).
+export const pixeladas = {
+  Películas: [
+    { pregunta: '¿Qué película es?', portada: true, titulos: [
+      ['Titanic', 'Titanic (película de 1997)'], ['Jurassic Park', 'Jurassic Park (película)'], ['El rey león', 'El rey león (película de 1994)'],
+      ['Matrix', 'The Matrix'], 'Pulp Fiction', ['El padrino', 'El padrino (película)'], ['Avatar', 'Avatar (película)'], 'Shrek',
+      'Buscando a Nemo', 'Regreso al futuro', 'E.T., el extraterrestre', ['Gladiator', 'Gladiator (película de 2000)'], 'Toy Story',
+      ['Frozen', 'Frozen (película de 2013)'], ['Origen', 'Inception'], ['Joker', 'Joker (película)'], ['Tiburón', 'Tiburón (película)'],
+      'Harry Potter y la piedra filosofal', ['Cazafantasmas', 'Los cazafantasmas'], ['Forrest Gump', 'Forrest Gump (película)'],
+      ['Up', 'Up (película de 2009)'], ['Coco', 'Coco (película de 2017)'],
+    ] },
+    { pregunta: '¿Qué personaje es?', titulos: [
+      'Darth Vader', 'Chewbacca', 'Yoda', 'Indiana Jones', 'Gollum', 'Freddy Krueger', 'King Kong', 'Groot', 'Simba', 'Buzz Lightyear',
+      'Jack Sparrow', ['Joker', 'Joker (personaje)'], ['Shrek', 'Shrek (personaje)'], ['Harry Potter', 'Harry Potter (personaje)'],
+      'Batman', 'Spider-Man', 'R2-D2', 'Hannibal Lecter', ['Minions', 'Minions (personajes)'],
+    ] },
+  ],
+  Anime: [
+    { pregunta: '¿Qué anime es?', portada: true, titulos: [
+      'Naruto', 'One Piece', 'Dragon Ball Z', 'Death Note', ['Ataque a los titanes', 'Shingeki no Kyojin'], 'Fullmetal Alchemist', ['Bleach', 'Bleach (manga)'],
+      ['Demon Slayer', 'Kimetsu no Yaiba'], 'Jujutsu Kaisen', ['My Hero Academia', 'Boku no Hero Academia'], 'One Punch Man', 'Hunter × Hunter',
+      'Spy × Family', 'Chainsaw Man', 'Tokyo Ghoul', ['El viaje de Chihiro', 'Sen to Chihiro no Kamikakushi'],
+      ['Mi vecino Totoro', 'Tonari no Totoro'], ['Akira', 'Akira (película de 1988)'], 'Haikyū!!', 'Cowboy Bebop', 'Sailor Moon', ['Evangelion', 'Neon Genesis Evangelion (manga)'],
+    ] },
+    { pregunta: '¿Qué personaje es?', titulos: [
+      ['Goku', 'Son Goku'], 'Vegeta', ['Luffy', 'Monkey D. Luffy'], ['Naruto', 'Naruto Uzumaki'], ['Sasuke', 'Sasuke Uchiha'],
+      ['Kakashi', 'Kakashi Hatake'], 'Pikachu', 'Edward Elric', 'Light Yagami', ['Sailor Moon', 'Usagi Tsukino'],
+      ['Doraemon', 'Doraemon (personaje)'], ['Astro Boy', 'Astroboy'], ['Ichigo', 'Ichigo Kurosaki'],
+      ['Shinji', 'Shinji Ikari'], ['Sakura', 'Sakura Haruno'], ['Spike', 'Spike Spiegel'],
+    ] },
+  ],
+  Videojuegos: [
+    { pregunta: '¿Qué videojuego es?', portada: true, titulos: [
+      'Grand Theft Auto V', ['Zelda: Breath of the Wild', 'The Legend of Zelda: Breath of the Wild'], 'Super Mario Bros.', 'Super Mario 64',
+      'The Last of Us', ['God of War', 'God of War (videojuego de 2018)'], 'Red Dead Redemption 2', ['Overwatch', 'Overwatch (videojuego)'],
+      ['Halo', 'Halo: Combat Evolved'], 'Portal 2', 'Fortnite', 'Among Us', 'Cyberpunk 2077', 'Elden Ring', ['Sonic', 'Sonic the Hedgehog (videojuego de 1991)'],
+      'Resident Evil 4', ['Animal Crossing', 'Animal Crossing: New Horizons'], ['Crash Bandicoot', 'Crash Bandicoot (videojuego)'], 'Hollow Knight',
+      'BioShock', 'Dark Souls', 'Los Sims', 'Mario Kart 8',
+    ] },
+    { pregunta: '¿Qué personaje es?', titulos: [
+      ['Mario', 'Mario (personaje)'], 'Luigi', ['Sonic', 'Sonic (personaje)'], ['Pac-Man', 'Pac-Man (personaje)'], 'Kirby',
+      'Lara Croft', ['Kratos', 'Kratos (God of War)'], 'Jefe Maestro', ['Donkey Kong', 'Donkey Kong (personaje)'], 'Yoshi', 'Bowser',
+      'Samus Aran', ['Mega Man', 'Mega Man (personaje)'], 'Cloud Strife', ['Peach', 'Princesa Peach'], 'Tails',
+      ['Ryu', 'Ryu (Street Fighter)'], 'Solid Snake', 'Pikachu',
+    ] },
+    { pregunta: '¿Qué consola es?', titulos: [
+      'Game Boy', ['NES', 'Nintendo Entertainment System'], 'Super Nintendo', ['GameCube', 'Nintendo GameCube'], 'Wii', 'Nintendo 3DS',
+      'Nintendo DS', 'PlayStation 2', 'PlayStation 5', ['PSP', 'PlayStation Portable'], ['Xbox', 'Xbox (consola)'], 'Sega Saturn',
+      ['Mega Drive', 'Sega Mega Drive'], 'Atari 2600', 'Game Boy Advance',
+    ] },
+  ],
+  'Cultura general': [
+    { pregunta: '¿Qué lugar es?', titulos: [
+      // (el artículo normal de la Torre Eiffel solo tiene el logo; este tiene la foto)
+      ['Torre Eiffel', 'Anexo:72 científicos de la Torre Eiffel'], ['Coliseo de Roma', 'Coliseo'], 'Estatua de la Libertad', 'Taj Mahal', 'Machu Picchu', 'Big Ben', 'Torre de Pisa',
+      'Stonehenge', 'Partenón', 'Petra', 'Chichén Itzá', 'Ópera de Sídney', 'Cristo Redentor', 'Gran Muralla China',
+      'Angkor Wat', ['Pirámides de Guiza', 'Necrópolis de Guiza'],
+    ] },
+    { pregunta: '¿Qué cuadro es?', titulos: [
+      'La Gioconda', 'La noche estrellada', 'El grito', 'La joven de la perla', 'El nacimiento de Venus', ['La última cena', 'La última cena (Leonardo)'], 'American Gothic',
+      ['El beso', 'El beso (Klimt)'], 'La libertad guiando al pueblo', 'La gran ola de Kanagawa', 'La ronda de noche', 'La creación de Adán',
+    ] },
+    { pregunta: '¿Qué animal es?', titulos: [
+      ['Pulpo', 'Octopoda'], ['Koala', 'Phascolarctos cinereus'], ['Pingüino', 'Aptenodytes forsteri'], ['Camaleón', 'Chamaeleonidae'], ['Jirafa', 'Giraffa camelopardalis'],
+      ['Ornitorrinco', 'Ornithorhynchus anatinus'], ['Perezoso', 'Folivora'], ['Suricata', 'Suricata suricatta'], ['Flamenco', 'Phoenicopterus'], ['Erizo', 'Erinaceinae'],
+      ['Panda rojo', 'Ailurus fulgens'], ['Tucán', 'Ramphastos toco'], ['Armadillo', 'Dasypodidae'], ['Morsa', 'Odobenus rosmarus'], ['Lémur', 'Lemur catta'],
+    ] },
+    { pregunta: '¿Qué objeto es?', titulos: [
+      'Microscopio', 'Telescopio', 'Brújula', 'Reloj de arena', 'Máquina de escribir', 'Acordeón', 'Saxofón', 'Violín', 'Tocadiscos', 'Ábaco', 'Paraguas', 'Tijera', 'Bicicleta',
+      'Cubo de Rubik', 'Prismáticos',
+    ] },
+  ],
+  España: [
+    { pregunta: '¿Qué lugar es?', titulos: [
+      ['Sagrada Familia', 'Templo Expiatorio de la Sagrada Familia'], 'Alhambra', ['Mezquita de Córdoba', 'Mezquita-catedral de Córdoba'], 'Acueducto de Segovia',
+      'Catedral de Santiago de Compostela', ['Museo Guggenheim', 'Museo Guggenheim Bilbao'], 'Puerta de Alcalá', ['La Giralda', 'Giralda'],
+      ['El Escorial', 'Monasterio de El Escorial'], ['Plaza de España de Sevilla', 'Plaza de España (Sevilla)'], 'Alcázar de Segovia',
+      'Teatro romano de Mérida', ['Park Güell', 'Parque Güell'], ['Ciudad de las Artes', 'Hemisfèric'],
+      'Palacio Real de Madrid', ['Basílica del Pilar', 'Catedral-basílica de Nuestra Señora del Pilar'],
+    ] },
+    { pregunta: '¿Qué plato es?', titulos: [
+      'Paella', 'Tortilla de patatas', 'Gazpacho', ['Churros', 'Churro'], ['Croquetas', 'Croqueta'], ['Fabada', 'Fabada asturiana'], 'Pulpo a la gallega', 'Salmorejo',
+      'Jamón ibérico', 'Cocido madrileño', 'Crema catalana', 'Patatas bravas', 'Pan con tomate', ['Calçots', 'Calçot'],
+    ] },
+    { pregunta: '¿Qué cuadro es?', titulos: [
+      'Las meninas', ['Guernica', 'Guernica (cuadro)'], 'La maja vestida', ['El tres de mayo', 'El tres de mayo de 1808 en Madrid'], 'Saturno devorando a su hijo',
+      'La persistencia de la memoria', 'La rendición de Breda', 'El entierro del conde de Orgaz', 'La maja desnuda',
+      'Las hilanderas', 'Las señoritas de Avignon',
+    ] },
+  ],
+};
+
+function pixelada(tema, mezclar) {
+  const { pregunta, titulos, portada } = mezclar(pixeladas[tema])[0];
+  const cuatro = mezclar(titulos).slice(0, 4).map(t => Array.isArray(t) ? t : [t, t]);
+  return { tipo: 'Pixelada', buscar: cuatro[0][1], temaImagen: portada ? tema : 'Libre', datos: [pregunta, ...cuatro.map(([respuesta]) => respuesta)] };
+}
 
 export function clasica(ficha) {
   return Array.isArray(ficha) ? { tipo: 'Clásica', datos: ficha } : { tipo: 'Clásica', ...ficha };
@@ -200,14 +301,15 @@ export function crearMazo(banco, tema, mezclar, conAudio) {
   ];
   if (conAudio) variantes.push(audio(mezclar));
 
-  // Una pregunta con dibujo, de un tipo al azar. En silueta no valen los SVG ni el balón.
-  const tipo = mezclar([...progresivas, 'Imagen', 'Silueta'])[0];
+  // Una pregunta con dibujo. En silueta no valen los SVG ni el balón.
+  const tipo = mezclar(['Imagen', 'Silueta'])[0];
   const [titulo, recurso, ...respuestas] = mezclar(grupo.visuales)
     .find(([, r]) => tipo !== 'Silueta' || (!r.startsWith('./') && r !== '🏐'));
   const medio = recurso.startsWith('./') ? { imagen: recurso } : { icono: recurso };
-  const ilustrada = { tipo, ...medio, datos: [titulo, ...respuestas] };
+  variantes.push({ tipo, ...medio, datos: [titulo, ...respuestas] });
 
-  // Las 5 preguntas: 3 clásicas (las del editor), 1 con dibujo y 1 de otro tipo
-  const clasicas = mezclar(banco).slice(0, 3).map(clasica);
-  return mezclar([...clasicas, ilustrada, mezclar(variantes)[0]]);
+  // Las 5 preguntas: 3 clásicas (las del editor), 1 pixelada y 1 de otro tipo.
+  // La reserva sale en lugar de la pixelada si la imagen no carga (p. ej. sin internet).
+  const [reserva, ...clasicas] = mezclar(banco).slice(0, 4).map(clasica);
+  return mezclar([...clasicas, { ...pixelada(tema, mezclar), reserva }, mezclar(variantes)[0]]);
 }
