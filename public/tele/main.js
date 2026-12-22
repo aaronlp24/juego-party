@@ -20,6 +20,7 @@ import { crearDesplegable } from '/comun/desplegable.js';
 import {
   cargarConfig, guardarConfig, infoMinijuego, motivoNoCompatible,
   textoJugadores, textoEquipos, resumenConfig, pintarConfigurador, cambioValido, OPCIONES_RONDAS,
+  todasLasTematicas, tematicasActivas,
 } from '/tele/configuracion.js';
 import { crearEquipos, equipoDe, moverAEquipo, repartirAlAzar } from '/tele/equipos.js';
 import {
@@ -498,6 +499,7 @@ function estadoParaJefe() {
   return {
     config: { ...config },
     opcionesRondas: OPCIONES_RONDAS,
+    tematicas: todasLasTematicas(minijuegosValidos),
     puedeEmpezar: !$('boton-empezar').disabled,
     pista: $('pista-empezar').textContent,
     resumen: textoResumen(),
@@ -527,7 +529,7 @@ function mandarPantallasSala() {
 function ordenDelJefe(datos) {
   if (!datos || typeof datos !== 'object') return;
   if (datos.accion === 'config') {
-    const cambios = cambioValido(datos.cambios, minijuegosValidos.map((m) => m.carpeta));
+    const cambios = cambioValido(datos.cambios, minijuegosValidos.map((m) => m.carpeta), todasLasTematicas(minijuegosValidos));
     if (Object.keys(cambios).length === 0) return;
     config = { ...config, ...cambios };
     guardarConfig(config);
@@ -1011,6 +1013,9 @@ function crearCtx(ronda, jugadoresRonda, equiposRonda) {
     modo: equiposRonda ? 'equipos' : 'individual',
     equipos: equiposRonda, // null en modo individual
     rondaDoble: esRondaDoble(),
+    // Solo para el minijuego que tiene "tematicas" (el Quiz): lo elegido en ⚙️ Configurar
+    tematicas: tematicasActivas(todasLasTematicas(minijuegosValidos), config),
+    votarTematica: config.votarTematica,
 
     mandarPantalla(para, pantalla) {
       if (actual !== ronda) return; // el minijuego ya ha terminado: no pisamos otras pantallas

@@ -1296,5 +1296,341 @@
       "La Rioja"
     ],
     "numero": 139
+  },
+  {
+    "id": "extra-vid-01",
+    "tema": "Videojuegos",
+    "datos": [
+      "En **God of War: Ragnarök**, ¿cómo se llama el hijo de Kratos?",
+      "Atreus",
+      "Baldur",
+      "Mimir",
+      "Modi"
+    ],
+    "numero": 148
+  },
+  {
+    "id": "extra-vid-02",
+    "tema": "Videojuegos",
+    "datos": [
+      "En **Pokémon Oro y Plata**, ¿qué entrenador te espera en lo alto del Monte Plateado?",
+      "Rojo",
+      "Azul",
+      "Lance",
+      "Giovanni"
+    ],
+    "numero": 149
+  },
+  {
+    "id": "extra-vid-03",
+    "tema": "Videojuegos",
+    "datos": [
+      "En **Half-Life**, ¿en qué centro de investigación trabaja Gordon Freeman?",
+      "Black Mesa",
+      "Aperture Science",
+      "Umbrella",
+      "Abstergo"
+    ],
+    "numero": 150
+  },
+  {
+    "id": "extra-vid-04",
+    "tema": "Videojuegos",
+    "datos": [
+      "En **Resident Evil 4**, ¿a quién tiene que rescatar Leon?",
+      "Ashley Graham",
+      "Ada Wong",
+      "Claire Redfield",
+      "Sherry Birkin"
+    ],
+    "numero": 151
+  },
+  {
+    "id": "extra-vid-05",
+    "tema": "Videojuegos",
+    "datos": [
+      "En **Metal Gear Solid**, ¿qué enemigo te «lee la mente» mirando tu tarjeta de memoria?",
+      "Psycho Mantis",
+      "Revolver Ocelot",
+      "Vulcan Raven",
+      "Sniper Wolf"
+    ],
+    "numero": 152
+  },
+  {
+    "id": "extra-vid-06",
+    "tema": "Videojuegos",
+    "datos": [
+      "En **Final Fantasy VII**, ¿quién mata a Aerith?",
+      "Sephiroth",
+      "Rufus Shinra",
+      "Hojo",
+      "Reno"
+    ],
+    "numero": 153
+  },
+  {
+    "id": "extra-vid-07",
+    "tema": "Videojuegos",
+    "datos": [
+      "En **Dark Souls**, ¿qué objeto te cura y se rellena en las hogueras?",
+      "Frasco de Estus",
+      "Humanidad",
+      "Musgo púrpura",
+      "Titanita"
+    ],
+    "numero": 154
+  },
+  {
+    "id": "extra-vid-08",
+    "tema": "Videojuegos",
+    "datos": [
+      "En **Red Dead Redemption 2**, ¿quién es el líder de la banda de Arthur Morgan?",
+      "Dutch van der Linde",
+      "Hosea Matthews",
+      "Micah Bell",
+      "John Marston"
+    ],
+    "numero": 155
+  },
+  {
+    "id": "extra-vid-09",
+    "tema": "Videojuegos",
+    "datos": [
+      "En **The Witcher 3: Wild Hunt**, ¿cómo se llama la yegua de Geralt?",
+      "Sardinilla",
+      "Epona",
+      "Agro",
+      "Sombragris"
+    ],
+    "numero": 156
+  },
+  {
+    "id": "extra-vid-10",
+    "tema": "Videojuegos",
+    "datos": [
+      "En **Halo: Combat Evolved**, ¿qué inteligencia artificial acompaña al Jefe Maestro?",
+      "Cortana",
+      "GLaDOS",
+      "SHODAN",
+      "EDI"
+    ],
+    "numero": 157
+  },
+  {
+    "id": "extra-vid-11",
+    "tema": "Videojuegos",
+    "datos": [
+      "En **BioShock**, ¿cómo se llama la ciudad submarina?",
+      "Rapture",
+      "Columbia",
+      "Ciudad 17",
+      "Midgar"
+    ],
+    "numero": 158
+  },
+  {
+    "id": "extra-vid-12",
+    "tema": "Videojuegos",
+    "datos": [
+      "En **Undertale**, ¿cómo se llama el hermano de Sans?",
+      "Papyrus",
+      "Asgore",
+      "Mettaton",
+      "Napstablook"
+    ],
+    "numero": 159
+  },
+  {
+    "id": "extra-vid-13",
+    "tema": "Videojuegos",
+    "datos": [
+      "En **Among Us**, ¿qué mapa venía con el juego desde el principio?",
+      "The Skeld",
+      "Polus",
+      "MIRA HQ",
+      "The Airship"
+    ],
+    "numero": 160
+  },
+  {
+    "id": "extra-vid-14",
+    "tema": "Videojuegos",
+    "datos": [
+      "En **Animal Crossing**, ¿quién te vende la casa y te deja con la hipoteca?",
+      "Tom Nook",
+      "Canela",
+      "Totakeke",
+      "Sócrates"
+    ],
+    "numero": 161
+  },
+  {
+    "id": "extra-vid-15",
+    "tema": "Videojuegos",
+    "datos": [
+      "¿Quién es el protagonista de **Assassin's Creed II**?",
+      "Ezio Auditore",
+      "Altaïr",
+      "Connor",
+      "Edward Kenway"
+    ],
+    "numero": 162
+  },
+  {
+    "id": "extra-vid-16",
+    "tema": "Videojuegos",
+    "datos": [
+      "En **Uncharted 4: El desenlace del ladrón**, ¿cómo se llama el hermano de Nathan?",
+      "Sam",
+      "Sully",
+      "Rafe",
+      "Cutter"
+    ],
+    "numero": 163
+  },
+  {
+    "id": "extra-vid-17",
+    "tema": "Videojuegos",
+    "datos": [
+      "En **Shadow of the Colossus**, ¿cuántos colosos hay que derrotar?",
+      "16",
+      "10",
+      "12",
+      "20"
+    ],
+    "numero": 164
+  },
+  {
+    "id": "extra-vid-18",
+    "tema": "Videojuegos",
+    "datos": [
+      "En **Hollow Knight**, ¿cómo se llama el reino de los insectos?",
+      "Hallownest",
+      "Lordran",
+      "Hyrule",
+      "Boletaria"
+    ],
+    "numero": 165
+  },
+  {
+    "id": "extra-vid-19",
+    "tema": "Videojuegos",
+    "datos": [
+      "En **League of Legends**, ¿qué hay que destruir para ganar la partida?",
+      "El Nexo",
+      "El Barón Nashor",
+      "Un inhibidor",
+      "La primera torre"
+    ],
+    "numero": 166
+  },
+  {
+    "id": "extra-vid-20",
+    "tema": "Videojuegos",
+    "datos": [
+      "En **Overwatch**, ¿qué animal es Winston?",
+      "Un gorila",
+      "Un oso",
+      "Un orangután",
+      "Un chimpancé"
+    ],
+    "numero": 167
+  },
+  {
+    "id": "extra-vid-21",
+    "tema": "Videojuegos",
+    "datos": [
+      "En **Donkey Kong Country**, ¿qué le roban los Kremlings a Donkey Kong?",
+      "Sus plátanos",
+      "Su corbata",
+      "Sus barriles",
+      "Su casa"
+    ],
+    "numero": 168
+  },
+  {
+    "id": "extra-vid-22",
+    "tema": "Videojuegos",
+    "datos": [
+      "En **Los Sims**, ¿cómo se llama el idioma que hablan?",
+      "Simlish",
+      "Esperanto",
+      "Klingon",
+      "Dothraki"
+    ],
+    "numero": 169
+  },
+  {
+    "id": "extra-vid-23",
+    "tema": "Videojuegos",
+    "datos": [
+      "En **Fallout 3**, ¿qué se usa como dinero?",
+      "Chapas de botella",
+      "Dólares",
+      "Balas",
+      "Créditos"
+    ],
+    "numero": 170
+  },
+  {
+    "id": "extra-vid-24",
+    "tema": "Videojuegos",
+    "datos": [
+      "En **Silent Hill 2**, ¿de quién recibe James una carta que le lleva al pueblo?",
+      "De su mujer, Mary",
+      "De Maria",
+      "De Laura",
+      "De Angela"
+    ],
+    "numero": 171
+  },
+  {
+    "id": "extra-vid-25",
+    "tema": "Videojuegos",
+    "datos": [
+      "En **Stardew Valley**, ¿de quién heredas la granja?",
+      "De tu abuelo",
+      "De tu padre",
+      "De tu tía",
+      "De un vecino"
+    ],
+    "numero": 172
+  },
+  {
+    "id": "extra-vid-26",
+    "tema": "Videojuegos",
+    "datos": [
+      "En **Cuphead**, ¿cómo se llama el hermano del protagonista?",
+      "Mugman",
+      "King Dice",
+      "Elder Kettle",
+      "Hilda Berg"
+    ],
+    "numero": 173
+  },
+  {
+    "id": "extra-vid-27",
+    "tema": "Videojuegos",
+    "datos": [
+      "¿Qué videoconsola salió antes a la venta?",
+      "PlayStation",
+      "Nintendo 64",
+      "Dreamcast",
+      "GameCube"
+    ],
+    "numero": 174
+  },
+  {
+    "id": "extra-vid-28",
+    "tema": "Videojuegos",
+    "datos": [
+      "¿Qué estudio español creó **Blasphemous**?",
+      "The Game Kitchen",
+      "MercurySteam",
+      "Tequila Works",
+      "Novarama"
+    ],
+    "numero": 175
   }
 ]

@@ -21,6 +21,8 @@ export function configPorDefecto() {
     rondas: 6,                   // número de minijuegos por partida (0 = todos)
     finalDoble: false,           // ¿la última ronda vale el doble?
     desactivados: [],            // carpetas de minijuegos que NO entran en la partida
+    tematicasQuitadas: [],       // Quiz: temáticas que NO entran
+    votarTematica: false,        // Quiz: ¿la eligen los jugadores? (false = al azar)
   };
   // Guardamos los DESACTIVADOS (y no los activados) para que un minijuego
   // nuevo que añada alguien al grupo entre en la partida sin tener que marcarlo.
@@ -28,8 +30,9 @@ export function configPorDefecto() {
 
 // Comprueba un cambio de configuración que llega del móvil del jefe 👑.
 // Del móvil puede llegar cualquier cosa: solo se queda con lo que es válido.
-//   carpetas: las carpetas de los minijuegos que existen
-export function cambioValido(cambios, carpetas) {
+//   carpetas:  las carpetas de los minijuegos que existen
+//   tematicas: las temáticas del Quiz que existen
+export function cambioValido(cambios, carpetas, tematicas = []) {
   const limpio = {};
   if (!cambios || typeof cambios !== 'object') return limpio;
   if (['individual', 'equipos'].includes(cambios.modo)) limpio.modo = cambios.modo;
@@ -41,7 +44,21 @@ export function cambioValido(cambios, carpetas) {
   if (Array.isArray(cambios.desactivados)) {
     limpio.desactivados = [...new Set(cambios.desactivados.filter((c) => carpetas.includes(c)))];
   }
+  if (typeof cambios.votarTematica === 'boolean') limpio.votarTematica = cambios.votarTematica;
+  if (Array.isArray(cambios.tematicasQuitadas)) {
+    const quitadas = tematicas.filter((t) => cambios.tematicasQuitadas.includes(t));
+    if (quitadas.length < tematicas.length) limpio.tematicasQuitadas = quitadas; // siempre queda una
+  }
   return limpio;
+}
+
+// Las temáticas que hay (las dice el minijuego del Quiz en "tematicas") y las que entran.
+export function todasLasTematicas(minijuegos) {
+  return minijuegos.find(({ modulo }) => Array.isArray(modulo.tematicas))?.modulo.tematicas || [];
+}
+export function tematicasActivas(tematicas, config) {
+  const activas = tematicas.filter((t) => !config.tematicasQuitadas.includes(t));
+  return activas.length ? activas : tematicas;
 }
 
 export function cargarConfig() {
@@ -137,7 +154,8 @@ export function resumenConfig(config, numJugables, numJugadores, numActivados) {
 export function pintarConfigurador(raiz, { minijuegos, numJugadores, config, alCambiar }) {
   const cambiar = (cambios) => alCambiar({ ...config, ...cambios });
   // El cambio de pestaña no cambia las preferencias de la partida.
-  const juegos = raiz.dataset.vista === 'juegos';
+  const tematicas = todasLasTematicas(minijuegos);
+  const vista = raiz.dataset.vista === 'quiz' && !tematicas.length ? 'partida' : raiz.dataset.vista || 'partida';
   function navegar(vista) {
     raiz.dataset.vista = vista;
     pintarConfigurador(raiz, { minijuegos, numJugadores, config, alCambiar });
@@ -146,7 +164,8 @@ export function pintarConfigurador(raiz, { minijuegos, numJugadores, config, alC
   const menu = segmentos([
     { valor: 'partida', texto: '🎲 Partida' },
     { valor: 'juegos', texto: '🧩 Minijuegos' },
-  ], juegos ? 'juegos' : 'partida', vista => navegar(vista));
+    ...(tematicas.length ? [{ valor: 'quiz', texto: '❓ Quiz' }] : []),
+  ], vista, (nueva) => navegar(nueva));
   menu.classList.add('config-menu');
   raiz.append(menu);
 
@@ -189,7 +208,11 @@ export function pintarConfigurador(raiz, { minijuegos, numJugadores, config, alC
     casilla('⭐ La última ronda vale el doble', config.finalDoble, (finalDoble) => cambiar({ finalDoble })),
   ));
 
-  if (!juegos) {
+  if (vista === 'quiz') {
+    raiz.append(opcionesQuiz(tematicas, config, cambiar));
+    return;
+  }
+  if (vista !== 'juegos') {
     raiz.append(opciones);
     return;
   }
@@ -281,6 +304,35 @@ export function pintarConfigurador(raiz, { minijuegos, numJugadores, config, alC
   columnaJuegos.classList.add('config-columna-juegos');
   raiz.append(columnaJuegos);
   for (const fn of recolocar) fn(); // ya están en la página: ahora sí se puede mover el scroll
+}
+
+// Pestaña ❓ Quiz: qué temáticas entran y si las eligen los jugadores
+function opcionesQuiz(tematicas, config, cambiar) {
+  const activas = tematicasActivas(tematicas, config);
+  const fila = crear('div', 'segmentos config-tematicas');
+  for (const tema of tematicas) {
+    const activa = activas.includes(tema);
+    const boton = crear('button', 'segmento', (activa ? '✓ ' : '') + tema);
+    boton.classList.toggle('elegido', activa);
+    boton.setAttribute('aria-pressed', String(activa));
+    boton.disabled = activa && activas.length === 1; // siempre tiene que quedar una
+    boton.addEventListener('click', () => {
+      const nuevas = activa ? activas.filter((t) => t !== tema) : [...activas, tema];
+      cambiar({ tematicasQuitadas: tematicas.filter((t) => !nuevas.includes(t)) });
+    });
+    fila.append(boton);
+  }
+  const caja = crear('div', 'config-opciones');
+  caja.append(
+    bloque('Temáticas que entran', fila,
+      ...(activas.length === 1 ? [crear('small', 'config-limite', 'Tiene que quedar al menos una.')] : [])),
+    bloque('¿Quién la elige?',
+      casilla('🗳️ Los jugadores votan la temática', config.votarTematica, (votarTematica) => cambiar({ votarTematica })),
+      crear('small', 'config-limite', config.votarTematica
+        ? 'Antes de empezar, cada uno vota en su móvil.'
+        : 'Ahora: 🔀 al azar entre las marcadas.')),
+  );
+  return caja;
 }
 
 // ---------------- Piezas pequeñas para pintar ----------------

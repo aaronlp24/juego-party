@@ -2,7 +2,7 @@
 
 Al iniciar el juego con `npm start`, abre la tele en localhost y entra en **Configurar partida → Minijuegos → Quiz Party → Editar preguntas**. El panel se abre en una pestaña aparte en `/editor-quiz/`. Solo se permite editar desde el propio PC. También se puede iniciar de forma independiente con `node --use-system-ca editor-quiz/server.js` (Node 26) en http://127.0.0.1:39473/.
 
-El panel edita las preguntas clásicas de las cuatro temáticas. Escribe la respuesta correcta primero. El juego mezcla las opciones. Busca por número, por ejemplo #042, en cualquier tema. El número se conserva al editar.
+El panel edita las preguntas clásicas de las cinco temáticas. Escribe la respuesta correcta primero. El juego mezcla las opciones. Busca por número, por ejemplo #042, en cualquier tema. El número se conserva al editar.
 
 ## 🖼️ Imágenes automáticas (no hay que hacer nada)
 

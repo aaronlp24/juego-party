@@ -6,7 +6,9 @@
 //
 //  Opciones (las pone la tele):
 //    pantalla.config        { modo, numEquipos, formarEquipos, individualesEnEquipos,
-//                             rondas, finalDoble, desactivados }
+//                             rondas, finalDoble, desactivados,
+//                             tematicasQuitadas, votarTematica }   (estas dos, del Quiz)
+//    pantalla.tematicas     ['Películas', …]   las del Quiz (si no hay, no sale su pestaña)
 //    pantalla.opcionesRondas [3, 5, 6, 8, 10, 0]   (0 = todos)
 //    pantalla.minijuegos    [{ carpeta, nombre, icono, activo, motivo }]
 //    pantalla.puedeEmpezar  true/false
@@ -18,7 +20,7 @@
 
 export default function (contenedor, pantalla, enviar) {
   let estado = pantalla;
-  let pestana = 'partida'; // 'partida' | 'juegos'
+  let pestana = 'partida'; // 'partida' | 'juegos' | 'quiz'
 
   const caja = crear('div', 'mando-sala');
   const titulo = crear('h2', 'mando-titulo sala-titulo', '👑 Eres el jefe: configura y empieza');
@@ -46,12 +48,15 @@ export default function (contenedor, pantalla, enviar) {
     // Pestañas
     menu.replaceChildren(
       pestanaBoton('partida', '🎲 Partida'),
-      pestanaBoton('juegos', `🧩 Minijuegos ${activos}/${minijuegos.length}`),
+      pestanaBoton('juegos', `🧩 Juegos ${activos}/${minijuegos.length}`),
+      ...(estado.tematicas?.length ? [pestanaBoton('quiz', '❓ Quiz')] : []),
     );
 
     // Contenido (guardamos el scroll para dejarlo igual)
     const scroll = zona.scrollTop;
-    zona.replaceChildren(...(pestana === 'partida' ? opcionesPartida(config) : listaJuegos(config, minijuegos)));
+    zona.replaceChildren(...(pestana === 'partida' ? opcionesPartida(config)
+      : pestana === 'quiz' ? opcionesQuiz(config, estado.tematicas || [])
+      : listaJuegos(config, minijuegos)));
     zona.scrollTop = scroll;
 
     resumen.textContent = estado.resumen || '';
@@ -101,6 +106,21 @@ export default function (contenedor, pantalla, enviar) {
         (finalDoble) => cambiar({ finalDoble }))),
     );
     return bloques;
+  }
+
+  // Quiz: qué temáticas entran y si las votan los jugadores
+  function opcionesQuiz(config, tematicas) {
+    const quitadas = config.tematicasQuitadas || [];
+    const activas = tematicas.filter((t) => !quitadas.includes(t));
+    return [
+      bloque('Temáticas que entran', ...tematicas.map((tema) => casilla(tema, activas.includes(tema), (marcada) => {
+        const nuevas = marcada ? [...activas, tema] : activas.filter((t) => t !== tema);
+        if (nuevas.length) cambiar({ tematicasQuitadas: tematicas.filter((t) => !nuevas.includes(t)) });
+      })), ...(activas.length === 1 ? [crear('p', 'sala-nota', 'Tiene que quedar al menos una.')] : [])),
+      bloque('¿Quién la elige?',
+        casilla('🗳️ Los jugadores votan la temática', config.votarTematica, (votarTematica) => cambiar({ votarTematica })),
+        crear('p', 'sala-nota', config.votarTematica ? 'Antes de empezar, cada uno vota en su móvil.' : 'Ahora: 🔀 al azar entre las marcadas.')),
+    ];
   }
 
   function listaJuegos(config, minijuegos) {

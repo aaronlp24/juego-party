@@ -54,6 +54,7 @@ const normal = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-
 export function admiteImagen(ficha) {
   const texto = textoABuscar(ficha);
   if (ficha.imagen || ficha.icono || ficha.pista || !texto) return false;
+  if (ficha.tipo === 'Pixelada') return true;   // aquí la respuesta es justo lo que sale en la imagen
   return !ficha.datos.slice(1).some((respuesta) => normal(respuesta) === normal(texto));
 }
 
@@ -169,6 +170,8 @@ export function prepararImagenes(fichas, tema) {
   }
 }
 
+// Las pixeladas llevan "temaImagen": el tema si es una portada, o 'Libre' (vale cualquier
+// imagen) si es un personaje, un lugar, un objeto…
 // Devuelve la url de la imagen de una pregunta (o null). Nunca tarda más de ESPERA_MAXIMA.
 export async function imagenDe(ficha, tema) {
   if (!admiteImagen(ficha)) return null;

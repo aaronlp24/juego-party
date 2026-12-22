@@ -12,11 +12,11 @@
 }
 .sala-titulo { margin-bottom: 0; font-size: clamp(1.1rem, 5.2vmin, 1.5rem); }
 
-/* Pestañas Partida / Minijuegos */
+/* Pestañas Partida / Juegos / Quiz */
 .sala-pestanas {
   flex: none;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-auto-flow: column;
   gap: 4px;
   padding: 4px;
   border-radius: 18px;
@@ -72,6 +72,8 @@
 }
 .sala-segmento[aria-pressed="true"] { background: var(--azul); color: #fff; box-shadow: inset 0 -3px #1346ae; }
 .sala-segmento:active, .sala-pestana:active, .sala-casilla:active, .sala-juego-boton:active, .sala-boton-pequeno:active { transform: scale(.97); }
+
+.sala-nota { font-weight: 800; font-size: .85rem; color: #995000; }
 
 /* Casilla sí/no y la marca ✓ (también en los minijuegos) */
 .sala-casilla {

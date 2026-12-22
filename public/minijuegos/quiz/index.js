@@ -1,4 +1,4 @@
-import { clasica, crearMazo, progresivas } from './formatos.js';
+import { clasica, crearMazo } from './formatos.js';
 import { crearPista } from './pista.js';
 import { imagenDe, prepararImagenes } from './imagenes.js';
 import { estaSilenciado } from '../../tele/sonido.js';
@@ -6,6 +6,11 @@ import { preguntas } from './preguntas.js';
 
 const colores = ['#d33860', '#2865cd', '#a75808', '#087e72', '#6d3fc4']; // el 5.º solo en la votación de temas
 const letras = 'ABCDE';
+
+const PUNTOS = 20;                                    // por acierto en las preguntas normales
+const PUNTOS_ORDEN = [20, 17, 14, 12, 10, 8, 6, 5];   // pixelada: el 1.º que acierta, el 2.º, el 3.º…
+const SEGUNDOS_PIXELADA = 20;                         // lo que tarda la imagen en verse bien
+const MEDALLAS = ['🥇', '🥈', '🥉'];
 
 function mezclar(lista) {
   const copia = [...lista];
@@ -47,7 +52,8 @@ export async function cargarBanco() {
 export default {
   nombre: 'Quiz Party',
   autor: 'Aaron',
-  instrucciones: 'Vota un tema y responde 5 preguntas desde el móvil. ¡Hasta 20 puntos por acierto!',
+  tematicas: Object.keys(preguntas),   // salen en ⚙️ Configurar → ❓ Quiz
+  instrucciones: 'Responde 5 preguntas desde el móvil. 20 puntos por acierto, y en las pixeladas ¡gana más el más rápido!',
   jugadores: { min: 1, max: 8 },
   equipos: 'si',
   editor: { enlace: '/editor-quiz/', texto: '✏️ Editar preguntas' },
@@ -61,7 +67,8 @@ export default {
     this.numero = 0;
     this.ficha = null;
     this.pintar = null;
-    this.temas = Object.keys(preguntas);
+    // Las temáticas marcadas en ⚙️ Configurar
+    this.temas = ctx.tematicas?.length ? ctx.tematicas : this.tematicas;
 
     // Solo se inserta la estructura fija. Los textos se rellenan por separado.
     ctx.contenedor.innerHTML = `
@@ -99,6 +106,8 @@ export default {
           border:var(--borde); box-shadow:0 .9vh 0 var(--tinta)}
         .quiz .foto-pregunta {display:block; height:min(34vh,60vw); width:auto; max-width:min(80vw,70vh); object-fit:contain;
           border-radius:2vh; border:var(--borde); box-shadow:0 .9vh 0 var(--tinta), 0 2vh 4vh #0007}
+        /* La imagen pixelada es la protagonista: más grande */
+        .quiz .imagen-pixelada {width:auto; height:min(40vh,60vw); max-width:80vw; object-fit:contain; background:none}
         .quiz section:empty {display:none}
         /* El 5.º tema de la votación, centrado debajo */
         .quiz article:last-child:nth-child(odd) {grid-column:1 / -1; justify-self:center; width:calc(50% - 1vw)}
@@ -114,6 +123,7 @@ export default {
           .quiz footer {font-size:min(2.4vh,4.4vw)}
           .quiz canvas {width:min(80vw,40vh)}
           .quiz .foto-pregunta {height:min(30vh,70vw)}
+          .quiz .imagen-pixelada {width:auto; height:min(34vh,80vw)}
         }
       </style>
       <div class="quiz"><h2></h2><aside></aside><section></section><footer></footer></div>`;
@@ -131,12 +141,13 @@ export default {
       ctx.mandarPantalla('todos', { tipo: 'botones', titulo: 'Cine y anime · 5 fotos', opciones: ['Empezar'] });
       return;
     }
-    this.mostrar('¿Qué tema jugamos?', this.temas, 10);
+    // Los jugadores votan solo si está activado en ⚙️ Configurar. Si no, al azar.
+    if (ctx.votarTematica && this.temas.length > 1) this.mostrar('¿Qué tema jugamos?', this.temas, 10);
+    else this.elegirTema(mezclar(this.temas)[0]);
   },
 
   mostrar(titulo, opciones, segundos) {
     this.respuestas = new Map();
-    this.premios = new Map();
     this.totalOpciones = opciones.length;
     this.abierta = true;
     const votacion = this.numero === 0;
@@ -170,16 +181,18 @@ export default {
     });
   },
 
-  valor() {
-    if (!progresivas.includes(this.ficha?.tipo)) return 20;
-    const restante = this.reloj.restante();
-    return restante > 10 ? 20 : restante > 5 ? 15 : 10;
+  actualizarContador() {
+    const premio = this.ficha?.tipo === 'Pixelada' ? '⚡ ¡El más rápido gana más!' : '+' + PUNTOS + ' puntos';
+    this.estado.textContent = `${this.numero ? 'Respuestas' : 'Votos'} · ${this.respuestas.size} de ${this.jugadoresActivos.length}` +
+      (this.numero ? '   •   ' + premio : '');
   },
 
-  actualizarContador() {
-    this.valorVisible = this.valor();
-    this.estado.textContent = `${this.numero ? 'Respuestas' : 'Votos'} · ${this.respuestas.size} de ${this.jugadoresActivos.length}` +
-      (this.numero ? '   •   +' + this.valorVisible + ' puntos' : '');
+  // Puntos de cada jugador que ha acertado: { id: puntos }, en el orden en que han respondido.
+  // En las pixeladas cuenta la rapidez: solo se mira el orden entre los que aciertan.
+  repartirPuntos() {
+    const acertantes = [...this.respuestas].filter(([, i]) => i === this.correcta).map(([id]) => id);
+    const porOrden = this.ficha.tipo === 'Pixelada';
+    return new Map(acertantes.map((id, puesto) => [id, porOrden ? PUNTOS_ORDEN[puesto] ?? PUNTOS_ORDEN.at(-1) : PUNTOS]));
   },
 
   alRecibirInput(id, datos) {
@@ -195,10 +208,26 @@ export default {
     const i = datos.indice;
     if (!Number.isInteger(i) || i < 0 || i >= this.totalOpciones) return;
     this.respuestas.set(id, i);
-    this.premios.set(id, this.valor());
     this.actualizarContador();
     this.ctx.mandarPantalla(id, { tipo: 'espera', emoji: '✅', texto: this.numero ? 'Respuesta ' + letras[i] : this.temas[i] });
     if (this.respuestas.size === this.jugadoresActivos.length) this.cerrar();
+  },
+
+  // Ya sabemos el tema: se prepara el mazo, se enseña un momento y empieza la primera pregunta.
+  elegirTema(tema) {
+    this.tema = tema;
+    this.abierta = false;
+    this.mazo = crearMazo(this.banco[tema], tema, mezclar, !estaSilenciado() && !!window.Howl);
+    // Mientras sale el tema, buscamos ya las imágenes de las 5 preguntas
+    prepararImagenes(this.mazo.filter(f => !f.temaImagen), tema);
+    for (const f of this.mazo) if (f.temaImagen) prepararImagenes([f], f.temaImagen);
+    this.panel.querySelector('section').replaceChildren();
+    this.estado = this.panel.querySelector('footer');
+    this.estado.textContent = '';
+    this.panel.querySelector('h2').textContent = '¡Toca ' + tema + '!';
+    this.ctx.mensaje('Quiz Party');
+    this.ctx.mandarPantalla('todos', { tipo: 'espera', emoji: '❓', texto: '¡Toca ' + tema + '!' });
+    this.ctx.esperar(2300, () => this.siguiente());
   },
 
   cerrar() {
@@ -208,16 +237,9 @@ export default {
       // Si hay empate (incluso sin votos), sorteamos entre los más votados.
       const votos = this.temas.map(() => 0);
       for (const i of this.respuestas.values()) votos[i]++;
-      this.tema = mezclar(this.temas.filter((_, i) => votos[i] === Math.max(...votos)))[0];
-      this.mazo = crearMazo(this.banco[this.tema], this.tema, mezclar, !estaSilenciado() && !!window.Howl);
-      // Mientras sale el tema elegido, buscamos ya las imágenes de las 5 preguntas
-      prepararImagenes(this.mazo, this.tema);
-      this.estado.textContent = '¡Jugamos a ' + this.tema + '!';
-      this.ctx.mandarPantalla('todos', { tipo: 'espera', texto: this.tema });
-      this.ctx.esperar(1800, () => this.siguiente());
+      this.elegirTema(mezclar(this.temas.filter((_, i) => votos[i] === Math.max(...votos)))[0]);
       return;
     }
-
     this.pintar?.(1);
     if (this.ficha.tipo === 'Memoria') this.panel.querySelector('aside').textContent = this.ficha.pista;
     const tarjetas = this.panel.querySelectorAll('article');
@@ -225,19 +247,26 @@ export default {
       if (i === this.correcta) tarjeta.classList.add('correcta');
       else tarjeta.style.opacity = '0.32';
     });
-    let aciertos = 0;
+    const premios = this.repartirPuntos();
+    const aciertos = premios.size;
+    const puestos = [...premios.keys()];
+    const pixelada = this.ficha.tipo === 'Pixelada';
     for (const { id } of this.jugadoresActivos) {
-      const acierto = this.respuestas.get(id) === this.correcta;
-      if (acierto) {
-        this.marcador[id] += this.premios.get(id);
-        aciertos++;
-      }
+      const premio = premios.get(id);
+      if (premio) this.marcador[id] += premio;
+      const puesto = pixelada ? ` ${puestos.indexOf(id) + 1}.º en acertar` : '';
       this.ctx.mandarPantalla(id, {
-        tipo: 'espera', emoji: acierto ? '🎉' : '💡',
-        texto: acierto ? '¡Bien! +' + this.premios.get(id) : 'Correcta: ' + this.solucion,
+        tipo: 'espera', emoji: premio ? (pixelada && MEDALLAS[puestos.indexOf(id)]) || '🎉' : '💡',
+        texto: premio ? '¡Bien!' + puesto + ' +' + premio : 'Correcta: ' + this.solucion,
       });
     }
-    this.estado.textContent = `Correcta · ${letras[this.correcta]} · ${aciertos} de ${this.jugadoresActivos.length} aciertos`;
+    if (pixelada && aciertos) {
+      // Los tres más rápidos, con sus puntos (textContent: los nombres los escriben los jugadores)
+      const nombre = (id) => this.jugadoresActivos.find(j => j.id === id).nombre;
+      this.estado.textContent = puestos.slice(0, 3).map((id, i) => `${MEDALLAS[i]} ${nombre(id)} +${premios.get(id)}`).join('   ');
+    } else {
+      this.estado.textContent = `Correcta · ${letras[this.correcta]} · ${aciertos} de ${this.jugadoresActivos.length} aciertos`;
+    }
     if (aciertos) this.ctx.sonido('puntos');
     this.ctx.esperar(3200, () => {
       if (this.numero === 5) this.fin = true;
@@ -248,7 +277,7 @@ export default {
   async siguiente() {
     this.numero++;
     this.ficha = this.mazo.pop();
-    const ficha = this.ficha;
+    let ficha = this.ficha;
     const pista = this.panel.querySelector('aside');
     pista.replaceChildren();
     this.panel.querySelector('section').replaceChildren();
@@ -256,14 +285,17 @@ export default {
     this.panel.querySelector('h2').textContent = '';
     // Imagen automática del título entre ** (ver imagenes.js). Si no hay, sale sin imagen.
     if (!ficha.imagen) {
-      const url = await imagenDe(ficha, ficha.tema || this.tema);
+      const url = await imagenDe(ficha, ficha.temaImagen || ficha.tema || this.tema);
       if (!this.panel || this.ficha !== ficha) return;   // el minijuego ha acabado mientras buscábamos
       if (url) Object.assign(ficha, { imagen: url, imagenAuto: true });
     }
-    this.pintar = crearPista(pista, ficha, mezclar, (ok = true) => {
+    // Sin imagen no hay nada que adivinar: sale la pregunta de reserva
+    if (ficha.tipo === 'Pixelada' && !ficha.imagen) ficha = this.ficha = ficha.reserva;
+    this.pintar = crearPista(pista, ficha, (ok = true) => {
       if (!ok) {
         // Si falla una imagen automática, la pregunta sigue igual (sin imagen)
-        if (!ficha.imagenAuto && (ficha.tipo !== 'Clásica' || ficha.id === 'foto-torre')) this.ficha = clasica(preguntas[ficha.tema || this.tema][1]);
+        if (ficha.tipo === 'Pixelada') { this.ficha = ficha.reserva; this.pintar = null; }
+        else if (!ficha.imagenAuto && (ficha.tipo !== 'Clásica' || ficha.id === 'foto-torre')) this.ficha = clasica(preguntas[ficha.tema || this.tema][1]);
         pista.replaceChildren();
       }
       if (ficha.tipo === 'Memoria') {
@@ -285,7 +317,8 @@ export default {
     this.solucion = opciones[0];
     const mezcla = mezclar(opciones);
     this.correcta = mezcla.indexOf(this.solucion);
-    this.mostrar(titulo, mezcla, opciones.length === 2 ? 8 : 15);
+    const segundos = this.ficha.tipo === 'Pixelada' ? SEGUNDOS_PIXELADA : opciones.length === 2 ? 8 : 15;
+    this.mostrar(titulo, mezcla, segundos);
     const ficha = this.ficha;
     if (ficha.tipo === 'Audio') {
       for (const inicio of [500, 5500, 10500]) {
@@ -301,9 +334,8 @@ export default {
   },
 
   actualizar() {
-    if (!this.abierta || !progresivas.includes(this.ficha?.tipo)) return;
-    this.pintar(1 - this.reloj.restante() / 15);
-    if (this.valorVisible !== this.valor()) this.actualizarContador();
+    // La imagen pixelada se va aclarando mientras corre el tiempo
+    if (this.abierta && this.ficha?.tipo === 'Pixelada') this.pintar(1 - this.reloj.restante() / SEGUNDOS_PIXELADA);
   },
   haTerminado() { return this.fin; },
   puntos() { return this.marcador; },
