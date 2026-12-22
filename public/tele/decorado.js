@@ -1,7 +1,7 @@
 // =============================================================
 //  TELE — decorado.js
 //  Crea las piezas del fondo con movimiento de los menús: nubes,
-//  destellos, confeti, mariposas y la ranita. Cómo se mueven está en
+//  destellos, confeti y mariposas. Cómo se mueven está en
 //  estilos/decorado.css; aquí solo se decide cuántas hay y dónde.
 //
 //  ¿Quieres más o menos? Cambia los números de aquí abajo.
@@ -52,5 +52,4 @@ export function montarDecorado(caja) {
   pieza('deco-prado');
   pieza('deco-mariposa', { x: '4%', dura: '13s', retraso: '-3s' });
   pieza('deco-mariposa azul', { x: '88%', dura: '17s', retraso: '-9s' });
-  pieza('deco-rana');
 }

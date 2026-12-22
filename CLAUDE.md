@@ -52,7 +52,7 @@ public/
   tele/equipos.js              ← equipos (modo por equipos)
   tele/sonido.js               ← sonido (Howler): sonar(), musica(), silenciar
   tele/efectos.js              ← confeti y números animados (GSAP)
-  tele/decorado.js             ← fondo con movimiento de los menús (nubes, confeti, ranita…)
+  tele/decorado.js             ← fondo con movimiento de los menús (nubes, confeti, mariposas…)
   sonidos/                     ← sonidos comunes del juego
   avatares/                    ← imágenes de los avatares de los jugadores
   movil.html                   ← mando del móvil (se abre en /)
