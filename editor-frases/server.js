@@ -14,6 +14,7 @@ import { juntarFrases } from '../public/comun/frases-guardadas.js';
 const JUEGOS = {
   'yo-nunca': { nombre: '🙊 Yo nunca', antes: 'Yo nunca he…', archivo: 'frases.js', lista: 'FRASES' },
   'quien-es-mas-probable': { nombre: '👉 ¿Quién es más probable…?', antes: '¿Quién es más probable que…', archivo: 'preguntas.js', lista: 'PREGUNTAS' },
+  'dibuja-adivina': { nombre: '🎨 Dibuja y adivina', antes: 'Dibuja:', archivo: 'palabras.js', lista: 'PALABRAS' },
   'ruleta-retos': { nombre: '🎡 Ruleta de retos', antes: 'Reto:', archivo: 'retos.js', lista: 'RETOS' },
 };
 const MAX_LETRAS = 120;
