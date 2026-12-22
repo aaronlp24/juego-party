@@ -146,6 +146,7 @@ Un partido en **3D** con un balón más grande que los jugadores. El campo tiene
 - **Cómo se juega:** con el **joystick** corres y con **"⚽ ¡Chuta!"** pegas al balón. Si no hay balón cerca, das un empujón que **tumba a los rivales** un momento.
 - **Equipos:** en modo individual, la tele hace dos equipos al azar solo para este juego. Si un equipo tiene menos gente, sus jugadores corren un poco más.
 - **Sorpresas:** tres veces por partido pasa algo durante 10 segundos: 🧊 campo helado, ⚽⚽ dos balones, 🤏 balón enano o 🎈 balón globo.
+- **Sitios:** cada partido sale uno al azar: ☀️ estadio, 🌙 estadio de noche, 🏖️ playa o 🛋️ salón (sois juguetes en una alfombra). Nunca el mismo dos veces seguidas.
 - **Beber 🍺:** en cada gol, bebe el equipo que lo recibe.
 - **Puntos:** el equipo que gana se lleva 100 y el que pierde, 30. Si hay empate, 50 cada uno. En individual, quien marca suma 10 más por gol.
 - **Se acaba:** a los 90 segundos (el tiempo se para en los goles) o cuando un equipo mete 5. Si hay empate, **gol de oro**: quien marque gana, con 30 segundos como mucho.

@@ -9,6 +9,7 @@
 //    - Gana quien meta más goles en 90 segundos (o quien llegue a 5).
 //      Si hay empate, gol de oro.
 //    - De vez en cuando hay una SORPRESA durante 10 segundos.
+//    - Cada partido es en un SITIO al azar: estadio, noche, playa o salón.
 //
 //  EQUIPOS:
 //    - En modo equipos juega con los de la partida (tienen que ser 2).
@@ -19,13 +20,14 @@
 //    - Rapier (físicas) manda. En cada fotograma copiamos la posición de
 //      cada cuerpo a su muñeco de Three.js.
 //    - fase: 'saque' → 'jugando' → 'gol' → 'saque' → … → 'final'
-//    - El campo (lo que se ve) está en campo.js.
+//    - El campo (lo que se ve) está en campo.js y los sitios, en sitios.js.
 // =============================================================
 
 import * as THREE from 'three';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import RAPIER from '@dimforge/rapier3d-compat';
-import { CAMPO, crearCampo, pintarBalon } from './campo.js';
+import { CAMPO, crearCampo, pintarBalon, pintarBalonPlaya } from './campo.js';
+import { SITIOS } from './sitios.js';
 
 // ----------------- Ajustes (cambiad estos números) -----------------
 const SEGUNDOS = 90;
@@ -38,6 +40,7 @@ const RADIO_JUGADOR = 0.62;
 const MEDIO_ALTO = 0.35;        // mitad de la parte recta del muñeco (es una cápsula)
 const ALTURA_JUGADOR = RADIO_JUGADOR + MEDIO_ALTO;
 
+const TAMANO_MUNECO = 1.22;     // solo el dibujo: las físicas no cambian
 const VELOCIDAD = 7.5;          // corriendo
 const ACELERACION = 45;         // cuánto se tarda en coger velocidad o frenar
 const ACELERACION_HIELO = 7;    // en la sorpresa del hielo casi no se controla
@@ -89,9 +92,13 @@ let temblor = 0;       // la cámara tiembla un poco con los goles
 
 let mundo = null;
 let escena = null, camara = null, renderer = null, rendererNombres = null;
-let caja = null, aviso = null, cartel = null, cesped = null;
+let caja = null, aviso = null, cartel = null;
+let campo = null;      // lo que devuelve crearCampo (el sitio donde se juega)
+let sitio = null;      // cuál es: una clave de SITIOS (sitios.js). Se recuerda para no repetir
+let celebra = null;    // equipo que está celebrando un gol o la victoria
+let tiempo = 0;        // segundos desde el principio, para las animaciones
 let posicionCamara = null;
-let texturaBalon = null;
+let texturasBalon = {}; // { futbol, playa }
 let paraLiberar = [];
 const guardar = (cosa) => { paraLiberar.push(cosa); return cosa; };
 
@@ -120,6 +127,8 @@ export default {
     porSalir = mezclar(Object.keys(SORPRESAS)).slice(0, MOMENTOS_SORPRESA.length);
     acumulado = 0;
     temblor = 0;
+    tiempo = 0;
+    celebra = null;
     paraLiberar = [];
     fase = 'saque';
 
@@ -182,10 +191,12 @@ export default {
     window.removeEventListener('resize', redimensionar);
     for (const cosa of paraLiberar) cosa.dispose();
     paraLiberar = [];
+    campo?.quitar();
     renderer?.dispose();
     caja?.remove();
     mundo?.free();
-    renderer = rendererNombres = caja = aviso = cartel = escena = camara = mundo = cesped = texturaBalon = null;
+    renderer = rendererNombres = caja = aviso = cartel = escena = camara = mundo = campo = null;
+    texturasBalon = {};
     munecos = new Map();
     balones = [];
     ctx = null;
@@ -229,6 +240,7 @@ const rivalDe = (equipo) => equipos.find((e) => e !== equipo);
 // Coloca a todos en su campo y, tras una pausa, empieza a correr el tiempo
 function sacar(pausa) {
   fase = 'saque';
+  celebra = null;
   quitarSorpresa();
   for (const equipo of equipos) {
     equipo.ids.forEach((id, i) => {
@@ -271,6 +283,7 @@ function gol(balon, equipo) {
   restante = Math.max(1, reloj.restante());
   reloj.parar();
   equipo.goles++;
+  celebra = equipo;
   temblor = 0.5;
 
   // ¿Quién ha sido? El último del equipo que marca, si lo ha tocado hace poco
@@ -299,6 +312,7 @@ function gol(balon, equipo) {
 function acabar(equipo) {
   fase = 'final';
   ganador = equipo;
+  celebra = equipo;
   reloj?.parar();
   quitarSorpresa();
   pintarMarcador();
@@ -324,7 +338,7 @@ function mirarSorpresas() {
   avisar(SORPRESAS[tipo], 1700);
   cartel.textContent = SORPRESAS[tipo];
   ctx.sonido('go', { velocidad: 1.4 });
-  if (tipo === 'hielo') cesped.helar(true);
+  if (tipo === 'hielo') campo.helar(true);
   if (tipo === 'mini') cambiarRadio(balones[0], RADIO_BALON * 0.45);
   if (tipo === 'globo') balones[0].cuerpo.setGravityScale(0.18, true);
   if (tipo === 'dos') {
@@ -337,7 +351,7 @@ function quitarSorpresa() {
   if (!sorpresa) return;
   sorpresa = null;
   if (fase !== 'gol') cartel.textContent = '';
-  cesped.helar(false);
+  campo.helar(false);
   while (balones.length > 1) quitarBalon(balones[1]);
   cambiarRadio(balones[0], RADIO_BALON);
   balones[0].cuerpo.setGravityScale(1, true);
@@ -491,7 +505,7 @@ function crearBalon() {
     .setCollisionGroups(grupos(BALON, PARED | JUGADOR | BALON)), cuerpo);
   const malla = new THREE.Mesh(
     guardar(new THREE.SphereGeometry(1, 40, 28)),
-    guardar(new THREE.MeshStandardMaterial({ map: texturaBalon, roughness: 0.5 })));
+    guardar(new THREE.MeshStandardMaterial({ map: texturasBalon[SITIOS[sitio].balon], roughness: 0.5 })));
   malla.castShadow = true;
   malla.add(contorno(malla.geometry, 1.045));
   escena.add(malla);
@@ -571,7 +585,7 @@ function crearEscena() {
   // Solo estructura fija; los textos se ponen con textContent
   caja.innerHTML = `
     <style>
-      .fg-caja {position:absolute; inset:0; overflow:hidden; background:linear-gradient(#3fb0ff,#bdeaff)}
+      .fg-caja {position:absolute; inset:0; overflow:hidden}
       .fg-caja > canvas {display:block}
       .fg-nombres {position:absolute !important; inset:0; pointer-events:none}
       .fg-nombre {padding:.1vh .9vh; font:900 min(2.1vh,2.6vw) Nunito,sans-serif; color:#fff; white-space:nowrap;
@@ -600,20 +614,15 @@ function crearEscena() {
   aviso.before(renderer.domElement, rendererNombres.domElement);
 
   escena = new THREE.Scene();
-  escena.add(new THREE.HemisphereLight('#ffffff', '#9ad6a4', 2));
-  const sol = new THREE.DirectionalLight('#fff4d6', 2.4);
-  sol.position.set(-9, 24, 10);
-  sol.castShadow = true;
-  sol.shadow.mapSize.set(2048, 2048);
-  sol.shadow.bias = -0.0005;
-  sol.shadow.normalBias = 0.04;
-  Object.assign(sol.shadow.camera, { left: -22, right: 22, top: 17, bottom: -17, near: 1, far: 60 });
-  guardar(sol);
-  escena.add(sol);
-
-  cesped = crearCampo(escena, equipos.map((e) => e.color), guardar);
-  texturaBalon = guardar(new THREE.CanvasTexture(pintarBalon()));
-  texturaBalon.colorSpace = THREE.SRGBColorSpace;
+  for (const [nombre, canvas] of [['futbol', pintarBalon()], ['playa', pintarBalonPlaya()]]) {
+    texturasBalon[nombre] = guardar(new THREE.CanvasTexture(canvas));
+    texturasBalon[nombre].colorSpace = THREE.SRGBColorSpace;
+  }
+  // Un sitio al azar (estadio, noche, playa o salón), que no sea el del último partido
+  const otros = Object.keys(SITIOS).filter((nombre) => nombre !== sitio);
+  sitio = otros[Math.floor(Math.random() * otros.length)];
+  caja.style.background = SITIOS[sitio].cielo;
+  campo = crearCampo(escena, equipos.map((e) => e.color), sitio);
   camara = new THREE.PerspectiveCamera(34, 1, 1, 300);
   redimensionar();
 }
@@ -634,14 +643,41 @@ function crearMuneco(jugador, equipo) {
 
   const grupo = new THREE.Group(); // se mueve; no gira
   const figura = new THREE.Group(); // gira hacia donde corre y se cae al suelo
+  figura.scale.setScalar(TAMANO_MUNECO);
   grupo.add(figura);
 
-  const color = guardar(new THREE.MeshStandardMaterial({ color: equipo.color, roughness: 0.7 }));
-  const tronco = new THREE.Mesh(guardar(new THREE.CapsuleGeometry(0.52, 0.35, 6, 18)), color);
+  // Cuerpo con la camiseta del equipo y su número
+  const camiseta = guardar(new THREE.CanvasTexture(pintarCamiseta(equipo.color, munecos.size + 1)));
+  camiseta.colorSpace = THREE.SRGBColorSpace;
+  camiseta.wrapS = THREE.RepeatWrapping;
+  camiseta.offset.x = 0.25; // para que los números queden en el pecho y en la espalda
+  const tronco = new THREE.Mesh(
+    guardar(new THREE.CapsuleGeometry(0.52, 0.35, 6, 24)),
+    guardar(new THREE.MeshStandardMaterial({ map: camiseta, roughness: 0.7 })));
   tronco.position.y = -0.12;
   tronco.castShadow = true;
   tronco.add(contorno(tronco.geometry, 1.09));
   figura.add(tronco);
+
+  // Brazos: cada uno cuelga de un punto en el hombro, que es el que gira
+  const geoBrazo = guardar(new THREE.CapsuleGeometry(0.15, 0.34, 4, 10));
+  const matBrazo = guardar(new THREE.MeshStandardMaterial({ color: equipo.color, roughness: 0.7 }));
+  const geoMano = guardar(new THREE.SphereGeometry(0.19, 12, 8));
+  const matMano = guardar(new THREE.MeshStandardMaterial({ color: '#ffe0bd', roughness: 0.7 }));
+  const brazos = [-1, 1].map((lado) => {
+    const hombro = new THREE.Group();
+    hombro.position.set(0, 0.16, lado * 0.55);
+    hombro.rotation.order = 'ZXY';
+    const brazo = new THREE.Mesh(geoBrazo, matBrazo);
+    brazo.position.y = -0.24;
+    brazo.castShadow = true;
+    brazo.add(contorno(geoBrazo, 1.25));
+    const mano = new THREE.Mesh(geoMano, matMano);
+    mano.position.y = -0.55;
+    hombro.add(brazo, mano);
+    figura.add(hombro);
+    return hombro;
+  });
 
   const geoPie = guardar(new THREE.SphereGeometry(0.24, 12, 8));
   const matPie = guardar(new THREE.MeshStandardMaterial({ color: '#152f59' }));
@@ -657,7 +693,7 @@ function crearMuneco(jugador, equipo) {
   // La cabeza es una chapa redonda con el avatar que siempre mira a la cámara
   const cabeza = new THREE.Sprite(guardar(new THREE.SpriteMaterial({ map: chapa(jugador.avatar, equipo.color) })));
   cabeza.scale.setScalar(1.55);
-  cabeza.position.y = 1.05;
+  cabeza.position.y = 1.42;
   figura.add(cabeza);
 
   const etiqueta = document.createElement('div');
@@ -665,15 +701,32 @@ function crearMuneco(jugador, equipo) {
   etiqueta.textContent = jugador.nombre; // textContent: nunca innerHTML con nombres
   etiqueta.style.background = equipo.color;
   const nombre = new CSS2DObject(etiqueta);
-  nombre.position.y = 2.7;
+  nombre.position.y = 3.35;
   grupo.add(nombre);
 
   escena.add(grupo);
   munecos.set(jugador.id, {
-    jugador, equipo, cuerpo, grupo, figura, pies, etiqueta,
+    jugador, equipo, cuerpo, grupo, figura, pies, brazos, etiqueta,
     frente: { x: -equipo.lado, z: 0 }, descanso: 0, empujon: 0, aturdido: 0, golpeados: new Set(), carrera: 0,
   });
   mandos[jugador.id] = { x: 0, y: 0 };
+}
+
+// Camiseta: color del equipo, número por delante y por detrás, y pantalón blanco
+function pintarCamiseta(color, numero) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 256;
+  const g = canvas.getContext('2d');
+  g.fillStyle = color;
+  g.fillRect(0, 0, 512, 256);
+  g.fillStyle = '#ffffff';
+  g.fillRect(0, 176, 512, 80);
+  g.font = '110px "Lilita One", sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  for (const x of [128, 384]) g.fillText(numero, x, 118);
+  return canvas;
 }
 
 function chapa(avatar, color) {
@@ -706,25 +759,35 @@ function chapa(avatar, color) {
 }
 
 function dibujar(dt) {
+  tiempo += dt;
+  campo.animar(tiempo, fase === 'gol' || (fase === 'final' && !!ganador));
   for (const m of munecos.values()) {
     const p = m.cuerpo.translation();
     const v = m.cuerpo.linvel();
     m.grupo.position.set(p.x, p.y, p.z);
-    // Girar poco a poco hacia donde mira (por el camino más corto)
-    const angulo = Math.atan2(-m.frente.z, m.frente.x);
+    const contento = celebra === m.equipo && m.aturdido === 0;
+    const triste = celebra && celebra !== m.equipo;
+    // Girar poco a poco hacia donde mira (por el camino más corto). Si celebra, mira a la cámara.
+    const angulo = contento ? (girado ? 0 : -Math.PI / 2) : Math.atan2(-m.frente.z, m.frente.x);
     const falta = Math.atan2(Math.sin(angulo - m.figura.rotation.y), Math.cos(angulo - m.figura.rotation.y));
     m.figura.rotation.y += falta * Math.min(1, dt * 14);
-    // Tumbado si está aturdido; inclinado si va empujando
-    const caida = m.aturdido > 0.2 ? 1.35 : m.empujon > 0 ? -0.45 : 0;
+    // Tumbado si está aturdido; inclinado si va empujando; cabizbajo si le han marcado
+    const caida = m.aturdido > 0.2 ? 1.35 : m.empujon > 0 ? -0.45 : triste ? -0.3 : 0;
     m.figura.rotation.z += (caida - m.figura.rotation.z) * Math.min(1, dt * 14);
-    m.figura.position.y = -0.35 * Math.max(0, m.figura.rotation.z);
-    // Los pies se mueven más rápido cuanto más corre
+    const salto = contento ? Math.abs(Math.sin(tiempo * 8 + m.jugador.indiceColor)) * 0.9 : 0;
+    m.figura.position.y = ALTURA_JUGADOR * (TAMANO_MUNECO - 1) + salto - 0.35 * Math.max(0, m.figura.rotation.z);
+    // Piernas y brazos se mueven más rápido cuanto más corre
     const rapidez = Math.hypot(v.x, v.z);
     m.carrera += rapidez * dt * 2.4;
     m.pies.forEach((pie, i) => {
       const paso = Math.sin(m.carrera + i * Math.PI) * Math.min(1, rapidez / 4);
       pie.position.x = paso * 0.42;
       pie.position.y = -ALTURA_JUGADOR + 0.2 + Math.max(0, paso) * 0.16;
+      // Brazos: arriba si celebra; hacia delante si empuja; si no, al revés que las piernas
+      const brazo = contento ? 2.8 + Math.sin(tiempo * 16 + i) * 0.25 : m.empujon > 0 ? 1.5 : -paso * 0.9;
+      m.brazos[i].rotation.z += (brazo - m.brazos[i].rotation.z) * Math.min(1, dt * 16);
+      // Un poco abiertos; al celebrar, en forma de V
+      m.brazos[i].rotation.x = (i ? -1 : 1) * (contento ? -0.75 : 0.45);
     });
   }
   for (const balon of balones) {

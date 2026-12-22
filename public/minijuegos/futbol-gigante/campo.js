@@ -1,13 +1,13 @@
 // =============================================================
 //  FÚTBOL GIGANTE · CAMPO
 //  Aquí está todo lo que SE VE del campo y no cambia durante el partido:
-//  césped, vallas, porterías, grada y el dibujo del balón.
-//  (Las reglas y las físicas están en index.js)
+//  suelo, vallas, porterías, luces y el dibujo de los balones.
+//  Los colores y el decorado de cada sitio (estadio, playa…) están en sitios.js.
+//  Las reglas y las físicas están en index.js.
 // =============================================================
 
 import * as THREE from 'three';
-
-const TINTA = '#152f59'; // el azul oscuro de los bordes del juego
+import { SITIOS } from './sitios.js';
 
 // Medidas del campo (las usan también las físicas de index.js)
 export const CAMPO = {
@@ -19,44 +19,67 @@ export const CAMPO = {
   fondoPorteria: 3.6, // cuánto se mete hacia atrás
 };
 
-// Dibuja el campo dentro de "escena".
+// Dibuja el campo de un sitio ("dia", "playa"… de sitios.js) dentro de "escena".
 //   colores: [color del equipo de la izquierda, color del de la derecha]
-//   guardar: función a la que se le pasa cada geometría, material o textura
-//            para liberarlos al acabar
-// Devuelve { helar(sí o no) } para cambiar el césped por hielo.
-export function crearCampo(escena, colores, guardar) {
+// Devuelve:
+//   helar(sí o no)      cambia el suelo por hielo
+//   animar(t, fiesta)   mueve el decorado (fiesta = acaban de marcar)
+//   quitar()            lo borra todo y libera la memoria
+export function crearCampo(escenaEntera, colores, nombreSitio) {
+  const sitio = SITIOS[nombreSitio];
+  const paraLiberar = [];
+  const guardar = (cosa) => { paraLiberar.push(cosa); return cosa; };
+  const escena = new THREE.Group(); // todo lo del sitio va aquí dentro, para poder quitarlo de golpe
+  escenaEntera.add(escena);
+
   const malla = (geometria, material) => new THREE.Mesh(guardar(geometria), material);
-  const material = (color) => guardar(new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.85 }));
+  const materiales = new Map(); // un material por color, para no repetirlos
+  const material = (color) => {
+    if (!materiales.has(color)) {
+      materiales.set(color, guardar(new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.85 })));
+    }
+    return materiales.get(color);
+  };
   const { largo, ancho, esquina, porteria, altoPorteria, fondoPorteria } = CAMPO;
 
-  // --- Césped con sus líneas (pintadas en un canvas) ---
-  const [hierba, hielo] = [['#5fce6b', '#4fbf5f'], ['#d5f3ff', '#b9e6fb']].map((rayas) => {
-    const textura = guardar(new THREE.CanvasTexture(pintarCesped(rayas)));
+  // --- Luces ---
+  const { luz } = sitio;
+  escena.add(new THREE.HemisphereLight(luz.arriba, luz.abajo, luz.ambiente));
+  const sol = guardar(new THREE.DirectionalLight(luz.sol, luz.fuerza));
+  sol.position.set(-9, 24, 10);
+  sol.castShadow = true;
+  sol.shadow.mapSize.set(2048, 2048);
+  sol.shadow.bias = -0.0005;
+  sol.shadow.normalBias = 0.04;
+  Object.assign(sol.shadow.camera, { left: -25, right: 25, top: 19, bottom: -19, near: 1, far: 60 });
+  escena.add(sol);
+
+  // --- Suelo del campo con sus líneas (pintadas en un canvas) ---
+  const [normal, hielo] = [[sitio.cesped, sitio.lineas], [['#d5f3ff', '#b9e6fb'], '#4aa8dd']].map(([rayas, lineas]) => {
+    const textura = guardar(new THREE.CanvasTexture(pintarCesped(rayas, lineas)));
     textura.colorSpace = THREE.SRGBColorSpace;
     textura.anisotropy = 8;
     return textura;
   });
-  const cesped = guardar(new THREE.MeshStandardMaterial({ map: hierba, roughness: 0.95, alphaTest: 0.5 }));
+  const cesped = guardar(new THREE.MeshStandardMaterial({ map: normal, roughness: 0.95, alphaTest: 0.5 }));
   const suelo = malla(new THREE.PlaneGeometry(largo, ancho), cesped);
   suelo.rotation.x = -Math.PI / 2;
   suelo.receiveShadow = true;
   escena.add(suelo);
 
-  // Terreno de alrededor (debajo de la grada)
-  const alrededor = malla(new THREE.BoxGeometry(largo + 26, 1, ancho + 26), material('#3f9c5a'));
+  // Terreno de alrededor
+  const alrededor = malla(new THREE.BoxGeometry(largo + 40, 1, ancho + 34), material(sitio.fuera));
   alrededor.position.y = -0.56;
   alrededor.receiveShadow = true;
   escena.add(alrededor);
 
-  // --- Vallas: blancas con una raya oscura arriba ---
-  const blanco = material('#ffffff');
-  const oscuro = material(TINTA);
+  // --- Vallas, con un remate de otro color arriba ---
   function valla(x1, z1, x2, z2) {
     const largoValla = Math.hypot(x2 - x1, z2 - z1);
     const grupo = new THREE.Group();
-    const tabla = malla(new THREE.BoxGeometry(largoValla, 0.8, 0.35), blanco);
+    const tabla = malla(new THREE.BoxGeometry(largoValla, 0.8, 0.35), material(sitio.valla));
     tabla.position.y = 0.4;
-    const remate = malla(new THREE.BoxGeometry(largoValla + 0.3, 0.22, 0.6), oscuro);
+    const remate = malla(new THREE.BoxGeometry(largoValla + 0.3, 0.22, 0.6), material(sitio.remate));
     remate.position.y = 0.88;
     tabla.castShadow = tabla.receiveShadow = true;
     grupo.add(tabla, remate);
@@ -118,52 +141,30 @@ export function crearCampo(escena, colores, guardar) {
     escena.add(new THREE.LineSegments(geometria, red));
   });
 
-  crearGrada(escena, colores, guardar, material);
-  return { helar(si) { cesped.map = si ? hielo : hierba; } };
-}
-
-// Grada con público: muchas bolitas de colores (InstancedMesh = se pintan todas de una vez)
-function crearGrada(escena, colores, guardar, material) {
-  const { largo, ancho, fondoPorteria } = CAMPO;
-  const gris = [material('#dfe9ff'), material('#c3d4f7'), material('#a9bff0')];
-  const sitios = [];
-  for (let fila = 0; fila < 3; fila++) {
-    const alto = 1.3 * (fila + 1);
-    // Solo detrás (-Z) y a los lados: delante taparía el campo
-    const z = -ancho / 2 - 2.2 - fila * 1.7;
-    const escalon = new THREE.Mesh(guardar(new THREE.BoxGeometry(largo - 2, alto, 1.7)), gris[fila]);
-    escalon.position.set(0, alto / 2, z);
-    escalon.receiveShadow = true;
-    escena.add(escalon);
-    for (let x = -largo / 2 + 1.8; x < largo / 2 - 1.5; x += 1.15) sitios.push([x, alto, z]);
-
-    for (const s of [-1, 1]) {
-      const xLado = s * (largo / 2 + fondoPorteria + 1.6 + fila * 1.7);
-      const lado = new THREE.Mesh(guardar(new THREE.BoxGeometry(1.7, alto, ancho - 1)), gris[fila]);
-      lado.position.set(xLado, alto / 2, 0);
-      escena.add(lado);
-      for (let zz = -ancho / 2 + 1.2; zz < ancho / 2 - 1; zz += 1.15) sitios.push([xLado, alto, zz]);
-    }
-  }
-  const publico = new THREE.InstancedMesh(
-    guardar(new THREE.IcosahedronGeometry(0.42, 1)),
-    guardar(new THREE.MeshStandardMaterial({ flatShading: true })), sitios.length);
-  const sitio = new THREE.Matrix4();
-  const color = new THREE.Color();
-  const variados = ['#ffffff', '#ffda38', '#ff9f43', '#7c5cff'];
-  sitios.forEach(([x, y, z], i) => {
-    sitio.makeTranslation(x + (Math.random() - 0.5) * 0.3, y + 0.35 + Math.random() * 0.15, z);
-    publico.setMatrixAt(i, sitio);
-    // Cada afición, en su lado; y unos cuantos de otros colores
-    const suyo = x < 0 ? colores[0] : colores[1];
-    publico.setColorAt(i, color.set(Math.random() < 0.65 ? suyo : variados[Math.floor(Math.random() * variados.length)]));
+  // --- Decorado: lo que tenga cada sitio ---
+  const animar = sitio.decorar({
+    escena, colores, guardar, medidas: CAMPO,
+    pieza(geometria, color, x, y, z, padre = escena) {
+      const p = malla(geometria, typeof color === 'string' ? material(color) : color);
+      p.position.set(x, y, z);
+      p.castShadow = p.receiveShadow = true;
+      padre.add(p);
+      return p;
+    },
   });
-  guardar(publico);
-  escena.add(publico);
+
+  return {
+    animar,
+    helar(si) { cesped.map = si ? hielo : normal; },
+    quitar() {
+      escenaEntera.remove(escena);
+      for (const cosa of paraLiberar) cosa.dispose();
+    },
+  };
 }
 
 // Suelo a rayas (de los dos colores que le digan) con las líneas del campo
-function pintarCesped(colores) {
+function pintarCesped(colores, lineas) {
   const { largo, ancho, porteria, esquina } = CAMPO;
   const e = 48; // píxeles por metro
   const canvas = document.createElement('canvas');
@@ -186,7 +187,7 @@ function pintarCesped(colores) {
     g.fill();
   }
   g.globalCompositeOperation = 'source-over';
-  g.strokeStyle = colores[0] === '#d5f3ff' ? '#4aa8dd' : '#ffffffe6'; // en el hielo, el blanco no se vería
+  g.strokeStyle = lineas;
   g.lineWidth = 0.18 * e;
   const mx = canvas.width / 2;
   const my = canvas.height / 2;
@@ -197,7 +198,7 @@ function pintarCesped(colores) {
   g.beginPath();
   g.arc(mx, my, 3.2 * e, 0, Math.PI * 2);
   g.stroke();
-  g.fillStyle = '#fff';
+  g.fillStyle = lineas;
   g.beginPath();
   g.arc(mx, my, 0.3 * e, 0, Math.PI * 2);
   g.fill();
@@ -206,7 +207,7 @@ function pintarCesped(colores) {
   const areaFondo = 4.2 * e;
   g.strokeRect(-20, my - areaAncho / 2, areaFondo + 20, areaAncho);
   g.strokeRect(canvas.width - areaFondo, my - areaAncho / 2, areaFondo + 20, areaAncho);
-  g.fillStyle = '#fff';
+  g.fillStyle = lineas;
   g.fillRect(0, my - (porteria * e) / 2, 0.18 * e, porteria * e);
   g.fillRect(canvas.width - 0.18 * e, my - (porteria * e) / 2, 0.18 * e, porteria * e);
   return canvas;
@@ -265,4 +266,20 @@ export function pintarBalon() {
 function unitario([x, y, z]) {
   const n = Math.hypot(x, y, z);
   return [x / n, y / n, z / n];
+}
+
+// Balón de playa: gajos de colores
+export function pintarBalonPlaya() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 256;
+  const g = canvas.getContext('2d');
+  ['#ff5d73', '#ffffff', '#3d8bff', '#ffffff', '#ffda38', '#ffffff', '#46c46d', '#ffffff'].forEach((color, i) => {
+    g.fillStyle = color;
+    g.fillRect(i * 64, 0, 64, 256);
+  });
+  g.fillStyle = '#ffffff';
+  g.fillRect(0, 0, 512, 22);
+  g.fillRect(0, 234, 512, 22);
+  return canvas;
 }
