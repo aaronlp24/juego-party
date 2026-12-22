@@ -20,6 +20,7 @@ export const MINIJUEGOS = [
   { carpeta: 'mas-alto-mas-bajo' },
   { carpeta: 'ruleta-retos' },
   { carpeta: 'futbol-gigante' },
+  { carpeta: 'dibuja-adivina' },
   { carpeta: '_plantilla-2d' },
   { carpeta: '_plantilla-3d' },
   { carpeta: '_plantilla-dibujo' },

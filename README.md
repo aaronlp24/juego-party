@@ -80,7 +80,7 @@ Para montarlo en otro servidor: `docker compose up -d --build` (el puerto se cam
 Los juegos de preguntas y frases tienen editor: **⚙️ Configurar partida → 🧩 Minijuegos** y el botón amarillo de cada juego.
 
 - **Quiz Party** → ✏️ Editar preguntas (`/editor-quiz/`)
-- **Yo nunca**, **¿Quién es más probable…?** y **Ruleta de retos** → ✏️ Editar frases/preguntas/retos (`/editor-frases/`). Se pueden añadir, cambiar y quitar frases (también las que vienen con el juego).
+- **Yo nunca**, **¿Quién es más probable…?**, **Ruleta de retos** y **Dibuja y adivina** → ✏️ Editar frases/preguntas/retos/palabras (`/editor-frases/`). Se pueden añadir, cambiar y quitar frases (también las que vienen con el juego).
 
 **¿Quién puede editar?**
 - **Desde el PC donde corre el servidor** (`localhost`): siempre, sin clave.
@@ -105,6 +105,7 @@ Todos los minijuegos del juego, explicados. **Si haces uno, añade aquí su fich
 |---|---|---|---|---|---|
 | 🛒 [Carrito de supermercado](#-carrito-de-supermercado) | Ian | 2–8 | Individual | Joystick | 55 s |
 | ⚖️ [No lo sueltes](#️-no-lo-sueltes) | Ian | 2–8 | Individual | Inclinar el móvil | 45 s |
+| 🎨 [Dibuja y adivina](#-dibuja-y-adivina) 🍺 | Aaron | 2–8 (mejor 3+) | Individual (por turnos) | Dibujar y escribir | Un dibujo cada uno |
 | ⚽ [Fútbol gigante](#-fútbol-gigante) 🍺 | Aaron | 2–8 | Individual o equipos (2) | Joystick y un botón | 90 s de juego |
 | 🪢 [Tirar la cuerda](#-tirar-la-cuerda) | Aaron | 2–8 | Solo equipos (2, 3 o 4) | Un botón | Hasta 30 s |
 | 🏗️ [Construid la torre](#️-construid-la-torre) | Aaron | 1–8 | Individual o equipos (2, 3 o 4) | Un botón (por turnos) | 60 s |
@@ -137,6 +138,20 @@ Cada jugador tiene una bola en un plato redondo. ¡Que no se caiga!
 - **Puntos:** 10 por cada segundo que aguantas (como mucho, 450).
 - **Se acaba:** cuando se caen todos o a los 45 segundos.
 - **Ojo:** el sensor del móvil solo funciona con **HTTPS**, o sea, jugando en el [servidor de Jan](#-jugar-por-internet-cada-uno-desde-su-casa). En casa con `http://192.168…` el móvil dice que no tiene sensor.
+
+### 🎨 Dibuja y adivina
+*Hecho por Aaron · 2 a 8 jugadores (mejor 3 o más) · individual · 🍺 de beber · `dibuja-adivina`*
+
+Uno dibuja con el dedo en el móvil, el dibujo sale **en directo en la tele** y los demás escriben qué es.
+
+- **Cómo se juega:** al artista le salen **3 palabras** y elige una (10 segundos). Los demás escriben todas las veces que quieran. Los fallos salen en la tele; si te falta poco, tu móvil te dice **«🔥 ¡Casi!»**.
+- **Vale escribirlo de cualquier manera:** dan igual las tildes, las mayúsculas, el artículo y el plural.
+- **Pistas:** la tele enseña cuántas letras tiene y va destapando algunas: a la mitad del tiempo y al final.
+- **Quién bebe 🍺:** los que no lo aciertan. Si lo aciertan todos, el **último**. Si no lo acierta nadie, **el artista**.
+- **Al final** se vota el **peor dibujo** en el móvil, y bebe quien lo ha hecho (hacen falta 3 dibujos).
+- **Puntos:** cuanto antes aciertas, más ganas. El artista gana más cuanta más gente lo acierta.
+- **Se acaba:** cuando ha dibujado todo el mundo (si sois 2, dos veces cada uno). Hay entre 50 y 70 segundos por dibujo, según cuántos seáis; cuando alguien acierta, a los demás les quedan 20 como mucho.
+- **Vuestras palabras:** con el botón **✏️ Editar palabras** de ⚙️ Configurar. Si algo se puede decir de varias formas, separadlas con `/` (*«móvil / teléfono»*). Las 225 que vienen con el juego están en `palabras.js`.
 
 ### ⚽ Fútbol gigante
 *Hecho por Aaron · 2 a 8 jugadores · individual o por equipos (2) · `futbol-gigante`*
