@@ -52,6 +52,7 @@ public/
   tele/equipos.js              ← equipos (modo por equipos)
   tele/sonido.js               ← sonido (Howler): sonar(), musica(), silenciar
   tele/efectos.js              ← confeti y números animados (GSAP)
+  tele/decorado.js             ← fondo con movimiento de los menús (nubes, confeti, ranita…)
   sonidos/                     ← sonidos comunes del juego
   avatares/                    ← imágenes de los avatares de los jugadores
   movil.html                   ← mando del móvil (se abre en /)
@@ -89,7 +90,7 @@ El cliente de Socket.IO se carga con `<script src="/socket.io/socket.io.js"></sc
 
 ## Estilos (CSS)
 Para no chocar al juntar ramas, los estilos están repartidos en archivos pequeños:
-- **Tele:** `public/tele/estilos/`: `base.css` (lo común: botones, tarjetas, títulos, lista de jugadores) y un archivo por pantalla: `sala`, `configurar`, `equipos`, `intro`, `jugando` (barra de mensajes de arriba), `resultados`, `podio`, `avisos`.
+- **Tele:** `public/tele/estilos/`: `base.css` (lo común: botones, tarjetas, títulos, lista de jugadores) y un archivo por pantalla: `sala`, `configurar`, `equipos`, `intro`, `jugando` (barra de mensajes de arriba), `resultados`, `podio`, `avisos`. El fondo: `fondo` (cielo y prado quietos) y `decorado` (el de los menús, con movimiento).
 - **Móvil:** `public/movil/estilos/`: `base.css`, `entrar.css`, `juego.css` (cabecera y zona del mando) y uno por tipo de mando (`espera`, `botones`, `texto`, `joystick`, `dibujo`, `sala`).
 - **Común:** `public/comun/estilos/`: `fuentes.css` (letras incrustadas), `dibujos.css` (pradera, estrellas, amiguitos) , `marca.css` (colores `--tinta`, `--azul`, `--sol`, `--titulo` y el título «JUEGO PARTY») y `desplegable.css` (el de `comun/desplegable.js`). Cada pantalla tiene su cielo en su `fondo.css`.
 - **Reglas:** cada clase vive en **un solo archivo**: si cambias una pantalla, toca solo el suyo. No repitas una regla al final para "pisar" la de arriba: cámbiala donde está. Un archivo nuevo se añade con su `<link>` en `tele.html` o `movil.html` (el orden importa: el de abajo manda). Las media queries van al final del archivo de su pantalla.

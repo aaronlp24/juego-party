@@ -12,6 +12,7 @@
 //  Otros archivos de la tele:
 //    configuracion.js → opciones de la partida y pantalla ⚙️ Configurar
 //    equipos.js       → equipos y cómo repartir jugadores
+//    decorado.js      → fondo con movimiento de los menús
 // =============================================================
 
 import { COLORES } from '/comun/colores.js';
@@ -27,6 +28,7 @@ import {
   sonar, musica, pararMusica, MUSICA_SALA, estaSilenciado, alternarSilencio,
 } from '/tele/sonido.js';
 import { confeti, lluviaConfeti, contar } from '/tele/efectos.js';
+import { montarDecorado } from '/tele/decorado.js';
 
 // ----------------------------- Ajustes -----------------------------
 const MAX_JUGADORES = 8;
@@ -43,6 +45,8 @@ const CLAVE_TOKEN = 'tele-token';
 
 // Atajo para coger elementos del HTML por su id
 const $ = (id) => document.getElementById(id);
+
+montarDecorado($('decorado'));
 const contenedor = $('contenedor-minijuego');
 
 // ----------------------------- Estado -----------------------------

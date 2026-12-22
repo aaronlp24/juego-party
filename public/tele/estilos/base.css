@@ -222,6 +222,7 @@ body[data-fase="JUGANDO"] .version { display: none; }
 @media (max-width: 480px) {
   .sala-botones { gap: 2rem; }
 }
+/* Si Windows tiene las animaciones quitadas, solo se quedan las suaves del menú (sala.css y decorado.css) */
 @media (prefers-reduced-motion: reduce) {
-  .fase.activa, .fase.activa:not([data-fase="JUGANDO"]) *, .boton-sonido { animation: none !important; transition: none; }
+  .fase.activa, .fase.activa:not([data-fase="JUGANDO"]) *:not(.sala-jugadores .bola, #boton-empezar), .boton-sonido { animation: none !important; transition: none; }
 }
