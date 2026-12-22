@@ -52,7 +52,8 @@ export async function cargarBanco() {
 export default {
   nombre: 'Quiz Party',
   autor: 'Aaron',
-  instrucciones: 'Vota un tema y responde 5 preguntas desde el móvil. 20 puntos por acierto, y en las pixeladas ¡gana más el más rápido!',
+  tematicas: Object.keys(preguntas),   // salen en ⚙️ Configurar → ❓ Quiz
+  instrucciones: 'Responde 5 preguntas desde el móvil. 20 puntos por acierto, y en las pixeladas ¡gana más el más rápido!',
   jugadores: { min: 1, max: 8 },
   equipos: 'si',
   editor: { enlace: '/editor-quiz/', texto: '✏️ Editar preguntas' },
@@ -66,7 +67,8 @@ export default {
     this.numero = 0;
     this.ficha = null;
     this.pintar = null;
-    this.temas = Object.keys(preguntas);
+    // Las temáticas marcadas en ⚙️ Configurar
+    this.temas = ctx.tematicas?.length ? ctx.tematicas : this.tematicas;
 
     // Solo se inserta la estructura fija. Los textos se rellenan por separado.
     ctx.contenedor.innerHTML = `
@@ -139,7 +141,9 @@ export default {
       ctx.mandarPantalla('todos', { tipo: 'botones', titulo: 'Cine y anime · 5 fotos', opciones: ['Empezar'] });
       return;
     }
-    this.mostrar('¿Qué tema jugamos?', this.temas, 10);
+    // Los jugadores votan solo si está activado en ⚙️ Configurar. Si no, al azar.
+    if (ctx.votarTematica && this.temas.length > 1) this.mostrar('¿Qué tema jugamos?', this.temas, 10);
+    else this.elegirTema(mezclar(this.temas)[0]);
   },
 
   mostrar(titulo, opciones, segundos) {
@@ -209,6 +213,23 @@ export default {
     if (this.respuestas.size === this.jugadoresActivos.length) this.cerrar();
   },
 
+  // Ya sabemos el tema: se prepara el mazo, se enseña un momento y empieza la primera pregunta.
+  elegirTema(tema) {
+    this.tema = tema;
+    this.abierta = false;
+    this.mazo = crearMazo(this.banco[tema], tema, mezclar, !estaSilenciado() && !!window.Howl);
+    // Mientras sale el tema, buscamos ya las imágenes de las 5 preguntas
+    prepararImagenes(this.mazo.filter(f => !f.temaImagen), tema);
+    for (const f of this.mazo) if (f.temaImagen) prepararImagenes([f], f.temaImagen);
+    this.panel.querySelector('section').replaceChildren();
+    this.estado = this.panel.querySelector('footer');
+    this.estado.textContent = '';
+    this.panel.querySelector('h2').textContent = '¡Toca ' + tema + '!';
+    this.ctx.mensaje('Quiz Party');
+    this.ctx.mandarPantalla('todos', { tipo: 'espera', emoji: '❓', texto: '¡Toca ' + tema + '!' });
+    this.ctx.esperar(2300, () => this.siguiente());
+  },
+
   cerrar() {
     this.abierta = false;
     this.reloj.parar();
@@ -216,17 +237,9 @@ export default {
       // Si hay empate (incluso sin votos), sorteamos entre los más votados.
       const votos = this.temas.map(() => 0);
       for (const i of this.respuestas.values()) votos[i]++;
-      this.tema = mezclar(this.temas.filter((_, i) => votos[i] === Math.max(...votos)))[0];
-      this.mazo = crearMazo(this.banco[this.tema], this.tema, mezclar, !estaSilenciado() && !!window.Howl);
-      // Mientras sale el tema elegido, buscamos ya las imágenes de las 5 preguntas
-      prepararImagenes(this.mazo.filter(f => !f.temaImagen), this.tema);
-      for (const f of this.mazo) if (f.temaImagen) prepararImagenes([f], f.temaImagen);
-      this.estado.textContent = '¡Jugamos a ' + this.tema + '!';
-      this.ctx.mandarPantalla('todos', { tipo: 'espera', texto: this.tema });
-      this.ctx.esperar(1800, () => this.siguiente());
+      this.elegirTema(mezclar(this.temas.filter((_, i) => votos[i] === Math.max(...votos)))[0]);
       return;
     }
-
     this.pintar?.(1);
     if (this.ficha.tipo === 'Memoria') this.panel.querySelector('aside').textContent = this.ficha.pista;
     const tarjetas = this.panel.querySelectorAll('article');

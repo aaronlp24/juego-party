@@ -40,10 +40,11 @@
    - **Modo:** individual o **por equipos** (2, 3 o 4 equipos; cada uno elige en su móvil o al azar).
    - **Rondas** y si la **última ronda vale doble**.
    - **Qué minijuegos entran** (todos o solo algunos).
+   - **Quiz:** qué temáticas entran y si las votan los jugadores (si no, sale una al azar).
 5. Pulsad **¡Empezar!** Solo salen los minijuegos que encajan con el número de jugadores y el modo.
 
 **👑 El jefe lo hace todo desde el móvil.** El primero que entra en la sala es el **jefe** (sale con 👑 en la tele; si se va, pasa al siguiente). En su móvil tiene:
-- todo lo de ⚙️ Configurar, con las pestañas **🎲 Partida** y **🧩 Minijuegos**;
+- todo lo de ⚙️ Configurar, con las pestañas **🎲 Partida**, **🧩 Juegos** y **❓ Quiz**;
 - el botón **▶️ ¡Empezar!**;
 - después, **«✅ ¡Listos!»** (y «🔀 Mezclar») al hacer los equipos, y **«🏠 Volver a la sala»** en el podio.
 
@@ -106,6 +107,7 @@ Todos los minijuegos del juego, explicados. **Si haces uno, añade aquí su fich
 | ⚖️ [No lo sueltes](#️-no-lo-sueltes) | Ian | 2–8 | Individual | Inclinar el móvil | 45 s |
 | 🪢 [Tirar la cuerda](#-tirar-la-cuerda) | Aaron | 2–8 | Solo equipos (2, 3 o 4) | Un botón | Hasta 30 s |
 | 🏗️ [Construid la torre](#️-construid-la-torre) | Aaron | 1–8 | Individual o equipos (2, 3 o 4) | Un botón (por turnos) | 60 s |
+| ❓ [Quiz Party](#-quiz-party) | Aaron | 1–8 | Individual o equipos (2, 3 o 4) | Botones (A, B, C, D) | 5 preguntas |
 | 👉 [¿Quién es más probable que…?](#-quién-es-más-probable-que) 🍺 | Aaron | 3–8 | Individual | Botones (votar) | 5 preguntas |
 | 🙊 [Yo nunca](#-yo-nunca) 🍺 | Aaron | 2–8 | Individual | Botones (sí / no) | 6 frases |
 | ⚡ [Reflejos](#-reflejos) 🍺 | Aaron | 2–8 | Individual | Un botón | 5 rondas |
@@ -155,6 +157,18 @@ Cada equipo (o cada jugador, en individual) construye su torre en su trozo de pa
 - **Cada vez más difícil:** cuanto más alta la torre, más rápido se mueve la grúa.
 - **Puntos:** la torre más alta se lleva 100, y las demás, en proporción (la mitad de pisos, 50).
 - **Se acaba:** a los 60 segundos o cuando todas las torres se quedan sin vidas.
+### ❓ Quiz Party
+*Hecho por Aaron · 1 a 8 jugadores · individual o equipos · `quiz`*
+
+Concurso de 5 preguntas de una temática: Películas, Anime, Videojuegos, Cultura general o España.
+
+- **Cómo se juega:** la pregunta y las respuestas salen en la tele, y en el móvil pulsas la letra.
+- **La temática:** sale una al azar. En ⚙️ Configurar → **❓ Quiz** elegís cuáles entran y si las votan los jugadores.
+- **Las preguntas:** 3 clásicas, 1 **pixelada** y 1 de otro tipo (emojis, frase, verdadero o falso, memoria, audio, imagen o silueta).
+- **La pixelada:** una portada, un personaje, un lugar… con cuadros enormes que se van haciendo pequeños. Las imágenes se buscan en Wikipedia, así que hace falta internet; si no hay, sale otra clásica.
+- **Puntos:** 20 por acierto. En la pixelada, según el orden en que acertáis: 20, 17, 14, 12, 10, 8, 6 y 5.
+- **Vuestras preguntas:** las clásicas, con el botón **✏️ Editar preguntas** de ⚙️ Configurar. Las pixeladas están en las listas `pixeladas` de `formatos.js`.
+
 ### 👉 ¿Quién es más probable que…?
 *Hecho por Aaron · 3 a 8 jugadores · individual · 🍺 de beber · `quien-es-mas-probable`*
 

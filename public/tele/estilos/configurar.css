@@ -18,7 +18,7 @@
 /* Menú de arriba (Partida / Minijuegos) */
 .config-menu { display: flex; align-items: center; justify-content: center; gap: 1vh; }
 .configurador .config-menu { align-self: center; padding: .55vh; border-radius: 4vh; background: #ffffffa8; }
-.config-menu .segmento { border-color: transparent; min-width: min(23vh,39vw); }
+.config-menu .segmento { border-color: transparent; min-width: min(23vh,28vw); }
 .config-opciones, .config-columna {
   display: flex;
   flex-direction: column;
@@ -45,6 +45,8 @@
 .config-bloque .casilla, .config-limite { grid-column: 2; }
 .config-limite { color: #995000; font-size: min(1.95vh,2.4vw); }
 .segmentos { display: flex; gap: .7vh; }
+.config-tematicas { flex-wrap: wrap; } /* pestaña ❓ Quiz */
+.config-tematicas .segmento.elegido:disabled { opacity: 1; }
 .segmento {
   font: inherit;
   font-size: min(2.3vh,2.65vw);

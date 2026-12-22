@@ -17,6 +17,9 @@ function crearPixelada(contenedor, ficha, listo) {
     const paso = Math.min(CUADROS.length, Math.floor(progreso * CUADROS.length));
     if (paso === pasoPintado) return;   // solo se repinta al cambiar de paso
     pasoPintado = paso;
+    // Fondo blanco: si la imagen es transparente, que no se vea lo pintado antes
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, vista.width, vista.height);
     if (progreso >= 1) return g.drawImage(imagen, 0, 0, vista.width, vista.height);
     // Se dibuja en pequeñito y se estira sin suavizar: así salen los cuadros
     mini.width = CUADROS[Math.min(paso, CUADROS.length - 1)];
