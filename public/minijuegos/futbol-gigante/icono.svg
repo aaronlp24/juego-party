@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<!-- Icono de «Fútbol gigante». 128×128: fondo de color con esquinas redondeadas y bordes gordos #152f59, como el resto del juego -->
+<rect x="5" y="5" width="118" height="118" rx="30" fill="#a6e22e"/>
+<path d="M5 96 H123 a30 30 0 0 1-30 27 H35 a30 30 0 0 1-30-27 Z" fill="#6fbf1f"/>
+<ellipse cx="42" cy="21" rx="24" ry="7" fill="#fff" opacity=".3"/>
+<circle cx="72" cy="58" r="37" fill="#fff" stroke="#152f59" stroke-width="6"/>
+<path d="M72 43 L86 53 L81 70 H63 L58 53 Z" fill="#152f59" stroke="#152f59" stroke-width="3" stroke-linejoin="round"/>
+<path d="M72 43 V24 M86 53 L105 46 M81 70 L92 87 M63 70 L52 87 M58 53 L39 46" stroke="#152f59" stroke-width="5" stroke-linecap="round"/>
+<path d="M22 112 V98 a11 11 0 0 1 22 0 V112 Z" fill="#ff4757" stroke="#152f59" stroke-width="5" stroke-linejoin="round"/>
+<circle cx="33" cy="80" r="10" fill="#ffd9b0" stroke="#152f59" stroke-width="5"/>
+<rect x="5" y="5" width="118" height="118" rx="30" fill="none" stroke="#152f59" stroke-width="6"/>
+</svg>

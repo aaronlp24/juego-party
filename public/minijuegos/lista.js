@@ -19,6 +19,7 @@ export const MINIJUEGOS = [
   { carpeta: 'reflejos' },
   { carpeta: 'mas-alto-mas-bajo' },
   { carpeta: 'ruleta-retos' },
+  { carpeta: 'futbol-gigante' },
   { carpeta: '_plantilla-2d' },
   { carpeta: '_plantilla-3d' },
   { carpeta: '_plantilla-dibujo' },
