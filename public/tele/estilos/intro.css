@@ -1,8 +1,10 @@
 /* =============================================================
    TELE · INTRO  (antes de cada minijuego: nombre, instrucciones
-   y la cuenta atrás de 5 segundos)
+   y la cuenta atrás de 5 segundos). Cada cosa entra un poco después
+   que la anterior.
    ============================================================= */
-.intro-ronda { font: 400 4rem var(--titulo); }
+.intro-ronda { font: 400 4rem var(--titulo); animation: intro-baja .45s ease-out backwards; }
+@keyframes intro-baja { from { transform: translateY(-6rem); opacity: 0; } }
 .intro-nombre {
   margin: 0;
   font: 900 9.5rem/1.05 var(--titulo);
@@ -12,24 +14,32 @@
   text-shadow: 0 0.6vh 0 #ff6bcb, 0 1.2vh 3vh rgba(0, 0, 0, 0.5);
   max-width: 90%;
   overflow-wrap: anywhere;
+  animation: intro-salta .55s .3s cubic-bezier(.3, 1.7, .5, 1) backwards;
 }
-/* Icono del minijuego (su icono.svg), entra dando un saltito */
+@keyframes intro-salta { from { transform: scale(.4); opacity: 0; } }
+/* Icono del minijuego (su icono.svg), entra dando un saltito y luego se balancea */
 .intro-icono {
   width: 20vh;
   height: 20vh;
   filter: drop-shadow(0 1vh 1.5vh rgba(21, 47, 89, .35));
-  animation: icono-entra .6s cubic-bezier(.3, 1.6, .5, 1) both;
+  animation: icono-entra .6s .1s cubic-bezier(.3, 1.6, .5, 1) backwards, icono-baila 1.6s .7s ease-in-out infinite;
+}
+@keyframes icono-baila {
+  25% { transform: rotate(-6deg) translateY(-.8vh); }
+  75% { transform: rotate(6deg) translateY(-.8vh); }
 }
 @keyframes icono-entra { from { transform: scale(.2) rotate(-25deg); opacity: 0; } }
-.intro-detalles { padding: .8rem 2rem; background: #fff; border-radius: 1.8rem; }
+.intro-detalles { padding: .8rem 2rem; background: #fff; border-radius: 1.8rem; animation: intro-sube .4s .55s ease-out backwards; }
+@keyframes intro-sube { from { transform: translateY(4rem); opacity: 0; } }
 .intro-instrucciones {
   margin: 0;
   max-width: min(84vw, 138rem);
   font-size: 4.4rem;
   font-weight: 600;
+  animation: intro-sube .4s .7s ease-out backwards;
 }
-.intro-doble { font: 400 4.6rem var(--titulo); }
-.intro-autor { margin: 0; font-size: 2.8rem; opacity: 0.75; }
+.intro-doble { font: 400 4.6rem var(--titulo); animation: latir 1s ease-in-out infinite; }
+.intro-autor { margin: 0; font-size: 2.8rem; opacity: 0.75; animation: intro-sube .4s .85s ease-out backwards; }
 .intro-cuenta {
   margin: 2vh 0 0;
   font: 900 18rem/1 var(--titulo);
@@ -41,4 +51,5 @@
   overflow-wrap: anywhere;
 }
 /* Latido del número (main.js quita y pone la clase cada segundo) */
-.late { animation: entrar .38s ease-out; }
+.late { animation: intro-numero .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes intro-numero { from { transform: scale(1.7) rotate(8deg); opacity: .3; } }

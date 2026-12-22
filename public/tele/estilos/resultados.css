@@ -1,6 +1,8 @@
 /* =============================================================
    TELE · RESULTADOS de la ronda
    (La tarjeta blanca de la tabla está en base.css.)
+   Las filas entran de una en una, suben los puntos y luego cada uno
+   se mueve a su puesto nuevo (eso último lo hace main.js).
    ============================================================= */
 .tabla-resultados {
   border-collapse: separate;
@@ -15,7 +17,14 @@
 }
 .tabla-resultados th { color: #475f80; font-size: 2.35rem; font-weight: 700; opacity: 0.7; padding: .8rem; }
 .tabla-resultados td { padding: .55rem 1.4rem; font-weight: 800; }
-.tabla-resultados tbody tr { animation: entrar .35s ease-out backwards; }
+.tabla-resultados tbody tr { animation: fila-entra .45s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+@keyframes fila-entra { from { transform: translateX(-12rem); opacity: 0; } }
+/* Quien sube de puesto pasa por encima de los demás y se ilumina */
+.tabla-resultados tbody tr.sube { position: relative; z-index: 1; }
+.tabla-resultados tbody tr.sube td { animation: fila-brilla 1.8s 1.7s ease-out; }
+@keyframes fila-brilla { 25%, 60% { background: #ffe88a; } }
+/* El que más ha ganado en esta ronda, bailando */
+.tabla-resultados .mejor .bola { animation: balanceo .7s ease-in-out infinite alternate; }
 .tabla-resultados tr:nth-child(odd) { background: #edf5ff; }
 .tabla-resultados td:first-child { border-radius: 1.4rem 0 0 1.4rem; }
 .tabla-resultados td:last-child { border-radius: 0 1.4rem 1.4rem 0; }
@@ -23,6 +32,8 @@
 .celda-nombre { display: flex; align-items: center; gap: 1.5rem; text-align: left; }
 .miembros { display: block; font-size: 2rem; font-weight: 700; }
 .mas-puntos { color: #027052; }
+.mas-puntos span { display: inline-block; animation: puntos-saltan .5s calc(.35s + var(--retraso)) cubic-bezier(.3, 1.8, .5, 1) backwards; }
+@keyframes puntos-saltan { from { transform: scale(0); } }
 .sin-puntos { color: #546683; opacity: 0.6; }
 .total { color: #164ec2; font: 400 3.6rem var(--titulo); }
 

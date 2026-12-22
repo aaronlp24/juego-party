@@ -1,7 +1,11 @@
 /* =============================================================
    TELE · PODIO FINAL
    Los tres primeros en escalones y el resto en una fila debajo.
+   Salen por orden, con emoción: el 3º, el 2º y por fin el 1º. Primero
+   crece el escalón y luego aparece quien está encima (--sale = cuándo).
    ============================================================= */
+/* Los rayos del ganador, al girar, no deben crear scroll de lado */
+.fase[data-fase="PODIO_FINAL"] { overflow-x: hidden; }
 .podio {
   display: flex;
   align-items: flex-end;
@@ -14,10 +18,30 @@
   display: flex;
   align-items: center;
   flex-direction: column;
-  animation: entrar .46s ease-out backwards;
+  position: relative;
 }
-.escalon-1 { animation-delay: .6s; }
-.escalon-2 { animation-delay: .3s; }
+.escalon-3 { --sale: .3s; }
+.escalon-2 { --sale: 1s; }
+.escalon-1 { --sale: 1.8s; }
+.escalon > * { animation: podio-aparece .5s calc(var(--sale) + .35s) cubic-bezier(.3, 1.6, .5, 1) backwards; }
+.escalon > .bloque { transform-origin: bottom; animation: podio-crece .45s var(--sale) cubic-bezier(.3, 1.4, .5, 1) backwards; }
+@keyframes podio-aparece { from { transform: translateY(-8rem) scale(.6); opacity: 0; } }
+@keyframes podio-crece { from { transform: scaleY(0); } }
+/* Rayos de luz girando detrás del ganador */
+.escalon-1::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  --rayos: min(54vh, 90vw);
+  top: calc(12vh - var(--rayos) / 2);
+  left: calc(50% - var(--rayos) / 2);
+  width: var(--rayos);
+  height: var(--rayos);
+  border-radius: 50%;
+  background: repeating-conic-gradient(#fff9 0deg 12deg, transparent 12deg 30deg);
+  mask: radial-gradient(#000 20%, transparent 68%);
+  animation: aparecer .6s calc(var(--sale) + .5s) ease-out backwards, girar 24s linear infinite;
+}
 .medalla { font-size: 6rem; line-height: 1; }
 .avatar-podio {
   width: 10vh;
@@ -28,7 +52,17 @@
   border: 0.7vh solid var(--color);
   box-shadow: 0 0 3vh var(--color);
 }
-.escalon-1 .avatar-podio { width: 12.5vh; height: 12.5vh; }
+.escalon-1 .avatar-podio {
+  width: 12.5vh;
+  height: 12.5vh;
+  animation: podio-aparece .5s calc(var(--sale) + .35s) cubic-bezier(.3, 1.6, .5, 1) backwards,
+    podio-celebra .9s calc(var(--sale) + 1s) ease-in-out infinite;
+}
+/* El ganador no para de saltar */
+@keyframes podio-celebra {
+  0%, 100% { transform: scale(1.06, .94); }
+  50% { transform: translateY(-2vh) rotate(5deg); }
+}
 .nombre-podio {
   font: 400 4.5rem var(--titulo);
   max-width: 100%;
@@ -80,7 +114,7 @@
   font-size: 2.2rem;
   font-weight: 1000;
   text-align: left;
-  animation: entrar .32s ease-out;
+  animation: entrar .32s ease-out backwards;
 }
 .resto-podio .pos { opacity: 0.7; }
 .resto-podio .puntos-resto { color: #ffd32a; }

@@ -17,7 +17,6 @@
 /* Cuando ya se puede empezar, el botón late para que se vea */
 #boton-empezar:enabled { animation: latir 1.6s ease-in-out infinite; }
 #boton-empezar:enabled:is(:hover, :active) { animation: none; }
-@keyframes latir { 50% { transform: scale(1.05); } }
 /* Los avatares de los que han entrado se balancean, cada uno a su ritmo */
 .sala-jugadores .bola { animation: balanceo 1.6s ease-in-out infinite alternate; }
 .sala-jugadores .jugador:nth-child(3n + 2) .bola { animation-duration: 1.9s; animation-delay: -.7s; }
