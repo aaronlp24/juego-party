@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<!-- Icono de «Foto reto». 128×128: fondo de color con esquinas redondeadas y bordes gordos #152f59, como el resto del juego -->
+<rect x="5" y="5" width="118" height="118" rx="30" fill="#0e8587"/>
+<ellipse cx="42" cy="24" rx="24" ry="9" fill="#fff" opacity=".22"/>
+<g stroke="#152f59" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<g transform="rotate(-8 64 66)"><rect x="29" y="25" width="70" height="82" rx="8" fill="#fff"/><rect x="37" y="33" width="54" height="52" rx="4" fill="#8fdcff"/>
+<circle cx="64" cy="60" r="19" fill="#ffda38"/>
+<path d="M53 55l8 3M75 55l-8 3" stroke-width="4.5"/><path d="M54 67q10-7 20 0" fill="none" stroke-width="4.5"/><path d="M61 65h9v6q0 5-4.500 5t-4.500-5z" fill="#ff5d73" stroke-width="4"/></g>
+<path d="M99 20l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#ffda38" stroke-width="4"/>
+</g>
+<rect x="5" y="5" width="118" height="118" rx="30" fill="none" stroke="#152f59" stroke-width="6"/>
+</svg>

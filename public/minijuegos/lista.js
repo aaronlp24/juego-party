@@ -26,4 +26,5 @@ export const MINIJUEGOS = [
   { carpeta: 'no-lo-sueltes' },
   { carpeta: 'adivina-opening' },
   { carpeta: 'adivina-videojuego' },
+  { carpeta: 'foto-reto' },
 ];
