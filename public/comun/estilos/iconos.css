@@ -1,0 +1,18 @@
+/* =============================================================
+   ICONOS DEL JUEGO: el tamaño y el sitio de los dibujos que
+   comun/iconos.js pone en vez de los emojis.
+   Van en "em": crecen y encogen con la letra de donde estén.
+   ============================================================= */
+icono-juego {
+  display: inline-block;
+  flex: none;
+  width: 1.35em;
+  height: 1.35em;
+  margin-block: -.2em; /* para que no hagan más alto el renglón */
+  vertical-align: -.22em;
+  background: center / contain no-repeat;
+  /* El emoji de verdad sigue dentro (para el textContent), pero empujado fuera de la caja */
+  overflow: hidden;
+  text-indent: 200%;
+  white-space: nowrap;
+}

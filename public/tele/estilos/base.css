@@ -165,7 +165,7 @@ body[data-fase="JUGANDO"] .version { display: none; }
 }
 .nombre { min-width: 0; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 /* 👑 El jefe: configura y empieza desde el móvil (main.js le quita el hidden) */
-.corona { flex: none; margin-left: auto; font-size: 2.6rem; filter: drop-shadow(0 .25rem 0 var(--tinta)); animation: entrar .4s ease-out; }
+.corona { flex: none; margin-left: auto; font-size: 3rem; line-height: 1; animation: entrar .4s ease-out; }
 .bola {
   width: 4rem;
   height: 4rem;
@@ -192,7 +192,7 @@ body[data-fase="JUGANDO"] .version { display: none; }
   object-fit: cover;
 }
 .desconectado { filter: grayscale(1); opacity: .6; }
-.jugador.desconectado::after { content: '💤'; margin-left: auto; }
+.jugador.desconectado::after { content: 'zZ'; margin-left: auto; font: 400 1.1em var(--titulo); color: var(--azul); }
 
 /* Resumen de la configuración (sala y configurar) y pistas de abajo */
 .resumen-config {

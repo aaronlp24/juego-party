@@ -18,6 +18,7 @@
 import { COLORES } from '/comun/colores.js';
 import { rutaAvatar } from '/comun/avatares.js';
 import { crearDesplegable } from '/comun/desplegable.js';
+import { ponerIconos } from '/comun/iconos.js';
 import {
   cargarConfig, guardarConfig, infoMinijuego, motivoNoCompatible,
   textoJugadores, textoEquipos, resumenConfig, pintarConfigurador, cambioValido, OPCIONES_RONDAS,
@@ -29,6 +30,8 @@ import {
 } from '/tele/sonido.js';
 import { confeti, lluviaConfeti, contar } from '/tele/efectos.js';
 import { montarDecorado } from '/tele/decorado.js';
+
+ponerIconos(); // desde aquí, los emojis salen con nuestros dibujos
 
 // ----------------------------- Ajustes -----------------------------
 const MAX_JUGADORES = 8;

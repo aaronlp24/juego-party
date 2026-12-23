@@ -17,6 +17,7 @@
 import { FRASES } from './frases.js';
 import { frasesGuardadas } from '../../comun/frases-guardadas.js';
 import { ponerFondo, aparecer } from '../../comun/fondo-juego.js';
+import { imagenIcono } from '../../comun/iconos.js';
 
 const RONDAS = 6;               // frases por partida
 const SEGUNDOS = 15;            // tiempo para contestar
@@ -227,7 +228,7 @@ function dibujarEscena() {
       .yn-esperando .yn-persona:nth-child(even) img { animation-delay: -.8s; }
       .yn-esperando .yn-listo { background: var(--sol, #ffda38); animation: yn-hop .45s ease-out; }
       .yn-esperando .yn-listo img { animation: none; }
-      .yn-esperando .yn-listo::after { content: '✅'; position: absolute; top: -1.6vh; right: -1.4vh; font-size: 3.4vh; }
+      .yn-esperando .yn-listo::after { content: ''; width: 1.2em; height: 1.2em; background: ${imagenIcono('✅')} center / contain no-repeat; position: absolute; top: -1.6vh; right: -1.4vh; font-size: 3.4vh; }
       @keyframes yn-piensa { from { transform: rotate(-8deg); } to { transform: rotate(8deg) translateY(-.4vh); } }
       @keyframes yn-hop { 40% { transform: translateY(-3vh) scale(1.08); } }
       .yn-resultado { display: flex; gap: 3vw; justify-content: center; align-items: stretch; }

@@ -288,6 +288,7 @@ Para que todo el juego parezca hecho por la misma persona. Si un pull request no
    - Bordes con `var(--borde)` y relieve con `var(--relieve)`.
    - Letras: `var(--titulo)` (Lilita One) para títulos y Nunito para el resto.
    - Nada de letras ni librerías bajadas de internet: el juego tiene que funcionar sin conexión.
+   - **Los emojis salen con nuestros dibujos.** Escribidlos en el texto como siempre (`'🍺 ¡Bebe!'`) y se cambian solos. Si uno no tiene dibujo, añadidlo en `public/comun/iconos.js` (se ven todos en `/comun/iconos.html`).
 3. **🔘 Botones y tarjetas como los del juego.**
    - En la tele, usad las clases que ya hay: `boton`, `boton-principal`, `boton-pequeno` y `tarjeta`.
    - Si hacéis los vuestros: borde gordo azul oscuro, esquinas redondeadas y relieve abajo.

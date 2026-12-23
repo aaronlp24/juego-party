@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Charcadas · Iconos</title>
+  <!-- Todos los iconos de comun/iconos.js juntos, para verlos mientras se dibujan -->
+  <link rel="stylesheet" href="/comun/estilos/fuentes.css">
+  <link rel="stylesheet" href="/comun/estilos/marca.css">
+  <link rel="stylesheet" href="/comun/estilos/iconos.css">
+  <style>
+    body { margin: 0; padding: 1rem; background: #a9e2ff; font-family: Nunito, sans-serif; }
+    #lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr)); gap: .6rem; }
+    #lista div { padding: .5rem; font-size: 2.6rem; text-align: center; background: #fff; border-radius: 1rem; }
+  </style>
+</head>
+<body>
+  <div id="lista"></div>
+  <script type="module">
+    import { ICONOS, ponerIconos } from '/comun/iconos.js';
+    ponerIconos();
+    for (const emoji of Object.keys(ICONOS)) {
+      const caja = document.createElement('div');
+      caja.textContent = emoji;
+      caja.title = emoji;
+      document.getElementById('lista').append(caja);
+    }
+  </script>
+</body>
+</html>

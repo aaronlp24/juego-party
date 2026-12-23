@@ -128,7 +128,7 @@ export default {
           .quiz .imagen-pixelada {width:auto; height:min(34vh,80vw)}
         }
       </style>
-      <div class="quiz"><h2></h2><aside></aside><section></section><footer></footer></div>`;
+      <div class="quiz"><h2></h2><aside data-emojis></aside><section></section><footer></footer></div>`;
     this.panel = ctx.contenedor.querySelector('.quiz');
     ponerFondo(this.panel, { dibujos: ['pregunta', 'bombilla', 'estrella'] }); // sin colores: el quiz ya tiene su plató
     // La URL /tele?quiz=fotos permite probar las pistas del editor sin cambiar la partida normal.

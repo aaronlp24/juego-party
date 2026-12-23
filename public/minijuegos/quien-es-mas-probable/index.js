@@ -18,6 +18,7 @@
 import { PREGUNTAS } from './preguntas.js';
 import { frasesGuardadas } from '../../comun/frases-guardadas.js';
 import { ponerFondo, aparecer } from '../../comun/fondo-juego.js';
+import { imagenIcono } from '../../comun/iconos.js';
 
 const RONDAS = 5;               // preguntas por partida
 const SEGUNDOS_VOTAR = 20;      // tiempo para votar
@@ -225,7 +226,7 @@ function dibujarEscena() {
       .qmp-votantes { display: flex; flex-wrap: wrap; justify-content: center; gap: .3vh; min-height: 3.2vh; }
       .qmp-votantes img { width: 3.2vh; height: 3.2vh; border-radius: 50%; border: .3vh solid; background: #fff; }
       .qmp-bebe-tarjeta { background: var(--sol, #ffda38); transform: scale(1.12) rotate(-2deg); }
-      .qmp-bebe-tarjeta::after { content: '${ctx.beber ? '🍺' : '👑'}'; position: absolute; top: -3vh; left: -2vh; font-size: 6vh;
+      .qmp-bebe-tarjeta::after { content: ''; width: 1em; height: 1em; background: ${imagenIcono(ctx.beber ? '🍺' : '👑')} center / contain no-repeat; position: absolute; top: -3vh; left: -2vh; font-size: 6vh;
                   animation: qmp-brindis .6s ease-in-out infinite alternate; }
       .qmp-bebe { font: 6vh var(--titulo, sans-serif); color: #fff; -webkit-text-stroke: .25vh var(--tinta, #152f59);
                   paint-order: stroke; text-shadow: 0 .6vh var(--tinta, #152f59); opacity: 0; transform: scale(.6);

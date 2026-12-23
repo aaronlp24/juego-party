@@ -18,6 +18,7 @@ Las mismas que en el README. **Síguelas siempre** al escribir código o diseña
    - Bordes con `var(--borde)` y relieve con `var(--relieve)`.
    - Letras: `var(--titulo)` (Lilita One) para títulos y Nunito para el resto.
    - Nada de letras ni librerías bajadas de internet: el juego tiene que funcionar sin conexión.
+   - **Los emojis salen con nuestros dibujos.** Escribidlos en el texto como siempre (`'🍺 ¡Bebe!'`) y se cambian solos. Si uno no tiene dibujo, añadidlo en `public/comun/iconos.js` (se ven todos en `/comun/iconos.html`).
 3. **🔘 Botones y tarjetas como los del juego.**
    - En la tele, usad las clases que ya hay: `boton`, `boton-principal`, `boton-pequeno` y `tarjeta`.
    - Si hacéis los vuestros: borde gordo azul oscuro, esquinas redondeadas y relieve abajo.
@@ -65,6 +66,8 @@ public/
   comun/estilos/               ← fuentes, dibujos y colores que usan la tele y el móvil
   comun/frases-guardadas.js    ← juegos de frases: junta las suyas con las del editor
   comun/desplegable.js         ← desplegable con el estilo del juego (en vez de <select>)
+  comun/iconos.js              ← los iconos del juego: cambia solo cada emoji por su dibujo (tele, móvil y editores)
+  comun/iconos.html            ← para verlos todos juntos
   comun/fondo-juego.js         ← fondo de color con dibujos en movimiento para minijuegos
   minijuegos/lista.js          ← lista de minijuegos activos
   minijuegos/<carpeta>/index.js← cada minijuego
@@ -93,7 +96,7 @@ El cliente de Socket.IO se carga con `<script src="/socket.io/socket.io.js"></sc
 Para no chocar al juntar ramas, los estilos están repartidos en archivos pequeños:
 - **Tele:** `public/tele/estilos/`: `base.css` (lo común: botones, tarjetas, títulos, lista de jugadores) y un archivo por pantalla: `sala`, `configurar`, `equipos`, `intro`, `jugando` (barra de mensajes de arriba), `resultados`, `podio`, `avisos`. El fondo: `fondo` (cielo y prado quietos) y `decorado` (el de los menús, con movimiento).
 - **Móvil:** `public/movil/estilos/`: `base.css`, `entrar.css`, `juego.css` (cabecera y zona del mando) y uno por tipo de mando (`espera`, `botones`, `texto`, `joystick`, `dibujo`, `sala`).
-- **Común:** `public/comun/estilos/`: `fuentes.css` (letras incrustadas), `dibujos.css` (pradera, estrellas, amiguitos) , `marca.css` (colores `--tinta`, `--azul`, `--sol`, `--titulo` y el título «JUEGO PARTY») `desplegable.css` (el de `comun/desplegable.js`) y `fondo-juego.css` (el de `comun/fondo-juego.js`, con la etiqueta amarilla `.fj-pastilla` de «Ronda 1 de 5»). Cada pantalla tiene su cielo en su `fondo.css`.
+- **Común:** `public/comun/estilos/`: `fuentes.css` (letras incrustadas), `dibujos.css` (pradera, estrellas, amiguitos) , `marca.css` (colores `--tinta`, `--azul`, `--sol`, `--titulo` y el título «JUEGO PARTY») `desplegable.css` (el de `comun/desplegable.js`), `iconos.css` (el de `comun/iconos.js`) y `fondo-juego.css` (el de `comun/fondo-juego.js`, con la etiqueta amarilla `.fj-pastilla` de «Ronda 1 de 5»). Cada pantalla tiene su cielo en su `fondo.css`.
 - **Reglas:** cada clase vive en **un solo archivo**: si cambias una pantalla, toca solo el suyo. No repitas una regla al final para "pisar" la de arriba: cámbiala donde está. Un archivo nuevo se añade con su `<link>` en `tele.html` o `movil.html` (el orden importa: el de abajo manda). Las media queries van al final del archivo de su pantalla.
 - **Minijuegos:** sus estilos van dentro de su carpeta (p. ej. un `<style>` en `index.js`) con un **prefijo propio** en las clases (`rr-`, `mab-`…) para no pisar los de la tele. Pueden usar las variables `var(--tinta)`, `var(--titulo)`, `var(--sol)`, `var(--borde)`, `var(--relieve)`.
 
@@ -183,6 +186,8 @@ La tele llama a los métodos con `this` = el propio objeto. No se llama a `actua
 - `ctx.confeti(opciones?)`: explosión de confeti. `opciones`: `{ colores: ['#hex', …], cantidad, x, y }` (x, y de 0 a 1).
 
 **🫧 Fondo con movimiento:** un minijuego de pantalla quieta (preguntas, cartas, votaciones…) no puede quedarse en un fondo liso. Después de poner su HTML, usa `ponerFondo(ctx.contenedor, { colores: ['#arriba', '#abajo'], dibujos: ['jarra', 'corazon'] })` y `aparecer(elemento)` de `public/comun/fondo-juego.js` (los dibujos que hay, en `DIBUJOS` de ese archivo). Colores: los de su icono.
+
+**🖍️ Emojis:** `ponerIconos()` (`public/comun/iconos.js`) vigila la página y cambia cada emoji conocido por su dibujo, en cualquier texto que se ponga con `textContent`. No hay que llamar a nada. El `textContent` sigue siendo el mismo. No cambia lo que se pinta en un canvas ni lo que va en `content:` del CSS: ahí, `imagenIcono('🍺')` da la imagen. Con `data-emojis` en una etiqueta, dentro no se cambia nada (lo usan los acertijos del Quiz).
 
 **🎨 Icono obligatorio:** cada minijuego tiene un `icono.svg` en su carpeta, con el estilo de los demás (míralos de ejemplo):
 - cuadrado, `viewBox="0 0 128 128"`;
