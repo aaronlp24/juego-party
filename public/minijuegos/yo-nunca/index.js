@@ -16,6 +16,7 @@
 
 import { FRASES } from './frases.js';
 import { frasesGuardadas } from '../../comun/frases-guardadas.js';
+import { ponerFondo, aparecer } from '../../comun/fondo-juego.js';
 
 const RONDAS = 6;               // frases por partida
 const SEGUNDOS = 15;            // tiempo para contestar
@@ -112,10 +113,12 @@ export default {
 function empezarRonda() {
   fase = 'contestando';
   respuestas = {};
-  el.numero.textContent = `${ronda + 1} de ${frases.length}`;
+  el.numero.textContent = `Frase ${ronda + 1} de ${frases.length}`;
   el.frase.textContent = frases[ronda];
   el.resultado.replaceChildren();
+  el.esperando.replaceChildren();
   pintarEsperando();
+  aparecer(el.tarjeta, { desde: 'lado' });
   ctx.mensaje('🙊 ¿Lo has hecho? ¡Contesta en el móvil!');
   for (const j of jugadores) mandarBotones(j.id);
   cuenta = ctx.cuentaAtras(SEGUNDOS, ensenarResultado);
@@ -175,6 +178,7 @@ function ensenarFinal() {
   el.numero.textContent = '¡Fin!';
   el.intro.textContent = maximo > 0 ? `${pecadores.length > 1 ? 'Los más pecadores' : 'El más pecador'} de la noche…` : 'Sois todos unos santos…';
   el.frase.textContent = maximo > 0 ? `${unirNombres(pecadores.map((j) => j.nombre))} 😈` : '😇😇😇';
+  aparecer(el.tarjeta);
   el.resultado.replaceChildren(maximo > 0 ? columna(`${maximo} de ${frases.length}`, pecadores, 'yn-beben') : '');
   ctx.mensaje('😈 ¡El más pecador!');
   ctx.sonido('fanfarria');
@@ -195,15 +199,22 @@ function dibujarEscena() {
       .yn-caja { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
                  justify-content: center; gap: 3vh; padding: 10vh 4vw 4vh; box-sizing: border-box;
                  color: var(--tinta, #152f59); text-align: center; }
-      .yn-numero { font: 2.6vh var(--titulo, sans-serif); opacity: .7; }
       .yn-tarjeta { background: #fff; border: var(--borde, 5px solid #152f59); border-radius: 3vh;
                     box-shadow: var(--relieve, 0 8px #152f59); padding: 3vh 4vw; max-width: 80vw; transform: rotate(-1deg); }
       .yn-intro { font: 4vh var(--titulo, sans-serif); color: #e63946; }
       .yn-frase { font: 6vh/1.1 var(--titulo, sans-serif); margin-top: 1vh; }
-      .yn-esperando { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5vh; }
-      .yn-esperando img { width: 9vh; height: 9vh; border-radius: 50%; border: .6vh solid; background: #fff;
-                          opacity: .35; filter: grayscale(1); transition: all .3s; }
-      .yn-esperando img.yn-listo { opacity: 1; filter: none; transform: translateY(-1vh); }
+      .yn-esperando { display: flex; flex-wrap: wrap; justify-content: center; gap: 2vh 2vw; }
+      .yn-esperando:empty { display: none; }
+      /* Los que piensan se balancean; al contestar dan un salto y se quedan con su ✅ */
+      .yn-esperando .yn-persona { position: relative; padding: 1vh 1.2vh; min-width: 11vh; background: #fff; border: .45vh solid var(--tinta, #152f59);
+                          border-radius: 2.2vh; box-shadow: 0 .5vh var(--tinta, #152f59); transition: background .3s; }
+      .yn-esperando .yn-persona img { animation: yn-piensa 1.6s ease-in-out infinite alternate; }
+      .yn-esperando .yn-persona:nth-child(even) img { animation-delay: -.8s; }
+      .yn-esperando .yn-listo { background: var(--sol, #ffda38); animation: yn-hop .45s ease-out; }
+      .yn-esperando .yn-listo img { animation: none; }
+      .yn-esperando .yn-listo::after { content: '✅'; position: absolute; top: -1.6vh; right: -1.4vh; font-size: 3.4vh; }
+      @keyframes yn-piensa { from { transform: rotate(-8deg); } to { transform: rotate(8deg) translateY(-.4vh); } }
+      @keyframes yn-hop { 40% { transform: translateY(-3vh) scale(1.08); } }
       .yn-resultado { display: flex; gap: 3vw; justify-content: center; align-items: stretch; }
       .yn-columna { min-width: 28vw; padding: 2vh 2vw; border-radius: 3vh; border: .5vh solid var(--tinta, #152f59);
                     box-shadow: 0 .7vh var(--tinta, #152f59); animation: yn-entra .4s cubic-bezier(.3, 1.6, .5, 1); }
@@ -218,9 +229,21 @@ function dibujarEscena() {
       .yn-nadie { font: 2.6vh var(--titulo, sans-serif); opacity: .6; }
       @keyframes yn-entra { from { transform: scale(.5); opacity: 0; } }
       @keyframes yn-salta { to { transform: translateY(-1vh) rotate(6deg); } }
+
+      /* Tele en vertical */
+      @media (max-aspect-ratio: 1/1) {
+        .yn-caja { padding-top: 16vh; gap: 2.4vh; }
+        .yn-tarjeta { max-width: 88vw; }
+        .yn-intro { font-size: 2.8vh; }
+        .yn-frase { font-size: min(3.8vh, 6.6vw); }
+        .yn-resultado { flex-direction: column; gap: 2vh; width: 88vw; }
+        .yn-persona img { width: 6.5vh; height: 6.5vh; }
+        .yn-persona { font-size: 1.8vh; }
+        .yn-esperando .yn-persona { min-width: 9vh; }
+      }
     </style>
     <div class="yn-caja">
-      <div class="yn-numero"></div>
+      <div class="yn-numero fj-pastilla"></div>
       <div class="yn-tarjeta">
         <div class="yn-intro">Yo nunca he…</div>
         <div class="yn-frase"></div>
@@ -229,7 +252,9 @@ function dibujarEscena() {
       <div class="yn-resultado"></div>
     </div>
   `;
+  ponerFondo(ctx.contenedor, { colores: ['#ff9ddb', '#b557ea'], dibujos: ['jarra', 'halo', 'corazon'] });
   el.numero = ctx.contenedor.querySelector('.yn-numero');
+  el.tarjeta = ctx.contenedor.querySelector('.yn-tarjeta');
   el.intro = ctx.contenedor.querySelector('.yn-intro');
   el.frase = ctx.contenedor.querySelector('.yn-frase');
   el.esperando = ctx.contenedor.querySelector('.yn-esperando');
@@ -238,13 +263,20 @@ function dibujarEscena() {
 
 // Mientras se contesta: las caras se encienden cuando alguien ya ha contestado
 function pintarEsperando() {
-  el.esperando.replaceChildren();
-  for (const j of jugadores) {
-    const img = imagenAvatar(j);
-    img.title = j.nombre;
-    if (respuestas[j.id] !== undefined) img.classList.add('yn-listo');
-    el.esperando.append(img);
+  // La primera vez de cada frase creamos las tarjetitas; luego solo cambia quién está listo
+  if (!el.esperando.children.length) {
+    jugadores.forEach((j, i) => {
+      const persona = document.createElement('div');
+      const nombre = document.createElement('span');
+      nombre.textContent = j.nombre;          // textContent: ¡nunca innerHTML con nombres!
+      persona.append(imagenAvatar(j), nombre);
+      el.esperando.append(persona);
+      aparecer(persona, { retraso: 250 + i * 60 });
+    });
   }
+  jugadores.forEach((j, i) => {
+    el.esperando.children[i].className = 'yn-persona' + (respuestas[j.id] !== undefined ? ' yn-listo' : '');
+  });
 }
 
 // Una columna del resultado con un título y la gente que va en ella

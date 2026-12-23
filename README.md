@@ -178,7 +178,7 @@ Cada equipo tira de su cuerda y en el centro hay un nudo. Con 2 equipos es el ti
 ### 🏗️ Construid la torre
 *Hecho por Aaron · 1 a 8 jugadores · individual o por equipos (2, 3 o 4) · `construir-torre`*
 
-Cada equipo (o cada jugador, en individual) construye su torre en su trozo de pantalla. Arriba, una grúa mueve el bloque de lado a lado.
+Cada equipo (o cada jugador, en individual) construye su torre en su trozo de pantalla. Arriba, cada uno maneja una grúa que mueve el bloque de lado a lado. Si subís mucho, se hace de noche 🌙.
 
 - **Cómo se juega:** por **turnos**: al que le toca le sale **"⬇️ ¡SUELTA!"** en el móvil (los demás ven de quién es el turno). Pulsa cuando el bloque esté justo encima de la torre.
 - **Ojo con lo que sobresale:** se corta y se cae, y la torre se va estrechando. Si lo clavas: **¡Perfecto!** y no pierdes nada.
@@ -213,7 +213,7 @@ La tele hace una pregunta (*«¿Quién es más probable que… acabe llorando es
 
 La tele dice una frase (*«Yo nunca he… mentido para no ir a un plan»*) y cada uno contesta en el móvil.
 
-- **Cómo se juega:** pulsa **«🍺 Yo sí»** si lo has hecho o **«😇 Yo nunca»** si no. Las caras de la tele se encienden cuando alguien contesta.
+- **Cómo se juega:** pulsa **«🍺 Yo sí»** si lo has hecho o **«😇 Yo nunca»** si no. En la tele, la tarjeta de cada uno se pone amarilla cuando contesta.
 - **Quién bebe 🍺:** los que han dicho que sí. La tele los enseña a todos… ¡y quien no contesta a tiempo también bebe!
 - **Puntos:** 20 por cada «Yo sí» (premio a la sinceridad).
 - **Se acaba:** después de 6 frases (15 segundos cada una). Al final, la tele dice quién es **el más pecador** de la noche 😈.
@@ -221,7 +221,7 @@ La tele dice una frase (*«Yo nunca he… mentido para no ir a un plan»*) y cad
 ### ⚡ Reflejos
 *Hecho por Aaron · 2 a 8 jugadores · individual · 🍺 de beber · `reflejos`*
 
-En la tele hay un semáforo en rojo. En un momento al azar se pone **verde**… ¡y hay que pulsar!
+En la tele hay un botón con cara de pocos amigos y todo está en rojo. En un momento al azar la pantalla entera se pone **verde**… ¡y hay que pulsar!
 
 - **Cómo se juega:** el botón **«⚡ ¡YA!»** ya está en el móvil desde el principio. Púlsalo en cuanto la tele se ponga verde.
 - **Trampa:** a veces la tele se pone **amarilla** un momento antes. ¡No piques!
@@ -399,6 +399,7 @@ public/
   comun/colores.js        ← colores de los jugadores
   comun/dibujo.js         ← pintar los dibujos del móvil en la tele
   comun/avatares.js       ← lista de avatares (para añadir o quitar uno, aquí)
+  comun/fondo-juego.js    ← fondo con dibujos en movimiento para los minijuegos
   minijuegos/
     lista.js              ← qué minijuegos salen en el juego
     _plantilla-2d/        ← plantilla para copiar

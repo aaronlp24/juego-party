@@ -913,7 +913,6 @@ function iniciarRonda() {
     : `Ronda ${partida.indice + 1} de ${partida.lista.length}`;
   $('intro-nombre').textContent = modulo.nombre || carpeta;
   $('intro-instrucciones').textContent = modulo.instrucciones || '';
-  $('intro-autor').textContent = modulo.autor ? `Hecho por ${modulo.autor}` : '';
   let detalles = `${textoJugadores(info)} jugadores  ·  ${textoEquipos(info)}`;
   if (partida.equipos && info.equipos === 'no') detalles = '👤 Cada uno juega solo: tu equipo gana la media de sus jugadores';
   else if (partida.equipos) detalles = '🤝 ¡Se juega por equipos!';
