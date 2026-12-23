@@ -16,6 +16,7 @@
 
 import { RETOS } from './retos.js';
 import { frasesGuardadas } from '../../comun/frases-guardadas.js';
+import { ponerFondo, aparecer } from '../../comun/fondo-juego.js';
 
 const RONDAS = 4;
 const SEGUNDOS_RETO = 60;       // tiempo para hacer el reto
@@ -126,6 +127,7 @@ function empezarRonda() {
   fase = 'girando';
   votos = {};
   el.reto.classList.remove('rr-ver');
+  el.girando.hidden = false;
   el.votos.replaceChildren();
   el.aviso.textContent = '';
   el.aviso.classList.remove('rr-ver');
@@ -164,6 +166,7 @@ function ensenarReto() {
   el.retoNombre.textContent = elegido.nombre;   // textContent: ¡nunca innerHTML con nombres!
   el.retoNombre.style.color = elegido.color;
   el.retoTexto.textContent = reto;
+  el.girando.hidden = true;
   el.reto.classList.add('rr-ver');
   ctx.sonido('go');
   ctx.mensaje(`🎯 ¡Reto para ${elegido.nombre}!`);
@@ -258,21 +261,29 @@ function dibujarEscena() {
     <style>
       .rr-caja { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
                  gap: 4vw; padding: 9vh 4vw 4vh; box-sizing: border-box; color: var(--tinta, #152f59); overflow: hidden; }
-      .rr-izquierda { display: flex; flex-direction: column; align-items: center; gap: 2vh; }
-      .rr-ronda { font: 2.6vh var(--titulo, sans-serif); opacity: .7; }
-      .rr-ruleta { position: relative; width: min(52vh, 44vw); height: min(52vh, 44vw); flex-shrink: 0; }
+      .rr-izquierda { display: flex; flex-direction: column; align-items: center; gap: 5.5vh; }
+      .rr-ruleta { --rueda: min(52vh, 44vw); position: relative; width: var(--rueda); height: var(--rueda); flex-shrink: 0; }
       .rr-flecha { position: absolute; top: -3.5vh; left: 50%; transform: translateX(-50%); z-index: 2; width: 0; height: 0;
                    border-left: 3vh solid transparent; border-right: 3vh solid transparent; border-top: 6vh solid #e63946;
                    filter: drop-shadow(0 .5vh 0 var(--tinta, #152f59)); }
       .rr-rueda { position: absolute; inset: 0; border-radius: 50%; border: var(--borde, 6px solid #152f59);
                   box-shadow: var(--relieve, 0 10px #152f59); transition: transform ${MS_GIRO}ms cubic-bezier(.15, .85, .25, 1); }
-      .rr-cara { position: absolute; left: 50%; top: 50%; width: 9vh; height: 9vh; margin: -4.5vh 0 0 -4.5vh; }
+      .rr-cara { --cara: calc(var(--rueda) * .173); position: absolute; left: 50%; top: 50%; width: var(--cara); height: var(--cara);
+                 margin: calc(var(--cara) / -2) 0 0 calc(var(--cara) / -2); }
       .rr-cara img { width: 100%; height: 100%; border-radius: 50%; border: .6vh solid #fff; background: #fff;
                      box-shadow: 0 .4vh var(--tinta, #152f59); }
       .rr-eje { position: absolute; left: 50%; top: 50%; width: 9vh; height: 9vh; margin: -4.5vh 0 0 -4.5vh; border-radius: 50%;
                 background: var(--sol, #ffda38); border: .6vh solid var(--tinta, #152f59); display: flex; align-items: center;
                 justify-content: center; font-size: 5vh; z-index: 1; }
-      .rr-derecha { width: min(40vw, 75vh); display: flex; flex-direction: column; gap: 3vh; }
+      /* Mientras gira: el hueco de la derecha no se queda vacío */
+      .rr-girando { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 2vh; text-align: center; color: #fff;
+                    font: 400 min(7vh, 5vw)/1.1 var(--titulo); -webkit-text-stroke: .13em var(--tinta); paint-order: stroke fill; }
+      .rr-girando[hidden] { display: none; }
+      .rr-girando span:first-child { font-size: 2.4em; line-height: 1; -webkit-text-stroke: 0; animation: rr-tambor .28s ease-in-out infinite alternate; }
+      .rr-girando span:last-child { animation: latir .9s ease-in-out infinite; }
+      @keyframes rr-tambor { from { transform: rotate(-7deg); } to { transform: rotate(7deg) translateY(-1vh); } }
+      .rr-eje { animation: latir 1.2s ease-in-out infinite; }
+      .rr-derecha { position: relative; width: min(40vw, 75vh); display: flex; flex-direction: column; gap: 3vh; }
       .rr-reto { background: #fff; border: var(--borde, 5px solid #152f59); border-radius: 3vh; box-shadow: var(--relieve, 0 8px #152f59);
                  padding: 3vh 3vw; text-align: center; opacity: 0; transform: scale(.5) rotate(-8deg);
                  transition: opacity .3s, transform .45s cubic-bezier(.3, 1.6, .5, 1); }
@@ -288,10 +299,25 @@ function dibujarEscena() {
                   paint-order: stroke; text-shadow: 0 .5vh var(--tinta, #152f59); opacity: 0; transform: scale(.6);
                   transition: opacity .25s, transform .3s cubic-bezier(.3, 1.6, .5, 1); }
       .rr-aviso.rr-ver { opacity: 1; transform: scale(1); }
+
+      /* Tele en vertical */
+      @media (max-aspect-ratio: 1/1) {
+        .rr-caja { flex-direction: column; gap: 3vh; padding: 11vh 4vw 2vh; }
+        .rr-ruleta { --rueda: min(32vh, 76vw); }
+        .rr-derecha { width: 88vw; min-height: 34vh; gap: 2vh; }
+        .rr-reto { padding: 2vh 4vw; }
+        .rr-reto-nombre { font-size: 4vh; }
+        .rr-reto-texto { font-size: min(3.2vh, 5.4vw); margin-top: 1vh; }
+        .rr-girando { font-size: min(5vh, 8vw); }
+        .rr-votos { gap: 1.2vh; min-height: 6vh; }
+        .rr-voto img { width: 4.6vh; height: 4.6vh; }
+        .rr-voto span { font-size: 2.4vh; }
+        .rr-aviso { font-size: min(3.4vh, 5.8vw); }
+      }
     </style>
     <div class="rr-caja">
       <div class="rr-izquierda">
-        <div class="rr-ronda"></div>
+        <div class="rr-ronda fj-pastilla"></div>
         <div class="rr-ruleta">
           <div class="rr-flecha"></div>
           <div class="rr-rueda"></div>
@@ -299,6 +325,7 @@ function dibujarEscena() {
         </div>
       </div>
       <div class="rr-derecha">
+        <div class="rr-girando"><span>🥁</span><span>¿A quién le tocará…?</span></div>
         <div class="rr-reto">
           <div class="rr-reto-para">Reto para…</div>
           <div class="rr-reto-nombre"></div>
@@ -309,7 +336,9 @@ function dibujarEscena() {
       </div>
     </div>
   `;
+  ponerFondo(ctx.contenedor, { colores: ['#6fe3fb', '#1c8fd6'], dibujos: ['diana', 'estrella', 'dado'] });
   el.ronda = ctx.contenedor.querySelector('.rr-ronda');
+  el.girando = ctx.contenedor.querySelector('.rr-girando');
   el.rueda = ctx.contenedor.querySelector('.rr-rueda');
   el.reto = ctx.contenedor.querySelector('.rr-reto');
   el.retoNombre = ctx.contenedor.querySelector('.rr-reto-nombre');
@@ -326,7 +355,7 @@ function dibujarEscena() {
     cara.className = 'rr-cara';
     const angulo = (i + 0.5) * quesito;
     // Giramos hasta el centro de su quesito y lo alejamos del centro
-    cara.style.transform = `rotate(${angulo}deg) translateY(calc(min(52vh, 44vw) * -0.32))`;
+    cara.style.transform = `rotate(${angulo}deg) translateY(calc(var(--rueda) * -0.32))`;
     const img = document.createElement('img');
     img.src = j.avatar;
     img.alt = '';

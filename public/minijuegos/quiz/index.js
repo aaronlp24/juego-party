@@ -3,6 +3,7 @@ import { crearPista } from './pista.js';
 import { imagenDe, prepararImagenes } from './imagenes.js';
 import { estaSilenciado } from '../../tele/sonido.js';
 import { preguntas } from './preguntas.js';
+import { ponerFondo, aparecer } from '../../comun/fondo-juego.js';
 
 const colores = ['#d33860', '#2865cd', '#a75808', '#087e72', '#6d3fc4']; // el 5.º solo en la votación de temas
 const letras = 'ABCDE';
@@ -74,7 +75,7 @@ export default {
     ctx.contenedor.innerHTML = `
       <style>
         /* Plató de concurso: fondo morado con focos, pero con las letras, bordes y relieve del juego */
-        .quiz {height:100%; display:grid; align-content:center; justify-items:center;
+        .quiz {position:relative; isolation:isolate; height:100%; display:grid; align-content:center; justify-items:center;
           gap:2.4vh; padding-top:5vh; text-align:center; color:white;
           background:
             radial-gradient(ellipse 60% 45% at 50% 0, #8f5cf066, transparent 70%),
@@ -98,8 +99,9 @@ export default {
         .quiz footer {padding:.8vh 2.4vh; font:400 min(3.1vh,2.8vw) var(--titulo); color:var(--tinta);
           background:var(--sol); border:var(--borde); border-radius:99vh; box-shadow:0 .6vh 0 var(--tinta)}
         .quiz footer:empty {display:none}
-        .quiz .correcta {transform:scale(1.04); outline:.7vh solid #92ffbf; outline-offset:.5vh;
+        .quiz .correcta {animation:quiz-acierto .9s ease-in-out infinite alternate; transform:scale(1.04); outline:.7vh solid #92ffbf; outline-offset:.5vh;
           box-shadow:inset 0 -.8vh #0003, 0 .9vh 0 var(--tinta), 0 0 5vh #92ffbf99}
+        @keyframes quiz-acierto {to {transform:scale(1.08)}}
         .quiz aside {font-size:min(11vh,10vw); line-height:1.4; filter:drop-shadow(0 .8vh 0 #0006)}
         .quiz aside:empty {display:none}
         .quiz canvas {display:block; width:min(48vh,80vw); background:#eeeaff; border-radius:2vh;
@@ -128,6 +130,7 @@ export default {
       </style>
       <div class="quiz"><h2></h2><aside></aside><section></section><footer></footer></div>`;
     this.panel = ctx.contenedor.querySelector('.quiz');
+    ponerFondo(this.panel, { dibujos: ['pregunta', 'bombilla', 'estrella'] }); // sin colores: el quiz ya tiene su plató
     // La URL /tele?quiz=fotos permite probar las pistas del editor sin cambiar la partida normal.
     const fotos = [...this.banco.Anime, ...this.banco.Películas].filter(f => f.imagen);
     this.preparandoFotos = new URLSearchParams(window.location?.search).get('quiz') === 'fotos' && fotos.length >= 5;
@@ -162,6 +165,7 @@ export default {
       obra.textContent = parte;
       enunciado.append(obra);
     });
+    aparecer(enunciado);
     const rejilla = this.panel.querySelector('section');
     rejilla.replaceChildren();
     opciones.forEach((texto, i) => {
@@ -171,6 +175,7 @@ export default {
       letra.textContent = letras[i];
       tarjeta.append(letra, texto);
       rejilla.append(tarjeta);
+      aparecer(tarjeta, { retraso: 200 + i * 90 });
     });
     this.estado = this.panel.querySelector('footer');
     this.reloj = this.ctx.cuentaAtras(segundos, () => this.cerrar());

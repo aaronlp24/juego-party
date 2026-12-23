@@ -65,6 +65,7 @@ public/
   comun/estilos/               ← fuentes, dibujos y colores que usan la tele y el móvil
   comun/frases-guardadas.js    ← juegos de frases: junta las suyas con las del editor
   comun/desplegable.js         ← desplegable con el estilo del juego (en vez de <select>)
+  comun/fondo-juego.js         ← fondo de color con dibujos en movimiento para minijuegos
   minijuegos/lista.js          ← lista de minijuegos activos
   minijuegos/<carpeta>/index.js← cada minijuego
   minijuegos/<carpeta>/icono.svg← su icono (OBLIGATORIO, ver «Plantilla de minijuego»)
@@ -92,7 +93,7 @@ El cliente de Socket.IO se carga con `<script src="/socket.io/socket.io.js"></sc
 Para no chocar al juntar ramas, los estilos están repartidos en archivos pequeños:
 - **Tele:** `public/tele/estilos/`: `base.css` (lo común: botones, tarjetas, títulos, lista de jugadores) y un archivo por pantalla: `sala`, `configurar`, `equipos`, `intro`, `jugando` (barra de mensajes de arriba), `resultados`, `podio`, `avisos`. El fondo: `fondo` (cielo y prado quietos) y `decorado` (el de los menús, con movimiento).
 - **Móvil:** `public/movil/estilos/`: `base.css`, `entrar.css`, `juego.css` (cabecera y zona del mando) y uno por tipo de mando (`espera`, `botones`, `texto`, `joystick`, `dibujo`, `sala`).
-- **Común:** `public/comun/estilos/`: `fuentes.css` (letras incrustadas), `dibujos.css` (pradera, estrellas, amiguitos) , `marca.css` (colores `--tinta`, `--azul`, `--sol`, `--titulo` y el título «JUEGO PARTY») y `desplegable.css` (el de `comun/desplegable.js`). Cada pantalla tiene su cielo en su `fondo.css`.
+- **Común:** `public/comun/estilos/`: `fuentes.css` (letras incrustadas), `dibujos.css` (pradera, estrellas, amiguitos) , `marca.css` (colores `--tinta`, `--azul`, `--sol`, `--titulo` y el título «JUEGO PARTY») `desplegable.css` (el de `comun/desplegable.js`) y `fondo-juego.css` (el de `comun/fondo-juego.js`, con la etiqueta amarilla `.fj-pastilla` de «Ronda 1 de 5»). Cada pantalla tiene su cielo en su `fondo.css`.
 - **Reglas:** cada clase vive en **un solo archivo**: si cambias una pantalla, toca solo el suyo. No repitas una regla al final para "pisar" la de arriba: cámbiala donde está. Un archivo nuevo se añade con su `<link>` en `tele.html` o `movil.html` (el orden importa: el de abajo manda). Las media queries van al final del archivo de su pantalla.
 - **Minijuegos:** sus estilos van dentro de su carpeta (p. ej. un `<style>` en `index.js`) con un **prefijo propio** en las clases (`rr-`, `mab-`…) para no pisar los de la tele. Pueden usar las variables `var(--tinta)`, `var(--titulo)`, `var(--sol)`, `var(--borde)`, `var(--relieve)`.
 
@@ -143,7 +144,7 @@ La tele manda `{ tipo, ...opciones }`. Cada tipo es un archivo `public/movil/man
 ```js
 export default {
   nombre: 'Nombre bonito',
-  autor: 'Quién lo ha hecho',
+  autor: 'Quién lo ha hecho',        // solo para nosotros: no sale en pantalla
   instrucciones: 'Frase corta que sale en la tele antes de empezar',
   jugadores: { min: 2, max: 8 },     // opcional (por defecto 1–8): para cuántos jugadores es
   equipos: 'no',                     // opcional: 'no' (individual, por defecto) | 'si' (individual o equipos) | 'solo' (solo equipos)
@@ -178,6 +179,8 @@ La tele llama a los métodos con `this` = el propio objeto. No se llama a `actua
 - `ctx.sonido(nombre, opciones?)`: suena un efecto. `nombre` = uno común (`'entrar'`, `'tic'`, `'go'`, `'puntos'`, `'fanfarria'`) o un archivo tuyo: `new URL('./boom.mp3', import.meta.url).href`. `opciones`: `{ volumen /* 0–1 */, velocidad /* 1 = normal */ }`. Devuelve `{ parar() }`. Se corta solo al terminar.
 - `ctx.musica(ruta, opciones?)`: música en bucle mientras dura el minijuego (se para sola).
 - `ctx.confeti(opciones?)`: explosión de confeti. `opciones`: `{ colores: ['#hex', …], cantidad, x, y }` (x, y de 0 a 1).
+
+**🫧 Fondo con movimiento:** un minijuego de pantalla quieta (preguntas, cartas, votaciones…) no puede quedarse en un fondo liso. Después de poner su HTML, usa `ponerFondo(ctx.contenedor, { colores: ['#arriba', '#abajo'], dibujos: ['jarra', 'corazon'] })` y `aparecer(elemento)` de `public/comun/fondo-juego.js` (los dibujos que hay, en `DIBUJOS` de ese archivo). Colores: los de su icono.
 
 **🎨 Icono obligatorio:** cada minijuego tiene un `icono.svg` en su carpeta, con el estilo de los demás (míralos de ejemplo):
 - cuadrado, `viewBox="0 0 128 128"`;

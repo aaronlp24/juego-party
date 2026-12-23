@@ -497,8 +497,11 @@ function dibujarEscena() {
   // Solo estructura fija; los nombres y las palabras se ponen con textContent
   ctx.contenedor.innerHTML = `
     <style>
-      .da-fondo { position: absolute; inset: 0; background: url("data:image/svg+xml,${garabatos}") 0 0 / 34vh, linear-gradient(160deg, #ffc24d, #ff7f50);
+      .da-fondo { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(160deg, #ffc24d, #ff7f50);
                   color: var(--tinta); font: 900 3vh Nunito, sans-serif; }
+      /* Los garabatos se mueven despacio (justo lo que mide el dibujo: no se nota el salto) */
+      .da-fondo::before { content: ""; position: absolute; inset: 0 -34vh -34vh 0; background: url("data:image/svg+xml,${garabatos}") 0 0 / 34vh; animation: da-pasear 30s linear infinite; }
+      @keyframes da-pasear { to { transform: translate(-34vh, -34vh); } }
       .da-fondo [hidden] { display: none !important; }
       .da-caja { position: absolute; inset: 9vh 3vw 4vh; display: flex; align-items: center; justify-content: center; gap: 3.5vw; }
 

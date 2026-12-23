@@ -16,6 +16,8 @@
 //  Valores: As = 1, J = 11, Q = 12, K = 13.
 // =============================================================
 
+import { ponerFondo, aparecer } from '../../comun/fondo-juego.js';
+
 const SEGUNDOS_TURNO = 10;      // si no elige, elige el juego al azar
 const MS_REVELAR = 900;         // lo que tarda la carta en darse la vuelta
 const MS_TRAS_TURNO = 2600;     // pausa para ver qué ha pasado
@@ -124,10 +126,12 @@ function empezarTurno() {
   el.turnoAvatar.src = j.avatar;
   el.turnoAvatar.style.borderColor = j.color;
   el.turnoNombre.textContent = j.nombre;   // textContent: ¡nunca innerHTML con nombres!
+  aparecer(el.turno, { desde: 'lado' });
   el.aviso.textContent = '';
   el.aviso.className = 'mab-aviso';
   pintarCarta(el.siguiente, null);
   el.siguiente.classList.remove('mab-girada');
+  aparecer(el.siguiente, { desde: 'lado', retraso: 150 });
   el.flecha.textContent = '❔';
   pintarCadena();
   el.ronda.textContent = `Turno ${turno + 1} de ${totalTurnos}`;
@@ -172,6 +176,7 @@ function revelar(eleccion) {
   pintarCarta(el.siguiente, nueva);
   el.siguiente.classList.add('mab-girada');
   el.flecha.textContent = eleccion === 'alta' ? '⬆️' : '⬇️';
+  aparecer(el.flecha);
   ctx.sonido('tic');
 
   const acierta = eleccion === 'alta' ? nueva.valor > carta.valor : nueva.valor < carta.valor;
@@ -199,6 +204,7 @@ function revelar(eleccion) {
       // La carta nueva pasa a ser la de referencia
       carta = nueva;
       pintarCarta(el.actual, carta);
+      aparecer(el.actual);
       turno++;
       if (turno < totalTurnos) empezarTurno();
       else acabar();
@@ -271,11 +277,17 @@ function dibujarEscena() {
     <style>
       .mab-caja { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
                   justify-content: center; gap: 3vh; padding: 10vh 4vw 4vh; box-sizing: border-box; color: var(--tinta, #152f59); }
-      .mab-ronda { font: 2.6vh var(--titulo, sans-serif); opacity: .7; }
-      .mab-turno { display: flex; align-items: center; gap: 1.5vw; font: 4.5vh var(--titulo, sans-serif); }
+      .mab-turno { display: flex; align-items: center; gap: 1.5vw; font: 4.5vh var(--titulo, sans-serif);
+                  padding: .8vh 3vh .8vh 1vh; background: #fff; border: .5vh solid var(--tinta, #152f59); border-radius: 99vh; box-shadow: 0 .6vh var(--tinta, #152f59); }
+      .mab-turno img { animation: mab-saluda 1.2s ease-in-out infinite alternate; }
+      @keyframes mab-saluda { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
       .mab-turno img { width: 9vh; height: 9vh; border-radius: 50%; border: .7vh solid; background: #fff; }
       .mab-mesa { display: flex; align-items: center; gap: 4vw; }
-      .mab-flecha { font-size: 9vh; min-width: 10vh; text-align: center; }
+      .mab-flecha { font-size: 9vh; min-width: 10vh; text-align: center; animation: mab-flota 1.1s ease-in-out infinite alternate; }
+      @keyframes mab-flota { from { transform: translateY(-1vh); } to { transform: translateY(1vh); } }
+      /* La carta tapada tiembla un poco: ¡a ver qué sale! */
+      .mab-siguiente:not(.mab-girada) { animation: mab-intriga 2.2s ease-in-out infinite; }
+      @keyframes mab-intriga { 0%, 60%, 100% { transform: none; } 70%, 86% { transform: rotate(-3deg) translateY(-1vh); } 78%, 94% { transform: rotate(3deg) translateY(-1vh); } }
       .mab-carta { position: relative; width: 26vh; height: 37vh; perspective: 100vh; }
       .mab-carta > div { position: absolute; inset: 0; border-radius: 2.5vh; border: .6vh solid var(--tinta, #152f59);
                   box-shadow: 0 .9vh var(--tinta, #152f59); backface-visibility: hidden; transition: transform .8s cubic-bezier(.4, 1.4, .5, 1); }
@@ -296,9 +308,18 @@ function dibujarEscena() {
       .mab-aviso.mab-bien, .mab-aviso.mab-mal { opacity: 1; transform: scale(1); }
       .mab-aviso.mab-bien { color: #9dffb0; }
       .mab-aviso.mab-mal { color: #ffd166; }
+
+      /* Tele en vertical */
+      @media (max-aspect-ratio: 1/1) {
+        .mab-carta { width: 32vw; height: 45vw; }
+        .mab-flecha { font-size: 12vw; min-width: 14vw; }
+        .mab-centro { font-size: 18vw; }
+        .mab-aviso { font-size: min(4vh, 6.4vw); text-align: center; }
+        .mab-cadena { font-size: min(3vh, 5vw); }
+      }
     </style>
     <div class="mab-caja">
-      <div class="mab-ronda"></div>
+      <div class="mab-ronda fj-pastilla"></div>
       <div class="mab-turno"><img alt=""><span></span></div>
       <div class="mab-mesa">
         ${hueco('mab-actual')}
@@ -310,6 +331,8 @@ function dibujarEscena() {
     </div>
   `;
   el.ronda = ctx.contenedor.querySelector('.mab-ronda');
+  el.turno = ctx.contenedor.querySelector('.mab-turno');
+  ponerFondo(ctx.contenedor, { colores: ['#5fe0a0', '#128a5a'], dibujos: ['pica', 'corazon', 'trebol', 'rombo'] });
   el.turnoAvatar = ctx.contenedor.querySelector('.mab-turno img');
   el.turnoNombre = ctx.contenedor.querySelector('.mab-turno span');
   el.actual = ctx.contenedor.querySelector('.mab-actual');

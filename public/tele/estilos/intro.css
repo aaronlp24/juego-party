@@ -39,7 +39,6 @@
   animation: intro-sube .4s .7s ease-out backwards;
 }
 .intro-doble { font: 400 4.6rem var(--titulo); animation: latir 1s ease-in-out infinite; }
-.intro-autor { margin: 0; font-size: 2.8rem; opacity: 0.75; animation: intro-sube .4s .85s ease-out backwards; }
 .intro-cuenta {
   margin: 2vh 0 0;
   font: 900 18rem/1 var(--titulo);

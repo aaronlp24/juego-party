@@ -1,0 +1,50 @@
+/* =============================================================
+   FONDO CON MOVIMIENTO PARA MINIJUEGOS DE PANTALLA QUIETA
+   (preguntas, cartas, votaciones…). Lo pone comun/fondo-juego.js:
+   un degradado con el color del juego y dibujitos blancos que suben.
+
+   Aquí también está .fj-pastilla, la etiqueta amarilla de «Ronda 1 de 5».
+   ============================================================= */
+
+.fj-fondo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    repeating-conic-gradient(from -5deg at 50% 60%, #ffffff17 0deg 10deg, transparent 10deg 22.5deg),
+    linear-gradient(160deg, var(--fj-1), var(--fj-2));
+}
+/* Sin colores: solo los dibujos, por detrás del contenido (para juegos con fondo propio) */
+.fj-fondo.fj-transparente { background: none; z-index: -1; }
+
+/* Cada dibujito sube despacio, balanceándose */
+.fj-dibujo {
+  position: absolute;
+  left: var(--x);
+  top: 100%;
+  width: var(--ancho);
+  aspect-ratio: 1;
+  background: var(--imagen) center / contain no-repeat;
+  opacity: .3;
+  will-change: transform;
+  animation: fj-subir var(--dura) linear var(--retraso) infinite;
+}
+.fj-transparente .fj-dibujo { opacity: .16; }
+@keyframes fj-subir {
+  from { transform: translate(0, 0) rotate(-14deg); }
+  25% { transform: translate(3vh, -31vh) rotate(12deg); }
+  50% { transform: translate(-1vh, -62vh) rotate(-10deg); }
+  75% { transform: translate(3vh, -93vh) rotate(14deg); }
+  to { transform: translate(0, -125vh) rotate(-14deg); }
+}
+
+.fj-pastilla {
+  padding: .6vh 2.4vh .7vh;
+  font: 400 2.8vh/1.2 var(--titulo);
+  color: var(--tinta);
+  background: var(--sol);
+  border: .45vh solid var(--tinta);
+  border-radius: 99vh;
+  box-shadow: 0 .5vh 0 var(--tinta);
+}

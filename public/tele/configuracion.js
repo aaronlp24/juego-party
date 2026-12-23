@@ -253,7 +253,6 @@ export function pintarConfigurador(raiz, { minijuegos, numJugadores, config, alC
       crear('span', 'insignia', textoJugadores(info)),
       crear('span', 'insignia', textoEquipos(info)),
     );
-    if (modulo.autor) insignias.append(crear('span', 'insignia insignia-autor', `✏️ ${modulo.autor}`));
 
     // Su icono (icono.svg de su carpeta). Si no tiene: ❓ y aviso, porque es obligatorio.
     if (icono) {
