@@ -1,0 +1,64 @@
+/* =============================================================
+   MANDO "frente": cómo se juega y, después, la palabra enorme.
+   El tamaño y el giro de la palabra los pone frente.js.
+   ============================================================= */
+.mando-frente {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--hueco);
+}
+.mando-frente [hidden], .mando-frente[hidden] { display: none; }
+.mando-frente .mando-titulo { margin-bottom: 0; }
+.frente-pasos {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(8px, 2.5dvh, 20px);
+}
+.frente-pasos p {
+  margin: 0;
+  padding: clamp(8px, 2dvh, 18px) 16px;
+  background: white;
+  border: var(--borde);
+  border-radius: 22px;
+  box-shadow: var(--relieve);
+  font: 400 clamp(1.15rem, 5.6vmin, 1.7rem)/1.2 var(--titulo);
+  text-align: center;
+  text-wrap: balance;
+}
+.mando-frente .boton-accion { height: clamp(64px, 16dvh, 130px); }
+
+.frente-cartel {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  background: var(--azul);
+  touch-action: none;
+}
+.frente-cartel[data-destello="bien"] { background: #2fc46b !important; }
+.frente-cartel[data-destello="paso"] { background: #ff9d2e !important; }
+.frente-texto {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  grid-template: 100% / 100%;
+  align-items: center;
+  text-align: center;
+  font-family: var(--titulo);
+  line-height: 1.05;
+  color: white;
+  -webkit-text-stroke: .13em var(--tinta);
+  paint-order: stroke fill;
+}
+.frente-texto span { text-wrap: balance; }
+
+@media (max-height: 420px) {
+  .frente-pasos { flex-direction: row; align-items: stretch; }
+  .frente-pasos p { flex: 1; display: grid; place-items: center; padding: 8px; font-size: 1rem; }
+}

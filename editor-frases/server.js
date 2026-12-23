@@ -16,6 +16,7 @@ const JUEGOS = {
   'quien-es-mas-probable': { nombre: '👉 ¿Quién es más probable…?', antes: '¿Quién es más probable que…', archivo: 'preguntas.js', lista: 'PREGUNTAS' },
   'dibuja-adivina': { nombre: '🎨 Dibuja y adivina', antes: 'Dibuja:', archivo: 'palabras.js', lista: 'PALABRAS' },
   'foto-reto': { nombre: '📷 Foto reto', antes: 'Foto:', archivo: 'retos.js', lista: 'RETOS' },
+  'movil-frente': { nombre: '📱 Móvil en la frente', antes: 'Palabra:', archivo: 'palabras.js', lista: 'PALABRAS' },
   'ruleta-retos': { nombre: '🎡 Ruleta de retos', antes: 'Reto:', archivo: 'retos.js', lista: 'RETOS' },
 };
 const MAX_LETRAS = 120;

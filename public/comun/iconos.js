@@ -85,6 +85,7 @@ export const ICONOS = {
   '🔀': linea('M7 20h10q6 0 10 6l8 12q4 6 10 6h9M47 36l9 8-9 8', ROSA, 5) + linea('M7 44h10q6 0 10-6l8-12q4-6 10-6h9M47 12l9 8-9 8', CIELO, 5),
   '🔁': linea('M12 29q0-13 14-13h24M42 8l9 8-9 8', CIELO, 5) + linea('M52 36q0 13-14 13H14M22 41l-9 8 9 8', ROSA, 5),
   '↩': linea('M12 25h27q14 0 14 13T39 51H24M23 13L11 25l12 12', CIELO, 6),
+  '🌍': circulo(32, 32, 25, CIELO) + `<path d="M12 20q8-12 19-12 5 5-2 9 6 5-1 9-9 1-8 9-7 2-12-4M40 26q9-6 15 0 3 14-9 25-9-2-6-11-6-7 0-14z" fill="${VERDE}" stroke-width="4"/>`,
   '🏠': `<path d="M13 30v27h38V30" fill="#fff"/><path d="M26 57V41h12v16" fill="${AZUL}"/><path d="M5 32L32 8l27 24-5 5-22-19L10 37z" fill="${ROJO}"/>`,
   '📱': movil(AZUL),
   '📵': movil(GRIS) + linea('M10 10l44 44', ROJO, 6),
