@@ -40,6 +40,8 @@ export async function pedirOpenings(animes) {
 function elegirOpening(anime, temas) {
   const posibles = temas
     .filter((tema) => tema.type === 'OP' && (!anime.openings || anime.openings.includes(tema.sequence ?? 1)))
+    // Algunos salen repetidos porque se volvieron a emitir con otra música: vale el primero
+    .filter((tema, i, todos) => todos.findIndex((otro) => (otro.sequence ?? 1) === (tema.sequence ?? 1)) === i)
     .map((tema) => {
       // Cada opening puede tener varias versiones: vale cualquiera, pero no las cantadas en inglés (-EN)
       const sonidos = tema.animethemeentries

@@ -23,6 +23,7 @@ const MS_REVELAR = 6500;        // cuánto se ve la respuesta (la canción sigue
 const MS_CARGA = 9000;          // si una canción tarda más en cargar, se cambia por otra
 const MS_SIN_INTERNET = 5000;   // cuánto se ve el aviso si no hay música
 const VOLUMEN = 0.8;
+const CLAVE_SONADOS = 'opening-sonados'; // dónde los recuerda la tele (localStorage)
 const PUNTOS_ORDEN = [20, 17, 14, 12, 10, 8, 6, 5];
 const COLORES = ['#d9365f', '#2563d8', '#b8640a', '#0b8f72']; // A, B, C y D
 
@@ -68,7 +69,7 @@ export default {
     ctx.mandarPantalla('todos', { tipo: 'espera', emoji: '🎧', texto: '¡Sube el volumen de la tele!' });
 
     try {
-      const elegidos = barajar(sinRepetirSaga(barajar([...ANIMES]))).slice(0, RONDAS + DE_SOBRA);
+      const elegidos = sinRepetirSaga(barajar(sinSonar())).slice(0, RONDAS + DE_SOBRA);
       const encontrados = await pedirOpenings(elegidos);
       if (mio !== vivo) return; // han salido del juego mientras cargaba
       openings = barajar(encontrados);
@@ -173,6 +174,7 @@ function cargarSonido(opening) {
 function empezarRonda() {
   fase = 'sonando';
   ronda++;
+  apuntarSonado(actual.anime);
   el.numero.textContent = `Opening ${ronda} de ${RONDAS}`;
   el.caja.className = 'ao ao-sonando';
   el.titulo.textContent = '¿De qué anime es?';
@@ -245,6 +247,31 @@ function avisarSinMusica() {
 // =============================================================
 //  AYUDAS
 // =============================================================
+
+// La tele recuerda los animes que ya han sonado, para no repetirlos en la partida
+// siguiente. Cuando quedan pocos por sonar, olvida la mitad más antigua.
+function leerSonados() {
+  try {
+    const lista = JSON.parse(localStorage.getItem(CLAVE_SONADOS));
+    return Array.isArray(lista) ? lista : [];
+  } catch {
+    return [];
+  }
+}
+
+function sinSonar() {
+  let sonados = leerSonados();
+  const quedan = () => ANIMES.filter((a) => !sonados.includes(a.slug));
+  if (sinRepetirSaga(quedan()).length < RONDAS + DE_SOBRA) {
+    sonados = sonados.slice(Math.ceil(sonados.length / 2));
+    localStorage.setItem(CLAVE_SONADOS, JSON.stringify(sonados));
+  }
+  return quedan();
+}
+
+function apuntarSonado(anime) {
+  localStorage.setItem(CLAVE_SONADOS, JSON.stringify([...leerSonados(), anime.slug]));
+}
 
 function sinRepetirSaga(animes) {
   const vistas = new Set();

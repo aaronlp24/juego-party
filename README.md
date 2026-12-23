@@ -154,6 +154,7 @@ Suena el opening de un anime en la tele y hay que decir de cuál es.
 - **Puntos:** según el orden en que aciertas: 20, 17, 14, 12, 10, 8, 6 y 5.
 - **Quién bebe 🍺:** quien falla o no contesta.
 - **Se acaba:** a los 6 openings.
+- **No se repite:** la tele recuerda los animes que ya han sonado y no los vuelve a poner hasta que casi no quedan más.
 - **Añadir animes:** en `public/minijuegos/adivina-opening/animes.js`, una línea por anime, en su grupo (arriba del archivo pone cómo).
 - **De dónde sale la música:** de [AnimeThemes](https://animethemes.moe), una web de fans, gratis y sin clave, que se puede usar mientras no se gane dinero. Deja hacer **90 consultas por minuto** y el juego hace **una por partida**.
 - **Ojo:** sin internet no sale en la partida. Si la música deja de llegar a medias, lo dice y pasa al siguiente juego.
