@@ -1,35 +1,134 @@
-// Mando de inclinacion para No lo sueltes. Las fisicas ocurren en la tele.
+// =============================================================
+//  MANDO "equilibrio"  (inclinar el móvil)  ·  Hecho por Ian
+//  Opciones:
+//    pantalla.titulo (opcional)
+//  Envía:
+//    { accion: 'inclinacion', x, y }  x: izq -1 → der +1
+//                                     y: arriba -1 → abajo +1
+//      como mucho 20 veces por segundo y solo si ha cambiado.
+//
+//  La postura que tiene el móvil al empezar cuenta como "recto":
+//  cada uno lo sujeta como le va bien.
+//
+//  OJO: los móviles solo dan el sensor en páginas con HTTPS. Si no hay
+//  sensor (o no dan permiso), sale un joystick y se inclina con el dedo.
+// =============================================================
+
+import joystick from './joystick.js';
+
+const GRADOS_TOPE = 28;       // inclinar esto ya es ir a tope
+const CADA_MS = 50;           // 20 veces por segundo
+const CAMBIO_MINIMO = 0.02;   // si cambia menos que esto, no enviamos
+const MS_ESPERA_SENSOR = 1200; // si en este tiempo no llega nada, no hay sensor
+
+// Si ya ha dado permiso en otra ronda, no se lo volvemos a pedir
+let permitido = false;
+
 export default function (contenedor, pantalla, enviar) {
+  let mandoDedo = null;       // el joystick, si no hay sensor
+  let recto = null;           // cómo estaba el móvil al empezar { x, y }
+  let x = 0, y = 0;
+  let enviadoX = 0, enviadoY = 0;
+  let destruido = false;
+  let intervalo = null;
+  let espera = null;
+
+  const titulo = pantalla.titulo || '¡Mantén el equilibrio!';
+
+  // ---------- Elementos (con las mismas clases que el joystick) ----------
   const caja = document.createElement('div');
-  caja.style.cssText = 'height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center;padding:20px;box-sizing:border-box';
-  const titulo = document.createElement('h2');
-  titulo.textContent = pantalla.titulo || 'Manten el equilibrio';
-  const ayuda = document.createElement('p');
-  ayuda.textContent = 'Inclina el movil para mover la bola';
-  const boton = document.createElement('button');
-  boton.type = 'button'; boton.textContent = 'Activar giroscopio';
-  boton.style.cssText = 'font-size:1.3rem;padding:18px 26px;border:0;border-radius:16px;background:var(--mi-color);color:var(--mi-color-texto);font-weight:bold';
-  caja.append(titulo, ayuda, boton); contenedor.append(caja);
-  let destruido = false, oyente = null, ultimoX = 0, ultimoY = 0;
-  function alMover(evento) {
-    if (destruido || evento.gamma == null || evento.beta == null) return;
-    const x = limitar(evento.gamma / 30), y = limitar((evento.beta - 45) / 30);
-    if (Math.abs(x - ultimoX) < 0.025 && Math.abs(y - ultimoY) < 0.025) return;
-    ultimoX = x; ultimoY = y; enviar({ accion: 'inclinacion', x, y });
+  caja.className = 'mando-joystick';
+  const cartel = document.createElement('h2');
+  cartel.className = 'mando-titulo';
+  cartel.textContent = titulo;
+  const zona = document.createElement('div');
+  zona.className = 'zona-joystick';
+  const base = document.createElement('div');
+  base.className = 'base-joystick';
+  const bola = document.createElement('div');
+  bola.className = 'palanca-joystick';
+  base.append(bola);
+  zona.append(base);
+  caja.append(cartel, zona);
+  contenedor.append(caja);
+
+  // ---------- El sensor ----------
+  function alInclinar(evento) {
+    if (destruido || mandoDedo || evento.beta == null || evento.gamma == null) return;
+    // beta: adelante/atrás; gamma: a los lados. Si el móvil está tumbado, van cambiados.
+    const giro = screen.orientation?.angle ?? window.orientation ?? 0;
+    let ladoX = evento.gamma, ladoY = evento.beta;
+    if (giro === 90) [ladoX, ladoY] = [evento.beta, -evento.gamma];
+    else if (giro === 270 || giro === -90) [ladoX, ladoY] = [-evento.beta, evento.gamma];
+
+    // La primera vez (o si gira la pantalla) apuntamos cuál es la postura "recta"
+    if (!recto || recto.giro !== giro) {
+      recto = { x: ladoX, y: ladoY, giro };
+      clearTimeout(espera);
+      cartel.textContent = `${titulo} Inclina el móvil`;
+    }
+    x = limitar((ladoX - recto.x) / GRADOS_TOPE);
+    y = limitar((ladoY - recto.y) / GRADOS_TOPE);
+    bola.style.transform = `translate(calc(-50% + ${x * 75}%), calc(-50% + ${y * 75}%))`;
   }
-  async function activar() {
-    if (!window.DeviceOrientationEvent) { ayuda.textContent = 'Este navegador no tiene sensor de inclinacion'; return; }
-    try {
-      if (typeof DeviceOrientationEvent.requestPermission === 'function') {
-        const permiso = await DeviceOrientationEvent.requestPermission();
-        if (permiso !== 'granted') throw new Error('permiso denegado');
-      }
-      oyente = alMover; window.addEventListener('deviceorientation', oyente);
-      boton.textContent = 'Sensor activado'; boton.disabled = true;
-      ayuda.textContent = 'Inclina suavemente el movil';
-    } catch (error) { ayuda.textContent = 'No se pudo activar el sensor. Revisa permisos.'; }
+
+  function escuchar() {
+    window.addEventListener('deviceorientation', alInclinar);
+    espera = setTimeout(usarDedo, MS_ESPERA_SENSOR);
+    intervalo = setInterval(() => {
+      if (Math.abs(x - enviadoX) < CAMBIO_MINIMO && Math.abs(y - enviadoY) < CAMBIO_MINIMO) return;
+      enviadoX = x;
+      enviadoY = y;
+      enviar({ accion: 'inclinacion', x: redondear(x), y: redondear(y) });
+    }, CADA_MS);
   }
-  boton.addEventListener('click', activar);
-  return { destruir() { destruido = true; if (oyente) window.removeEventListener('deviceorientation', oyente); enviar({ accion: 'inclinacion', x: 0, y: 0 }); } };
+
+  function dejarDeEscuchar() {
+    window.removeEventListener('deviceorientation', alInclinar);
+    clearInterval(intervalo);
+    clearTimeout(espera);
+  }
+
+  // ---------- Sin sensor: con el dedo ----------
+  function usarDedo() {
+    if (destruido || mandoDedo) return;
+    dejarDeEscuchar();
+    caja.remove();
+    mandoDedo = joystick(contenedor, { titulo: `${titulo} Mueve el plato con el dedo` },
+      (datos) => enviar({ accion: 'inclinacion', x: datos.x, y: datos.y }));
+  }
+
+  // ---------- Empezar ----------
+  const Sensor = window.DeviceOrientationEvent;
+  if (!Sensor || !window.isSecureContext) {
+    usarDedo();
+  } else if (!permitido && typeof Sensor.requestPermission === 'function') {
+    // iPhone y otros móviles: hay que pedir permiso, y solo dejan hacerlo al tocar un botón
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'boton-accion';
+    boton.textContent = '👉 ¡Toca aquí!';
+    caja.append(boton);
+    boton.addEventListener('click', async () => {
+      boton.remove();
+      const permiso = await Sensor.requestPermission().catch(() => 'denied');
+      if (destruido) return;
+      permitido = permiso === 'granted';
+      if (permitido) escuchar();
+      else usarDedo();
+    });
+  } else {
+    escuchar();
+  }
+
+  return {
+    destruir() {
+      destruido = true;
+      dejarDeEscuchar();
+      mandoDedo?.destruir();
+    },
+  };
 }
-function limitar(valor) { return Math.max(-1, Math.min(1, Number(valor) || 0)); }
+
+const limitar = (valor) => Math.max(-1, Math.min(1, valor));
+const redondear = (valor) => Math.round(valor * 100) / 100;

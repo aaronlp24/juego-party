@@ -1,7 +1,7 @@
 /* =============================================================
-   TELE · INTRO  (antes de cada minijuego: nombre, instrucciones
-   y la cuenta atrás de 5 segundos). Cada cosa entra un poco después
-   que la anterior.
+   TELE · INTRO  (antes de cada minijuego: nombre, instrucciones y
+   el botón de empezar, que se cambia por la cuenta atrás). Cada cosa
+   entra un poco después que la anterior.
    ============================================================= */
 .intro-ronda { font: 400 4rem var(--titulo); animation: intro-baja .45s ease-out backwards; }
 @keyframes intro-baja { from { transform: translateY(-6rem); opacity: 0; } }
@@ -39,8 +39,12 @@
   animation: intro-sube .4s .7s ease-out backwards;
 }
 .intro-doble { font: 400 4.6rem var(--titulo); animation: latir 1s ease-in-out infinite; }
+/* El botón y la cuenta atrás ocupan el mismo sitio: así no se mueve nada al cambiar */
+.intro-pie { margin-top: 2vh; min-height: 18rem; display: grid; place-items: center; }
+.intro-empezar { display: grid; justify-items: center; gap: 1.6rem; animation: intro-sube .4s .9s ease-out backwards; }
+.intro-empezar[hidden], .intro-cuenta[hidden] { display: none; }
 .intro-cuenta {
-  margin: 2vh 0 0;
+  margin: 0;
   font: 900 18rem/1 var(--titulo);
   color: #ffd32a;
   -webkit-text-stroke: .095em var(--tinta);

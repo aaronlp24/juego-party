@@ -43,7 +43,7 @@
    - **Qué minijuegos entran** (todos o solo algunos).
    - **Quiz:** qué temáticas entran y si las votan los jugadores (si no, sale una al azar).
 5. Pulsad **¡Empezar!** Solo salen los minijuegos que encajan con el número de jugadores y el modo.
-6. **Entre juego y juego hay una pausa:** la tele se queda en los resultados hasta que el jefe 👑 pulsa **«▶️ Siguiente juego»** en su móvil (o alguien lo pulsa en la tele). ¡Hay tiempo para rellenar vasos!
+6. **Entre juego y juego hay una pausa:** la tele se queda en los resultados hasta que el jefe 👑 pulsa **«▶️ Siguiente juego»** en su móvil (o alguien lo pulsa en la tele). ¡Hay tiempo para rellenar vasos! Antes de cada juego pasa lo mismo: salen las instrucciones y no empieza hasta que el jefe pulsa **«▶️ ¡Empezar!»**.
 
 **🍺 ¿Quién bebe?** En modo Beber, los juegos marcados con 🍺 en [la tabla de minijuegos](#️-minijuegos) tienen sus propias reglas. En los demás, bebe quien haga **menos puntos** en la ronda (o el equipo entero): sale en los resultados y en su móvil. En modo Normal nadie bebe y los puntos son los mismos.
 
@@ -125,23 +125,24 @@ Todos los minijuegos del juego, explicados. **Si haces uno, añade aquí su fich
 ### 🛒 Carrito de supermercado
 *Hecho por Ian · 2 a 8 jugadores · individual · `carrito-super`*
 
-Carrera de carritos por un súper de noche. Cada jugador tiene su pasillo en la tele.
+Carrera de carritos por el súper. Cada jugador tiene su pasillo en la tele, con las mismas cosas en el mismo sitio (cambian en cada partida).
 
 - **Cómo se juega:** con el joystick, **arriba para acelerar** y a los lados para moverte. Sin tocar nada, el carrito avanza despacio.
 - **Cuidado con:** las **cajas** 📦. Si chocas, frenas de golpe.
 - **Recoge:** la comida que hay por el camino (🍎 🥛 🍞 🧀 🍓 🥕 🍪).
-- **Puntos:** 100 por cada producto, hasta 500 por lo lejos que llegues, 500 más si cruzas la meta y −40 por cada caja.
+- **Puntos:** 5 por cada producto, hasta 25 por lo lejos que llegues, 25 más si cruzas la meta y −2 por cada caja.
 - **Se acaba:** cuando todos llegan a la meta o a los 55 segundos.
 
 ### ⚖️ No lo sueltes
 *Hecho por Ian · 2 a 8 jugadores · individual · `no-lo-sueltes`*
 
-Cada jugador tiene una bola en un plato redondo. ¡Que no se caiga!
+Cada jugador lleva un plato encima de un palo, como en el circo, con su personaje rodando por arriba. ¡Que no se caiga!
 
-- **Cómo se juega:** en el móvil pulsa **"Activar giroscopio"** e **inclina el móvil** para mover la bola. Si sale del plato, estás fuera.
-- **Puntos:** 10 por cada segundo que aguantas (como mucho, 450).
+- **Cómo se juega:** **inclina el móvil** para inclinar el plato (la primera vez, algunos móviles piden permiso: sale un botón para tocarlo). Tienes 5 segundos para prepararte; la postura en la que tengas el móvil al empezar cuenta como «recto». Si te caes del plato, estás fuera.
+- **El viento 💨:** empuja a todos hacia el mismo lado, va cambiando y cada vez sopla más. No vale quedarse quieto.
+- **Puntos:** 2 por cada segundo que aguantas (como mucho, 90).
 - **Se acaba:** cuando se caen todos o a los 45 segundos.
-- **Ojo:** el sensor del móvil solo funciona con **HTTPS**, o sea, jugando en el [servidor de Jan](#-jugar-por-internet-cada-uno-desde-su-casa). En casa con `http://192.168…` el móvil dice que no tiene sensor.
+- **Ojo:** el sensor del móvil solo funciona con **HTTPS**, o sea, jugando en el [servidor de Jan](#-jugar-por-internet-cada-uno-desde-su-casa). En casa con `http://192.168…` sale un joystick y el plato se inclina con el dedo.
 
 ### 🎨 Dibuja y adivina
 *Hecho por Aaron · 2 a 8 jugadores (mejor 3 o más) · individual · 🍺 de beber · `dibuja-adivina`*
@@ -254,7 +255,7 @@ La tele gira una ruleta con las caras de todos, elige a uno y le pone un reto (*
 - **Vuestros retos:** con el botón **✏️ Editar retos** de ⚙️ Configurar (ver «✏️ Editar preguntas y frases» en «🎮 Jugar»). Que sean para reírse, nada peligroso. Los que vienen con el juego están en `retos.js`.
 
 ### 📐 Plantillas (ejemplos para copiar)
-No son juegos de verdad: son ejemplos cortos y muy comentados para empezar el tuyo. Cuando haya bastantes minijuegos, se quitarán de la partida.
+No son juegos de verdad: son ejemplos cortos y muy comentados para empezar el tuyo. No salen en la partida; si quieres ver una en marcha, añádela un momento a `lista.js`.
 
 | Plantilla | Para aprender | Qué hace |
 |---|---|---|

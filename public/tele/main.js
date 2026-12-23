@@ -35,7 +35,8 @@ ponerIconos(); // desde aquí, los emojis salen con nuestros dibujos
 
 // ----------------------------- Ajustes -----------------------------
 const MAX_JUGADORES = 8;
-const SEGUNDOS_INTRO = 5;        // cuenta atrás antes de cada minijuego
+const SEGUNDOS_INTRO = 3;        // cuenta atrás desde que el jefe le da a «¡Empezar!»
+const MS_BOTON_EMPEZAR = 1200;   // lo que tarda en salirle «¡Empezar!» al jefe (por si pulsa dos veces «Siguiente»)
 const MS_BOTON_JEFE = 2500;       // en resultados: lo que tarda en salirle «Siguiente» al jefe (por si aún está aporreando el botón del juego)
 const MS_ANTES_DE_MOVER = 1800;  // en resultados: lo que esperan las filas antes de cambiar de puesto
 
@@ -282,6 +283,11 @@ function alRecibirInput({ id, datos }) {
     if (id === jefeId && datos?.accion === 'boton') volverASala();
     return;
   }
+  // Antes de cada juego, se espera a que el jefe pulse «¡Empezar!»
+  if (fase === 'INTRO') {
+    if (id === jefeId && jefePuedeEmpezar && datos?.accion === 'boton') empezarCuentaIntro();
+    return;
+  }
   // Entre juegos, la partida espera a que el jefe pulse «Siguiente»
   if (fase === 'RESULTADOS') {
     if (id !== jefeId || !jefePuedeSeguir || datos?.accion !== 'boton') return;
@@ -459,6 +465,7 @@ function pintarJugadores() {
   // Si estamos en otras pantallas que dependen de los jugadores, también se repintan
   if (fase === 'CONFIGURAR') pintarPantallaConfigurar();
   if (fase === 'EQUIPOS') pintarEquipos();
+  if (fase === 'INTRO') mandarPantallasIntro();
   if (fase === 'RESULTADOS') mandarPantallasResultados(); // si se ha ido el jefe, el botón pasa al siguiente
 }
 
@@ -892,6 +899,9 @@ function equiposListos() {
 $('boton-equipos-volver').addEventListener('click', volverASala);
 
 // ----------------------------- INTRO -----------------------------
+let jefePuedeEmpezar = false;   // el botón del jefe sale un poco después (ver MS_BOTON_EMPEZAR)
+let introContando = false;      // ya han pulsado «¡Empezar!» y va la cuenta atrás
+
 function iniciarRonda() {
   // Si no queda nadie conectado, no tiene sentido seguir
   if (conectados().length === 0) {
@@ -932,9 +942,42 @@ function iniciarRonda() {
   $('intro-detalles').textContent = detalles;
   $('intro-doble').hidden = !esRondaDoble();
 
+  // Nadie tiene prisa: hay tiempo de leer las instrucciones hasta que se pulsa «¡Empezar!»
+  introContando = false;
+  jefePuedeEmpezar = false;
+  $('intro-empezar').hidden = false;
+  $('intro-cuenta').hidden = true;
+  mandarPantallasIntro();
+  temporizadoresFase.add(setTimeout(() => {
+    jefePuedeEmpezar = true;
+    mandarPantallasIntro();
+  }, MS_BOTON_EMPEZAR));
+}
+
+// El jefe 👑 recibe el botón de empezar; los demás ven a quién hay que esperar.
+// Se vuelve a mandar si alguien entra o sale (el jefe puede cambiar).
+function mandarPantallasIntro() {
+  if (introContando) return;
+  const jefe = jugadores.get(jefeId);
+  $('intro-pista').textContent = jefe ? `👑 ${jefe.nombre} le da a empezar desde el móvil` : '';
+  for (const j of jugadores.values()) {
+    if (j.id === jefeId && jefePuedeEmpezar) {
+      mandarPantalla(j.id, { tipo: 'botones', titulo: 'Leed las instrucciones en la tele. ¿Listos?', opciones: [{ texto: '▶️ ¡Empezar!', color: '#1f9d62' }] });
+    } else {
+      const espera = jefe && j.id !== jefeId ? `\n👑 ${jefe.nombre} le da a empezar` : '';
+      mandarPantalla(j.id, { tipo: 'espera', emoji: '👀', texto: 'Lee las instrucciones en la tele' + espera });
+    }
+  }
+}
+
+function empezarCuentaIntro() {
+  if (fase !== 'INTRO' || introContando) return;
+  introContando = true;
+  $('intro-empezar').hidden = true;
+  $('intro-cuenta').hidden = false;
   mandarPantalla('todos', PANTALLA_MIRA_TELE);
 
-  // Cuenta atrás grande: 5, 4, 3, 2, 1… ¡a jugar!
+  // Cuenta atrás grande: 3, 2, 1… ¡a jugar!
   let quedan = SEGUNDOS_INTRO;
   pintarCuentaIntro(quedan);
   faseIntervalo(() => {
@@ -943,6 +986,8 @@ function iniciarRonda() {
     else pintarCuentaIntro(quedan);
   }, 1000);
 }
+
+$('boton-intro-empezar').addEventListener('click', empezarCuentaIntro);
 
 // Las instrucciones del minijuego. En modo 🍺 Beber se añade quién bebe: lo dice
 // el propio minijuego en su campo "beber" y, si no lo tiene, bebe el último.
