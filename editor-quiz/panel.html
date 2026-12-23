@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="../comun/estilos/fuentes.css">
 <link rel="stylesheet" href="../comun/estilos/dibujos.css">
 <link rel="stylesheet" href="../comun/estilos/marca.css">
+<link rel="stylesheet" href="../comun/estilos/iconos.css">
 <link rel="stylesheet" href="../tele/estilos/fondo.css">
 <link rel="stylesheet" href="../comun/estilos/desplegable.css">
 <style>
@@ -137,6 +138,8 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 <script type="module">
 // Desplegables con el estilo del juego (tema y pregunta), en vez de <select>
 import { crearDesplegable } from '../comun/desplegable.js';
+import { ponerIconos } from '../comun/iconos.js';
+ponerIconos(); // los emojis salen con nuestros dibujos
 const $ = id => document.getElementById(id);
 const campos = [$('texto'), $('correcta'), ...document.querySelectorAll('#otras input')];
 let banco, foto, fuente, generacion=0;

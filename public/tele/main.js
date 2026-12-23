@@ -18,6 +18,7 @@
 import { COLORES } from '/comun/colores.js';
 import { rutaAvatar } from '/comun/avatares.js';
 import { crearDesplegable } from '/comun/desplegable.js';
+import { ponerIconos } from '/comun/iconos.js';
 import {
   cargarConfig, guardarConfig, infoMinijuego, motivoNoCompatible,
   textoJugadores, textoEquipos, resumenConfig, pintarConfigurador, cambioValido, OPCIONES_RONDAS,
@@ -30,10 +31,12 @@ import {
 import { confeti, lluviaConfeti, contar } from '/tele/efectos.js';
 import { montarDecorado } from '/tele/decorado.js';
 
+ponerIconos(); // desde aquí, los emojis salen con nuestros dibujos
+
 // ----------------------------- Ajustes -----------------------------
 const MAX_JUGADORES = 8;
 const SEGUNDOS_INTRO = 5;        // cuenta atrás antes de cada minijuego
-const SEGUNDOS_RESULTADOS = 8;   // tiempo hasta pasar solo a la siguiente ronda
+const MS_BOTON_JEFE = 2500;       // en resultados: lo que tarda en salirle «Siguiente» al jefe (por si aún está aporreando el botón del juego)
 const MS_ANTES_DE_MOVER = 1800;  // en resultados: lo que esperan las filas antes de cambiar de puesto
 
 // Pantallas que mandamos a los móviles (ver "Pantallas del móvil" en CLAUDE.md)
@@ -64,7 +67,7 @@ let minijuegosRotos = [];       // [{ carpeta, error }] los que han fallado al c
 let config = cargarConfig();
 
 // Partida en marcha:
-// { lista: [{carpeta, modulo}], indice, modoPrueba, modo, finalDoble,
+// { lista: [{carpeta, modulo}], indice, modoPrueba, modo, finalDoble, beber,
 //   equipos: null o [{ id, nombre, emoji, color, ids: Set, puntos }] }
 let partida = null;
 
@@ -279,6 +282,13 @@ function alRecibirInput({ id, datos }) {
     if (id === jefeId && datos?.accion === 'boton') volverASala();
     return;
   }
+  // Entre juegos, la partida espera a que el jefe pulse «Siguiente»
+  if (fase === 'RESULTADOS') {
+    if (id !== jefeId || !jefePuedeSeguir || datos?.accion !== 'boton') return;
+    if (partida.modoPrueba && datos.indice === 1) volverASala();
+    else siguiente();
+    return;
+  }
   // Mientras se forman los equipos, los botones del móvil sirven para elegir equipo
   if (fase === 'EQUIPOS') {
     alElegirEquipo(id, datos);
@@ -449,6 +459,7 @@ function pintarJugadores() {
   // Si estamos en otras pantallas que dependen de los jugadores, también se repintan
   if (fase === 'CONFIGURAR') pintarPantallaConfigurar();
   if (fase === 'EQUIPOS') pintarEquipos();
+  if (fase === 'RESULTADOS') mandarPantallasResultados(); // si se ha ido el jefe, el botón pasa al siguiente
 }
 
 function actualizarBotonesSala() {
@@ -478,7 +489,8 @@ function actualizarBotonesSala() {
 //  JEFE 👑
 //  El primero que entró en la sala (si se va, el siguiente). Desde su
 //  móvil (mando "sala") puede configurar la partida y empezarla, y luego
-//  pulsar «¡Listos!» al hacer equipos y «Volver a la sala» en el podio.
+//  pulsar «¡Listos!» al hacer equipos, «Siguiente juego» entre juegos y
+//  «Volver a la sala» en el podio.
 //  Así se puede jugar sin tocar el ordenador de la tele.
 // =============================================================
 let jefeId = null;
@@ -737,6 +749,7 @@ function empezarPartida(modoPrueba, carpeta) {
     modoPrueba,
     modo,
     finalDoble: config.finalDoble && !modoPrueba,
+    beber: config.beber, // 🍺 Beber (true) o 🎉 Normal (false)
     equipos: modo === 'equipos' ? crearEquipos(numEquipos) : null,
   };
 
@@ -912,7 +925,7 @@ function iniciarRonda() {
     ? '🧪 Modo prueba'
     : `Ronda ${partida.indice + 1} de ${partida.lista.length}`;
   $('intro-nombre').textContent = modulo.nombre || carpeta;
-  $('intro-instrucciones').textContent = modulo.instrucciones || '';
+  $('intro-instrucciones').textContent = instruccionesDe(modulo);
   let detalles = `${textoJugadores(info)} jugadores  ·  ${textoEquipos(info)}`;
   if (partida.equipos && info.equipos === 'no') detalles = '👤 Cada uno juega solo: tu equipo gana la media de sus jugadores';
   else if (partida.equipos) detalles = '🤝 ¡Se juega por equipos!';
@@ -929,6 +942,15 @@ function iniciarRonda() {
     if (quedan <= 0) jugarRonda(); // mostrarFase('JUGANDO') cancela este intervalo
     else pintarCuentaIntro(quedan);
   }, 1000);
+}
+
+// Las instrucciones del minijuego. En modo 🍺 Beber se añade quién bebe: lo dice
+// el propio minijuego en su campo "beber" y, si no lo tiene, bebe el último.
+function instruccionesDe(modulo) {
+  const texto = modulo.instrucciones || '';
+  if (!partida.beber) return texto;
+  const quien = partida.equipos ? 'el equipo que haga' : 'quien haga';
+  return `${texto} ${modulo.beber || `¡Bebe ${quien} menos puntos! 🍺`}`;
 }
 
 function pintarCuentaIntro(n) {
@@ -1017,6 +1039,7 @@ function crearCtx(ronda, jugadoresRonda, equiposRonda) {
     modo: equiposRonda ? 'equipos' : 'individual',
     equipos: equiposRonda, // null en modo individual
     rondaDoble: esRondaDoble(),
+    beber: partida.beber,  // true = modo 🍺 Beber; false = 🎉 Normal (no hay que hablar de beber)
     // Solo para el minijuego que tiene "tematicas" (el Quiz): lo elegido en ⚙️ Configurar
     tematicas: tematicasActivas(todasLasTematicas(minijuegosValidos), config),
     votarTematica: config.votarTematica,
@@ -1230,7 +1253,23 @@ function terminarMinijuego({ sinPuntos = false, conError = false } = {}) {
     }
   }
 
-  mostrarResultados(sumados, sumadosEquipo);
+  const beben = conError ? new Set() : quienBebe(ronda, sumados, sumadosEquipo);
+  mostrarResultados(sumados, sumadosEquipo, beben);
+}
+
+// En modo 🍺 Beber se bebe en TODOS los juegos. Los que tienen el campo "beber" ya
+// dicen ellos quién bebe mientras se juega; en los demás, bebe quien ha hecho menos
+// puntos en la ronda (si empatan varios, todos ellos).
+// Devuelve un Set con sus ids (de jugador o, si se va por equipos, de equipo).
+function quienBebe(ronda, sumados, sumadosEquipo) {
+  if (!partida.beber || ronda.modulo.beber) return new Set();
+  const puntos = sumadosEquipo ?? sumados;
+  const candidatos = partida.equipos
+    ? partida.equipos.filter((e) => [...e.ids].some((id) => ronda.idsJugadores.has(id))).map((e) => e.id)
+    : conectados().map((j) => j.id).filter((id) => ronda.idsJugadores.has(id));
+  if (candidatos.length < 2) return new Set(); // probando uno solo no hay último
+  const menos = Math.min(...candidatos.map((id) => puntos[id]));
+  return new Set(candidatos.filter((id) => puntos[id] === menos));
 }
 
 // ¿La ronda actual es la última y vale doble?
@@ -1276,8 +1315,14 @@ function conSigno(n) {
   return n >= 0 ? `+${n}` : String(n);
 }
 
-// sumados: puntos de esta ronda por jugador. sumadosEquipo: por equipo (o null)
-function mostrarResultados(sumados, sumadosEquipo) {
+// La partida se para aquí hasta que el jefe 👑 pulsa «Siguiente juego» en su móvil
+// (o alguien pulsa el botón de la tele). Así se puede descansar entre juegos.
+let resumenesMovil = {};      // id de jugador → { emoji, texto }: lo que ha ganado esta ronda
+let jefePuedeSeguir = false;  // el botón del jefe sale un poco después (ver MS_BOTON_JEFE)
+
+// sumados: puntos de esta ronda por jugador. sumadosEquipo: por equipo (o null).
+// beben: Set con los ids de los que beben (ver quienBebe)
+function mostrarResultados(sumados, sumadosEquipo, beben) {
   mostrarFase('RESULTADOS');
 
   const { modulo, carpeta } = partida.lista[partida.indice];
@@ -1297,6 +1342,7 @@ function mostrarResultados(sumados, sumadosEquipo) {
       hex: e.color,
       ganados: sumadosEquipo[e.id] || 0,
       total: e.puntos,
+      bebe: beben.has(e.id),
       desconectado: false,
     }))
     : ordenadosPorPuntos().map((j) => ({
@@ -1306,6 +1352,7 @@ function mostrarResultados(sumados, sumadosEquipo) {
       hex: hexDeColor(j.color),
       ganados: sumados[j.id] || 0,
       total: j.puntos,
+      bebe: beben.has(j.id),
       desconectado: !j.conectado,
     }));
 
@@ -1340,6 +1387,12 @@ function mostrarResultados(sumados, sumadosEquipo) {
       textos.append(detalle);
     }
     celdaNombre.append(bola, textos);
+    if (f.bebe) {
+      const etiqueta = document.createElement('span');
+      etiqueta.className = 'etiqueta-bebe';
+      etiqueta.textContent = partida.equipos ? '🍺 ¡Beben!' : '🍺 ¡Bebe!';
+      celdaNombre.append(etiqueta);
+    }
 
     const celdaRonda = document.createElement('td');
     celdaRonda.className = f.ganados > 0 ? 'mas-puntos' : 'sin-puntos';
@@ -1361,30 +1414,47 @@ function mostrarResultados(sumados, sumadosEquipo) {
   sonar('puntos');
   if (mejor && mejor.ganados > 0) confeti({ colores: [mejor.hex, '#ffffff', '#ffd32a'], cantidad: 120 });
 
-  // Cada móvil ve lo que ha ganado (él o su equipo)
+  // Cada móvil ve lo que ha ganado (él o su equipo) y si le toca beber
+  resumenesMovil = {};
   for (const j of jugadores.values()) {
     const equipo = equipoDe(partida.equipos, j.id);
     const ganados = equipo ? sumadosEquipo[equipo.id] || 0 : sumados[j.id] || 0;
-    mandarPantalla(j.id, {
-      tipo: 'espera',
-      emoji: ganados > 0 ? '🎉' : '😅',
-      texto: equipo ? `${conSigno(ganados)} puntos para el ${equipo.nombre}` : `${conSigno(ganados)} puntos`,
-    });
+    const bebe = beben.has(equipo ? equipo.id : j.id);
+    let texto = equipo ? `${conSigno(ganados)} puntos para el ${equipo.nombre}` : `${conSigno(ganados)} puntos`;
+    if (bebe) texto += equipo ? '. ¡Os toca beber!' : '. ¡Te toca beber!';
+    resumenesMovil[j.id] = { emoji: bebe ? '🍺' : ganados > 0 ? '🎉' : '😅', texto };
   }
 
-  // Botón de seguir
-  const boton = $('boton-siguiente');
-  if (partida.modoPrueba) {
-    // En modo prueba no avanza solo: se puede repetir el mismo minijuego
-    boton.textContent = '🔁 Repetir';
-  } else {
-    let quedan = SEGUNDOS_RESULTADOS;
-    boton.textContent = `Siguiente ▶ (${quedan})`;
-    faseIntervalo(() => {
-      quedan--;
-      if (quedan <= 0) siguiente();
-      else boton.textContent = `Siguiente ▶ (${quedan})`;
-    }, 1000);
+  // Botón de seguir: el de la tele, ya; el del jefe, un poco después
+  $('boton-siguiente').textContent = textoSiguiente();
+  jefePuedeSeguir = false;
+  mandarPantallasResultados();
+  temporizadoresFase.add(setTimeout(() => {
+    jefePuedeSeguir = true;
+    mandarPantallasResultados();
+  }, MS_BOTON_JEFE));
+}
+
+function textoSiguiente() {
+  if (partida.modoPrueba) return '🔁 Repetir';
+  return partida.indice < partida.lista.length - 1 ? '▶️ Siguiente juego' : '🏆 Ver el podio';
+}
+
+// El jefe 👑 recibe el botón de seguir; los demás ven a quién hay que esperar.
+// Se vuelve a mandar si alguien entra o sale (el jefe puede cambiar).
+function mandarPantallasResultados() {
+  const jefe = jugadores.get(jefeId);
+  $('resultados-pista').textContent = jefe ? `👑 ${jefe.nombre} sigue desde el móvil cuando estéis listos` : '';
+  for (const j of jugadores.values()) {
+    const { emoji, texto } = resumenesMovil[j.id] ?? { emoji: '👀', texto: 'Mira la tele' };
+    if (j.id === jefeId && jefePuedeSeguir) {
+      const opciones = [{ texto: textoSiguiente(), color: '#1f9d62' }];
+      if (partida.modoPrueba) opciones.push({ texto: '🏠 Volver a la sala', color: '#195ce2' });
+      mandarPantalla(j.id, { tipo: 'botones', titulo: `${emoji} ${texto}`, opciones });
+    } else {
+      const espera = jefe && j.id !== jefeId ? `\n👑 ${jefe.nombre} pasa al siguiente` : '';
+      mandarPantalla(j.id, { tipo: 'espera', emoji, texto: texto + espera });
+    }
   }
 }
 

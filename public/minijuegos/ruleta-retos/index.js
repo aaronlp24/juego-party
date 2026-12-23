@@ -47,7 +47,8 @@ let el = {};
 export default {
   nombre: 'Ruleta de retos',
   autor: 'Aaron',
-  instrucciones: 'La ruleta elige a alguien y le da un reto. Si se raja, bebe 3 🍺. Si lo hace, ¡los demás votan si vale!',
+  instrucciones: 'La ruleta elige a alguien y le da un reto. Si lo hace, ¡los demás votan si vale!',
+  beber: 'Si se raja, bebe 3 🍺.', // solo sale en modo 🍺 Beber
   jugadores: { min: 2, max: 8 },
   equipos: 'no',
 
@@ -58,7 +59,8 @@ export default {
   async empezar(lista, herramientas) {
     ctx = herramientas;
     jugadores = lista;
-    retos = barajar([...await frasesGuardadas('ruleta-retos', RETOS)]);
+    const todos = await frasesGuardadas('ruleta-retos', RETOS);
+    retos = barajar(ctx.beber ? [...todos] : retosSinBeber(todos));
     ronda = 0;
     giro = 0;
     vecesElegido = Object.fromEntries(jugadores.map((j) => [j.id, 0]));
@@ -176,7 +178,7 @@ function ensenarReto() {
     titulo: '🎯 ' + reto,
     opciones: [
       { texto: '✅ ¡Hecho!', color: '#2ec27e' },
-      { texto: `🍺 Me rajo (bebo ${SORBOS_RAJARSE})`, color: '#e63946' },
+      { texto: ctx.beber ? `🍺 Me rajo (bebo ${SORBOS_RAJARSE})` : '🐔 Me rajo', color: '#e63946' },
     ],
   });
   for (const j of jugadores) {
@@ -186,12 +188,22 @@ function ensenarReto() {
   cuenta = ctx.cuentaAtras(SEGUNDOS_RETO, empezarVotacion);
 }
 
+// Para el modo 🎉 Normal: quita los «(o bebe 2)» y los retos que mandan beber
+function retosSinBeber(lista) {
+  const limpios = lista
+    .map((reto) => reto.replace(/\s*\([^)]*\bbeb[^)]*\)/gi, ''))
+    .filter((reto) => !/\b(bebe[sn]?|bebéis|beber|bebed|sorbos?|tragos?|chupitos?)\b/i.test(reto));
+  return limpios.length ? limpios : retosSinBeber(RETOS); // por si solo quedaban de beber
+}
+
 function rajarse() {
   fase = 'resultado';
-  ponerAviso(`🐔 ${elegido.nombre} se raja… ¡bebe ${SORBOS_RAJARSE}! 🍺`);
+  ponerAviso(ctx.beber ? `🐔 ${elegido.nombre} se raja… ¡bebe ${SORBOS_RAJARSE}! 🍺` : `🐔 ¡${elegido.nombre} se raja!`);
   el.votos.replaceChildren();   // no hay votación: quitamos las caras
   ctx.sonido('tic', { velocidad: 0.5 });
-  ctx.mandarPantalla(elegido.id, { tipo: 'espera', emoji: '🍺', texto: `¡Bebes ${SORBOS_RAJARSE}!` });
+  ctx.mandarPantalla(elegido.id, ctx.beber
+    ? { tipo: 'espera', emoji: '🍺', texto: `¡Bebes ${SORBOS_RAJARSE}!` }
+    : { tipo: 'espera', emoji: '🐔', texto: 'Te has rajado: sin puntos' });
   for (const j of jugadores) {
     if (j !== elegido) ctx.mandarPantalla(j.id, { tipo: 'espera', emoji: '🐔', texto: `${elegido.nombre} se ha rajado` });
   }
@@ -227,18 +239,22 @@ function contarVotos() {
   const no = Object.values(votos).filter((v) => !v).length;
 
   if (no > si) {
-    ponerAviso(`👎 ¡No vale! ${elegido.nombre} bebe ${SORBOS_NO_VALE} 🍺`);
+    ponerAviso(ctx.beber ? `👎 ¡No vale! ${elegido.nombre} bebe ${SORBOS_NO_VALE} 🍺` : `👎 ¡No vale, ${elegido.nombre}!`);
     ctx.sonido('tic', { velocidad: 0.5 });
-    ctx.mandarPantalla(elegido.id, { tipo: 'espera', emoji: '🍺', texto: `No ha colado… ¡bebes ${SORBOS_NO_VALE}!` });
+    ctx.mandarPantalla(elegido.id, ctx.beber
+      ? { tipo: 'espera', emoji: '🍺', texto: `No ha colado… ¡bebes ${SORBOS_NO_VALE}!` }
+      : { tipo: 'espera', emoji: '👎', texto: 'No ha colado…' });
   } else {
     puntos[elegido.id] += PUNTOS_RETO;
-    ponerAviso(`🎉 ¡Reto superado! ${elegido.nombre} reparte 2 sorbos 🍺`);
+    ponerAviso(ctx.beber ? `🎉 ¡Reto superado! ${elegido.nombre} reparte 2 sorbos 🍺` : `🎉 ¡Reto superado, ${elegido.nombre}! +${PUNTOS_RETO}`);
     ctx.sonido('puntos');
     ctx.confeti({ colores: [elegido.color, '#ffffff'] });
-    ctx.mandarPantalla(elegido.id, { tipo: 'espera', emoji: '😎', texto: '¡Reto superado! Reparte 2 sorbos' });
+    ctx.mandarPantalla(elegido.id, { tipo: 'espera', emoji: '😎', texto: ctx.beber ? '¡Reto superado! Reparte 2 sorbos' : `¡Reto superado! +${PUNTOS_RETO}` });
   }
+  let textoResto = no > si ? '¡No vale!' : `¡${elegido.nombre} lo ha conseguido!`;
+  if (ctx.beber) textoResto = no > si ? `${elegido.nombre} bebe` : `${elegido.nombre} reparte 2 sorbos`;
   for (const j of jugadores) {
-    if (j !== elegido) ctx.mandarPantalla(j.id, { tipo: 'espera', emoji: no > si ? '👎' : '🎉', texto: no > si ? `${elegido.nombre} bebe` : `${elegido.nombre} reparte 2 sorbos` });
+    if (j !== elegido) ctx.mandarPantalla(j.id, { tipo: 'espera', emoji: no > si ? '👎' : '🎉', texto: textoResto });
   }
   siguienteRonda();
 }

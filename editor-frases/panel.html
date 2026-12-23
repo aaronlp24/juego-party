@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="../comun/estilos/fuentes.css">
 <link rel="stylesheet" href="../comun/estilos/dibujos.css">
 <link rel="stylesheet" href="../comun/estilos/marca.css">
+<link rel="stylesheet" href="../comun/estilos/iconos.css">
 <link rel="stylesheet" href="../tele/estilos/fondo.css">
 <style>
 /* Medidas en px: el editor se usa en el PC o en el móvil, no en la tele */
@@ -135,6 +136,8 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 <div id="deshacer" role="status"><span id="texto-deshacer"></span><button type="button" id="boton-deshacer">↩️ Deshacer</button></div>
 
 <script type="module">
+import { ponerIconos } from '../comun/iconos.js';
+ponerIconos(); // los emojis salen con nuestros dibujos
 // OJO: las frases las escribe la gente. Siempre con textContent / value, nunca innerHTML.
 const $ = (id) => document.getElementById(id);
 let juegos = [];

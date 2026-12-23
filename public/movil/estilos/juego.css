@@ -85,6 +85,7 @@
 
 /* Bocadillo blanco con texto (mandos "espera" y "texto") */
 .espera-texto, .texto-enviado {
+  white-space: pre-line; /* un \n en el texto es un salto de línea */
   overflow-wrap: anywhere;
   text-align: center;
   font: 400 clamp(1.6rem, 7vmin, 2.2rem) var(--titulo);

@@ -8,6 +8,7 @@
 
 import { COLORES } from '/comun/colores.js';
 import { AVATARES, avatarDe, rutaAvatar, avatarAlAzar } from '/comun/avatares.js';
+import { ponerIconos } from '/comun/iconos.js';
 
 // ---------- Registro de mandos ----------
 // Cada tipo de pantalla que puede mandar la tele tiene su archivo
@@ -31,6 +32,8 @@ import texto from './mandos/texto.js';
 import joystick from './mandos/joystick.js';
 import dibujo from './mandos/dibujo.js';
 import sala from './mandos/sala.js';
+
+ponerIconos(); // desde aquí, los emojis salen con nuestros dibujos
 
 const MANDOS = { espera, botones, texto, joystick, dibujo, sala };
 

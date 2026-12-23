@@ -23,6 +23,9 @@
 //                                   cuando devuelve true, se acaba.
 //    5. puntos()                  → la tele pide los puntos de la ronda.
 //    6. limpiar()                 → para recoger lo que hayamos dejado.
+//
+//  ¿Y BEBER? En modo 🍺 Beber, la tele ya dice que beba quien haga menos
+//  puntos. Si quieres tus propias reglas, mira «🍺 Beber o 🎉 Normal» en CLAUDE.md.
 // =============================================================
 
 

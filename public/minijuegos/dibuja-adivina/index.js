@@ -64,7 +64,8 @@ const usadas = new Set();
 export default {
   nombre: 'Dibuja y adivina',
   autor: 'Aaron',
-  instrucciones: 'Uno dibuja en el móvil y los demás escriben qué es. ¡Quien no lo acierte, bebe! 🍺',
+  instrucciones: 'Uno dibuja en el móvil y los demás escriben qué es. ¡Cuanto antes, más puntos!',
+  beber: '¡Quien no lo acierte, bebe! 🍺', // solo sale en modo 🍺 Beber
   jugadores: { min: 2, max: 8 },
   equipos: 'no',
 
@@ -113,7 +114,7 @@ export default {
       if (elegido === undefined) return;
       votos[id] = elegido;
       ctx.sonido('tic');
-      ctx.mandarPantalla(id, { tipo: 'espera', emoji: '🗳️', texto: '¡Votado! A ver quién bebe…' });
+      ctx.mandarPantalla(id, { tipo: 'espera', emoji: '🗳️', texto: ctx.beber ? '¡Votado! A ver quién bebe…' : '¡Votado!' });
       if ([...conectados].every((otro) => votos[otro] !== undefined)) {
         cuenta.parar();
         acabarVotacion();
@@ -321,10 +322,25 @@ function acabarTurno() {
   el.rotulo.textContent = aciertos.length ? 'ha dibujado' : 'intentaba dibujar';
   pintarPista(true);
   pintarGente();
-  el.beben.textContent = beben.length ? `🍺 ${beben.length === 1 ? 'Bebe' : 'Beben'} ${unirNombres(beben.map((j) => j.nombre))}` : '😇 ¡Esta vez no bebe nadie!';
+  if (ctx.beber) {
+    el.beben.textContent = beben.length ? `🍺 ${beben.length === 1 ? 'Bebe' : 'Beben'} ${unirNombres(beben.map((j) => j.nombre))}` : '😇 ¡Esta vez no bebe nadie!';
+  } else if (jugaban.length) {
+    if (aciertos.length === 0) el.beben.textContent = '😅 ¡No lo ha acertado nadie!';
+    else if (sinAcertar.length === 0) el.beben.textContent = '🎉 ¡Lo habéis acertado todos!';
+    else el.beben.textContent = `✅ ${aciertos.length} de ${jugaban.length} lo han acertado`;
+  }
   ctx.sonido(aciertos.length ? 'puntos' : 'tic');
   if (aciertos.length === jugaban.length && jugaban.length) ctx.confeti({ colores: [artista.color, '#ffffff', '#ffda38'] });
   for (const j of jugadores) {
+    if (!ctx.beber) {
+      const bien = j === artista ? aciertos.length > 0 : aciertos.includes(j.id);
+      ctx.mandarPantalla(j.id, {
+        tipo: 'espera',
+        emoji: bien ? '🎉' : '😅',
+        texto: `Era «${palabra.texto}». ${j === artista ? `Lo han acertado ${aciertos.length} de ${jugaban.length}` : bien ? '¡Acertaste!' : 'No lo has acertado'}`,
+      });
+      continue;
+    }
     const bebe = beben.includes(j);
     ctx.mandarPantalla(j.id, {
       tipo: 'espera',
@@ -385,7 +401,7 @@ function acabarVotacion() {
   if (fase !== 'votar') return;
   const recuento = dibujos.map((_, i) => Object.values(votos).filter((v) => v === i).length);
   const maximo = Math.max(...recuento);
-  if (maximo === 0) return acabarPartida('😇 Nadie ha votado: ¡os libráis!');
+  if (maximo === 0) return acabarPartida(ctx.beber ? '😇 Nadie ha votado: ¡os libráis!' : '🖼️ ¡Qué artistas!');
 
   const peores = dibujos.filter((_, i) => recuento[i] === maximo);
   [...el.marcos.children].forEach((marco, i) => {
@@ -393,7 +409,8 @@ function acabarVotacion() {
     marco.querySelector('.da-votos').textContent = '👎'.repeat(recuento[i]);
   });
   const nombres = [...new Set(peores.map((d) => d.artista))];
-  acabarPartida(`🍺 ${nombres.length === 1 ? 'Bebe' : 'Beben'} ${unirNombres(nombres.map((j) => j.nombre))}`, nombres);
+  const autores = unirNombres(nombres.map((j) => j.nombre));
+  acabarPartida(ctx.beber ? `🍺 ${nombres.length === 1 ? 'Bebe' : 'Beben'} ${autores}` : `👎 El peor: ${autores}`, nombres);
 }
 
 function acabarPartida(texto, beben = []) {
@@ -404,7 +421,7 @@ function acabarPartida(texto, beben = []) {
   ctx.confeti();
   for (const j of jugadores) {
     const bebe = beben.includes(j);
-    ctx.mandarPantalla(j.id, { tipo: 'espera', emoji: bebe ? '🍺' : '🖼️', texto: bebe ? '¡El peor dibujo es el tuyo! Bebes' : '¡Qué artistas! Mira la tele' });
+    ctx.mandarPantalla(j.id, { tipo: 'espera', emoji: !bebe ? '🖼️' : ctx.beber ? '🍺' : '👎', texto: bebe ? `¡El peor dibujo es el tuyo!${ctx.beber ? ' Bebes' : ''}` : '¡Qué artistas! Mira la tele' });
   }
   ctx.esperar(MS_FINAL, () => { terminado = true; });
 }

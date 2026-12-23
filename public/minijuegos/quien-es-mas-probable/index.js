@@ -18,6 +18,7 @@
 import { PREGUNTAS } from './preguntas.js';
 import { frasesGuardadas } from '../../comun/frases-guardadas.js';
 import { ponerFondo, aparecer } from '../../comun/fondo-juego.js';
+import { imagenIcono } from '../../comun/iconos.js';
 
 const RONDAS = 5;               // preguntas por partida
 const SEGUNDOS_VOTAR = 20;      // tiempo para votar
@@ -41,7 +42,8 @@ let el = {};               // trozos de la pantalla
 export default {
   nombre: '¿Quién es más probable que…?',
   autor: 'Aaron',
-  instrucciones: 'Vota en tu móvil al amigo que más pega con la frase. ¡El más votado bebe! 🍺',
+  instrucciones: 'Vota en tu móvil al amigo que más pega con la frase. ¡Ganas puntos si votas como el grupo!',
+  beber: '¡El más votado bebe! 🍺', // solo sale en modo 🍺 Beber
   jugadores: { min: 3, max: 8 },
   equipos: 'no',
 
@@ -141,7 +143,9 @@ function ensenarResultado() {
   const recuento = Object.fromEntries(jugadores.map((j) => [j.id, 0]));
   for (const votado of Object.values(votos)) recuento[votado]++;
   const maximo = Math.max(...Object.values(recuento));
-  const beben = maximo > 0 ? jugadores.filter((j) => recuento[j.id] === maximo) : jugadores;
+  // Los más votados (son los que beben). Si no ha votado nadie, beben todos.
+  const nadie = ctx.beber ? jugadores : [];
+  const beben = maximo > 0 ? jugadores.filter((j) => recuento[j.id] === maximo) : nadie;
 
   // Puntos para los que han votado a uno de los que beben
   if (maximo > 0) {
@@ -152,17 +156,30 @@ function ensenarResultado() {
 
   pintarTarjetas(recuento, beben);
   const nombres = beben.map((j) => j.nombre);
-  el.bebe.textContent = maximo === 0
-    ? '🍺 Nadie ha votado… ¡bebéis todos!'
-    : `🍺 ¡${nombres.length === 1 ? 'Bebe' : 'Beben'} ${unirNombres(nombres)}!`;
+  if (ctx.beber) {
+    el.bebe.textContent = maximo === 0
+      ? '🍺 Nadie ha votado… ¡bebéis todos!'
+      : `🍺 ¡${nombres.length === 1 ? 'Bebe' : 'Beben'} ${unirNombres(nombres)}!`;
+  } else {
+    el.bebe.textContent = maximo === 0 ? '🤷 Nadie ha votado…' : `👑 ¡${unirNombres(nombres)}!`;
+  }
   el.bebe.classList.add('qmp-ver');
-  ctx.mensaje(maximo === 0 ? '🍺 ¡Todos!' : `🍺 ${unirNombres(nombres)}`);
+  if (ctx.beber) ctx.mensaje(maximo === 0 ? '🍺 ¡Todos!' : `🍺 ${unirNombres(nombres)}`);
+  else ctx.mensaje(maximo === 0 ? '🤷 ¡Nadie!' : `👑 ${unirNombres(nombres)}`);
   ctx.sonido('puntos');
-  if (beben.length < jugadores.length) ctx.confeti({ colores: beben.map((j) => j.color), cantidad: 80, y: 0.35 });
+  if (maximo > 0 && beben.length < jugadores.length) ctx.confeti({ colores: beben.map((j) => j.color), cantidad: 80, y: 0.35 });
 
   // Los móviles: a los que beben se lo decimos bien claro
   for (const j of jugadores) {
     const leToca = beben.includes(j);
+    if (!ctx.beber) {
+      ctx.mandarPantalla(j.id, {
+        tipo: 'espera',
+        emoji: maximo === 0 ? '🤷' : leToca ? '👑' : '😏',
+        texto: maximo === 0 ? 'Nadie ha votado…' : leToca ? '¡El grupo te ha elegido!' : `El grupo dice: ${unirNombres(nombres)}`,
+      });
+      continue;
+    }
     ctx.mandarPantalla(j.id, {
       tipo: 'espera',
       emoji: leToca ? '🍺' : '😏',
@@ -209,7 +226,7 @@ function dibujarEscena() {
       .qmp-votantes { display: flex; flex-wrap: wrap; justify-content: center; gap: .3vh; min-height: 3.2vh; }
       .qmp-votantes img { width: 3.2vh; height: 3.2vh; border-radius: 50%; border: .3vh solid; background: #fff; }
       .qmp-bebe-tarjeta { background: var(--sol, #ffda38); transform: scale(1.12) rotate(-2deg); }
-      .qmp-bebe-tarjeta::after { content: '🍺'; position: absolute; top: -3vh; left: -2vh; font-size: 6vh;
+      .qmp-bebe-tarjeta::after { content: ''; width: 1em; height: 1em; background: ${imagenIcono(ctx.beber ? '🍺' : '👑')} center / contain no-repeat; position: absolute; top: -3vh; left: -2vh; font-size: 6vh;
                   animation: qmp-brindis .6s ease-in-out infinite alternate; }
       .qmp-bebe { font: 6vh var(--titulo, sans-serif); color: #fff; -webkit-text-stroke: .25vh var(--tinta, #152f59);
                   paint-order: stroke; text-shadow: 0 .6vh var(--tinta, #152f59); opacity: 0; transform: scale(.6);
@@ -248,7 +265,7 @@ function dibujarEscena() {
   el.pregunta = ctx.contenedor.querySelector('.qmp-pregunta');
   el.jugadores = ctx.contenedor.querySelector('.qmp-jugadores');
   el.tarjetaPregunta = ctx.contenedor.querySelector('.qmp-tarjeta-pregunta');
-  ponerFondo(ctx.contenedor, { colores: ['#ffe27a', '#ffa62b'], dibujos: ['dedo', 'pregunta', 'jarra'] });
+  ponerFondo(ctx.contenedor, { colores: ['#ffe27a', '#ffa62b'], dibujos: ['dedo', 'pregunta', ctx.beber ? 'jarra' : 'estrella'] });
   el.bebe = ctx.contenedor.querySelector('.qmp-bebe');
 }
 
