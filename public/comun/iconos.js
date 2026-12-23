@@ -157,6 +157,8 @@ export const ICONOS = {
   '🥕': `<path d="M42 18l5-13M44 20l15-7M43 19l11 1" stroke-width="10"/><path d="M42 18l5-13M44 20l15-7" stroke="${VERDE}" stroke-width="4"/><path d="M27 20q9-8 17 0t0 17L9 57q-5 1-3-4z" fill="${NARANJA}"/><path d="M25 27l6 5M19 40l7 5M36 35l5 4" stroke-width="3.5"/>`,
   '🍪': `${circulo(32, 32, 26, '#e9a45c')}${punto(23, 22, 4.5)}${punto(41, 25, 4)}${punto(30, 37, 4.5)}${punto(45, 41, 4)}${punto(19, 42, 3.5)}`,
 
+  '🎵': `<path d="M24 47V15l28-7v32" stroke-width="13"/><path d="M24 47V15l28-7v32" stroke="${MORADO}" stroke-width="5"/><ellipse cx="17" cy="49" rx="9" ry="8" fill="${MORADO}"/><ellipse cx="45" cy="42" rx="9" ry="8" fill="${MORADO}"/>`,
+
   // Cosas de los minijuegos
   '💥': `<path d="M32 3l6 13 13-7-3 14 13 4-11 9 8 12-14-1-1 14-11-9-11 9-1-14-14 1 8-12L3 27l13-4-3-14 13 7z" fill="${NARANJA}"/><path d="M32 20l4 7 8 1-5 6 2 8-9-3-9 3 2-8-5-6 8-1z" fill="${SOL}" stroke="none"/>`,
   '⚡': `<path d="M38 4L13 36h15l-4 24 27-34H35z" fill="${SOL}"/>`,

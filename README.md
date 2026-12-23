@@ -109,6 +109,7 @@ Todos los minijuegos del juego, explicados. **Si haces uno, añade aquí su fich
 |---|---|---|---|---|---|
 | 🛒 [Carrito de supermercado](#-carrito-de-supermercado) | Ian | 2–8 | Individual | Joystick | 55 s |
 | ⚖️ [No lo sueltes](#️-no-lo-sueltes) | Ian | 2–8 | Individual | Inclinar el móvil | 45 s |
+| 🎧 [Adivina el opening](#-adivina-el-opening) 🍺 | Aaron | 1–8 | Individual | Botones (4 animes) | 6 openings |
 | 🎨 [Dibuja y adivina](#-dibuja-y-adivina) 🍺 | Aaron | 2–8 (mejor 3+) | Individual (por turnos) | Dibujar y escribir | Un dibujo cada uno |
 | ⚽ [Fútbol gigante](#-fútbol-gigante) 🍺 | Aaron | 2–8 | Individual o equipos (2) | Joystick y un botón | 90 s de juego |
 | 🪢 [Tirar la cuerda](#-tirar-la-cuerda) | Aaron | 2–8 | Solo equipos (2, 3 o 4) | Un botón | Hasta 30 s |
@@ -143,6 +144,20 @@ Cada jugador lleva un plato encima de un palo, como en el circo, con su personaj
 - **Puntos:** 2 por cada segundo que aguantas (como mucho, 90).
 - **Se acaba:** cuando se caen todos o a los 45 segundos.
 - **Ojo:** el sensor del móvil solo funciona con **HTTPS**, o sea, jugando en el [servidor de Jan](#-jugar-por-internet-cada-uno-desde-su-casa). En casa con `http://192.168…` sale un joystick y el plato se inclina con el dedo.
+
+### 🎧 Adivina el opening
+*Hecho por Aaron · 1 a 8 jugadores · individual · 🍺 de beber · 🌐 necesita internet · `adivina-opening`*
+
+Suena el opening de un anime en la tele y hay que decir de cuál es.
+
+- **Cómo se juega:** en el móvil salen **4 animes**: toca el bueno (los otros tres son del mismo estilo o época). Tienes 20 segundos (la barra de la tele se va vaciando) y solo un intento; si contestáis todos antes, no hace falta esperar. Al acabar, la tele dice el anime y cómo se llama la canción.
+- **Puntos:** según el orden en que aciertas: 20, 17, 14, 12, 10, 8, 6 y 5.
+- **Quién bebe 🍺:** quien falla o no contesta.
+- **Se acaba:** a los 6 openings.
+- **No se repite:** la tele recuerda los animes que ya han sonado y no los vuelve a poner hasta que casi no quedan más.
+- **Añadir animes:** en `public/minijuegos/adivina-opening/animes.js`, una línea por anime, en su grupo (arriba del archivo pone cómo).
+- **De dónde sale la música:** de [AnimeThemes](https://animethemes.moe), una web de fans, gratis y sin clave, que se puede usar mientras no se gane dinero. Deja hacer **90 consultas por minuto** y el juego hace **una por partida**.
+- **Ojo:** sin internet no sale en la partida. Si la música deja de llegar a medias, lo dice y pasa al siguiente juego.
 
 ### 🎨 Dibuja y adivina
 *Hecho por Aaron · 2 a 8 jugadores (mejor 3 o más) · individual · 🍺 de beber · `dibuja-adivina`*
