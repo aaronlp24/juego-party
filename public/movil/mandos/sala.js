@@ -6,7 +6,7 @@
 //
 //  Opciones (las pone la tele):
 //    pantalla.config        { modo, numEquipos, formarEquipos, individualesEnEquipos,
-//                             rondas, finalDoble, desactivados,
+//                             rondas, finalDoble, beber, desactivados,
 //                             tematicasQuitadas, votarTematica }   (estas dos, del Quiz)
 //    pantalla.tematicas     ['Películas', …]   las del Quiz (si no hay, no sale su pestaña)
 //    pantalla.opcionesRondas [3, 5, 6, 8, 10, 0]   (0 = todos)
@@ -79,6 +79,10 @@ export default function (contenedor, pantalla, enviar) {
 
   function opcionesPartida(config) {
     const bloques = [
+      bloque('¿Cómo jugáis?', segmentos(
+        [{ valor: true, texto: '🍺 Beber' }, { valor: false, texto: '🎉 Normal' }],
+        config.beber, (beber) => cambiar({ beber }),
+      )),
       bloque('Modo de juego', segmentos(
         [{ valor: 'individual', texto: '👤 Individual' }, { valor: 'equipos', texto: '🤝 Por equipos' }],
         config.modo, (modo) => cambiar({ modo }),

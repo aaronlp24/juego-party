@@ -52,7 +52,8 @@ let el = {};
 export default {
   nombre: 'Reflejos',
   autor: 'Aaron',
-  instrucciones: '¡Pulsa cuando la tele se ponga VERDE! Si te adelantas bebes 2 🍺🍺 y el más lento bebe 1 🍺.',
+  instrucciones: '¡Pulsa cuando la tele se ponga VERDE! Si te adelantas, te quedas fuera de la ronda.',
+  beber: 'Adelantarse son 2 sorbos 🍺🍺 y ser el más lento, 1 🍺.', // solo sale en modo 🍺 Beber
   jugadores: { min: 2, max: 8 },
   equipos: 'no',
 
@@ -76,7 +77,9 @@ export default {
     if (estado === 'rojo' || estado === 'amarillo') {
       // ¡Se ha adelantado!
       adelantados.add(idJugador);
-      ctx.mandarPantalla(idJugador, { tipo: 'espera', emoji: '🍺🍺', texto: '¡Te has adelantado! Bebes 2' });
+      ctx.mandarPantalla(idJugador, ctx.beber
+        ? { tipo: 'espera', emoji: '🍺🍺', texto: '¡Te has adelantado! Bebes 2' }
+        : { tipo: 'espera', emoji: '💥', texto: '¡Te has adelantado! Fuera esta ronda' });
       ctx.sonido('tic', { velocidad: 0.5 });
       pintarJugadores();
     } else if (estado === 'verde') {
@@ -179,6 +182,7 @@ function ensenarResultado() {
   const sinPulsar = jugadores.filter((j) => conectados.has(j.id) && tiempos[j.id] === undefined && !adelantados.has(j.id));
   for (const j of sinPulsar) sorbos[j.id] = 1;
   if (sinPulsar.length === 0 && rapidos.length > 1) sorbos[rapidos[rapidos.length - 1].id] = 1;
+  if (!ctx.beber) for (const id in sorbos) delete sorbos[id]; // en modo 🎉 Normal no bebe nadie
 
   ganadores.push(rapidos[0] ?? null);
   pintarRondas();
@@ -188,6 +192,15 @@ function ensenarResultado() {
   pintarResultado(rapidos, sorbos);
 
   for (const j of jugadores) {
+    if (!ctx.beber) {
+      const puesto = rapidos.indexOf(j);
+      ctx.mandarPantalla(j.id, {
+        tipo: 'espera',
+        emoji: ['🥇', '🥈', '🥉'][puesto] || (puesto > 0 ? '⚡' : '💥'),
+        texto: puesto >= 0 ? `${tiempos[j.id]} ms: ${puesto + 1}º` : adelantados.has(j.id) ? '¡Te has adelantado!' : 'No has pulsado',
+      });
+      continue;
+    }
     const n = sorbos[j.id] || 0;
     ctx.mandarPantalla(j.id, {
       tipo: 'espera',
@@ -361,7 +374,7 @@ function pintarJugadores() {
     const fuera = adelantados.has(j.id);
     const pulsado = tiempos[j.id] !== undefined;
     tarjeta.className = 'rf-jugador' + (fuera ? ' rf-adelantado' : pulsado ? ' rf-pulsado' : '') + (conectados.has(j.id) ? '' : ' rf-ido');
-    marca.textContent = fuera ? '🍺🍺' : pulsado ? '⚡' : '';
+    marca.textContent = fuera ? (ctx.beber ? '🍺🍺' : '💥') : pulsado ? '⚡' : '';
   }
 }
 

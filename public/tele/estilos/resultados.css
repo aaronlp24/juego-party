@@ -31,6 +31,18 @@
 .tabla-resultados tr.desconectado { opacity: 0.45; filter: grayscale(1); }
 .celda-nombre { display: flex; align-items: center; gap: 1.5rem; text-align: left; }
 .miembros { display: block; font-size: 2rem; font-weight: 700; }
+/* Quién bebe (modo 🍺 Beber): sale cuando ya se han movido las filas */
+.etiqueta-bebe {
+  flex: none;
+  padding: .3rem 1.4rem;
+  font: 400 2.5rem/1.2 var(--titulo);
+  color: var(--tinta);
+  background: var(--sol);
+  border: var(--borde);
+  border-radius: 9rem;
+  white-space: nowrap;
+  animation: puntos-saltan .5s 1.9s cubic-bezier(.3, 1.8, .5, 1) backwards;
+}
 .mas-puntos { color: #027052; }
 .mas-puntos span { display: inline-block; animation: puntos-saltan .5s calc(.35s + var(--retraso)) cubic-bezier(.3, 1.8, .5, 1) backwards; }
 @keyframes puntos-saltan { from { transform: scale(0); } }

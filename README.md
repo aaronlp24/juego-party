@@ -37,16 +37,20 @@
 2. Cada jugador **escanea el QR** de la tele con la cámara del móvil, escribe su **nombre** y elige su **avatar**. (También se puede escribir la dirección que pone en la tele y el código de sala.)
 3. Los móviles tienen que estar en el **mismo WiFi** que el PC.
 4. Con **⚙️ Configurar partida** elegís:
+   - **¿Cómo jugáis?** **🍺 Beber** (se bebe en todos los juegos) o **🎉 Normal** (los mismos juegos, sin beber).
    - **Modo:** individual o **por equipos** (2, 3 o 4 equipos; cada uno elige en su móvil o al azar).
    - **Rondas** y si la **última ronda vale doble**.
    - **Qué minijuegos entran** (todos o solo algunos).
    - **Quiz:** qué temáticas entran y si las votan los jugadores (si no, sale una al azar).
 5. Pulsad **¡Empezar!** Solo salen los minijuegos que encajan con el número de jugadores y el modo.
+6. **Entre juego y juego hay una pausa:** la tele se queda en los resultados hasta que el jefe 👑 pulsa **«▶️ Siguiente juego»** en su móvil (o alguien lo pulsa en la tele). ¡Hay tiempo para rellenar vasos!
+
+**🍺 ¿Quién bebe?** En modo Beber, los juegos marcados con 🍺 en [la tabla de minijuegos](#️-minijuegos) tienen sus propias reglas. En los demás, bebe quien haga **menos puntos** en la ronda (o el equipo entero): sale en los resultados y en su móvil. En modo Normal nadie bebe y los puntos son los mismos.
 
 **👑 El jefe lo hace todo desde el móvil.** El primero que entra en la sala es el **jefe** (sale con 👑 en la tele; si se va, pasa al siguiente). En su móvil tiene:
 - todo lo de ⚙️ Configurar, con las pestañas **🎲 Partida**, **🧩 Juegos** y **❓ Quiz**;
 - el botón **▶️ ¡Empezar!**;
-- después, **«✅ ¡Listos!»** (y «🔀 Mezclar») al hacer los equipos, y **«🏠 Volver a la sala»** en el podio.
+- después, **«✅ ¡Listos!»** (y «🔀 Mezclar») al hacer los equipos, **«▶️ Siguiente juego»** entre juegos y **«🏠 Volver a la sala»** en el podio.
 
 Así se juega una partida entera sin tocar el ordenador. Los demás móviles esperan, y lo que cambia el jefe sale en la tele al momento.
 
@@ -316,6 +320,8 @@ Para que todo el juego parezca hecho por la misma persona. Si un pull request no
    jugadores: { min: 2, max: 8 },  // la tele no lo pondrá si hay menos o más gente
    equipos: 'no',                  // 'no' = individual · 'si' = individual o equipos · 'solo' = solo equipos
    ```
+   ¿Se bebe en tu juego? No hace falta hacer nada: en modo 🍺 Beber, bebe quien haga menos puntos. Si quieres **reglas propias**, añade `beber: 'Quien falle, bebe 🍺'` y enséñalas **solo si `ctx.beber` es `true`** (en `instrucciones`, nada de beber).
+
    Un juego individual también vale en modo equipos: cada equipo gana la media de lo que hacen sus jugadores. Si tu juego es de equipos de verdad, mira cómo lo hace la `_plantilla-3d` con `ctx.equipos`. Para dibujar con el dedo, mira la `_plantilla-dibujo`.
 5. **Dibuja su icono** (`icono.svg` en la carpeta del minijuego). Es **obligatorio**: cambia el de la plantilla por uno tuyo.
 

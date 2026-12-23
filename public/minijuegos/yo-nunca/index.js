@@ -41,7 +41,8 @@ let el = {};
 export default {
   nombre: 'Yo nunca',
   autor: 'Aaron',
-  instrucciones: 'Si lo has hecho, pulsa "Yo sí"… ¡y bebe! 🍺 Si no contestas a tiempo, bebes igual.',
+  instrucciones: 'Sale una frase. Si lo has hecho, pulsa «Yo sí». ¡La sinceridad da puntos!',
+  beber: 'Los que lo han hecho beben 🍺, y quien no contesta a tiempo, también.', // solo sale en modo 🍺 Beber
   jugadores: { min: 2, max: 8 },
   equipos: 'no',
 
@@ -70,7 +71,7 @@ export default {
 
     ctx.mandarPantalla(idJugador, {
       tipo: 'espera',
-      emoji: respuestas[idJugador] ? '🍺' : '😇',
+      emoji: respuestas[idJugador] ? emojiSi() : '😇',
       texto: respuestas[idJugador] ? 'Ya lo verán todos… 😏' : 'Santo/a…',
     });
     ctx.sonido('tic');
@@ -124,12 +125,15 @@ function empezarRonda() {
   cuenta = ctx.cuentaAtras(SEGUNDOS, ensenarResultado);
 }
 
+// El dibujito de «Yo sí»: 🍺 solo si se bebe
+const emojiSi = () => (ctx.beber ? '🍺' : '🙋');
+
 function mandarBotones(id) {
   ctx.mandarPantalla(id, {
     tipo: 'botones',
     titulo: 'Yo nunca he ' + frases[ronda],
     opciones: [
-      { texto: '🍺 Yo sí', color: '#ff9f1c' },
+      { texto: `${emojiSi()} Yo sí`, color: '#ff9f1c' },
       { texto: '😇 Yo nunca', color: '#4cc9f0' },
     ],
   });
@@ -146,15 +150,26 @@ function ensenarResultado() {
   for (const j of siLoHan) veces[j.id]++;
 
   el.esperando.replaceChildren();
+  // En modo 🎉 Normal, los callados solo salen apuntados al lado de los santos
   el.resultado.replaceChildren(
-    columna('🍺 ¡Beben!', siLoHan, 'yn-beben', callados),
-    columna('😇 Santos', santos, 'yn-santos'),
+    columna(ctx.beber ? '🍺 ¡Beben!' : '🙋 Yo sí', siLoHan, 'yn-beben', ctx.beber ? callados : []),
+    columna('😇 Santos', santos, 'yn-santos', ctx.beber ? [] : callados),
   );
-  const beben = [...siLoHan, ...callados];
-  ctx.mensaje(beben.length ? `🍺 Beben ${beben.length}` : '😇 ¡Nadie bebe! Qué grupo más santo');
+  const beben = ctx.beber ? [...siLoHan, ...callados] : siLoHan;
+  if (!beben.length) ctx.mensaje(ctx.beber ? '😇 ¡Nadie bebe! Qué grupo más santo' : '😇 ¡Nadie! Qué grupo más santo');
+  else ctx.mensaje(ctx.beber ? `🍺 Beben ${beben.length}` : `🙋 Lo ${beben.length === 1 ? 'ha hecho 1' : `han hecho ${beben.length}`}`);
   ctx.sonido(beben.length ? 'puntos' : 'tic');
 
   for (const j of jugadores) {
+    if (!ctx.beber) {
+      const callado = callados.includes(j);
+      ctx.mandarPantalla(j.id, {
+        tipo: 'espera',
+        emoji: callado ? '🤐' : siLoHan.includes(j) ? '🙋' : '😇',
+        texto: callado ? 'No has contestado…' : siLoHan.includes(j) ? `¡Pillado/a! +${PUNTOS_SI}` : 'Santo/a…',
+      });
+      continue;
+    }
     const bebe = beben.includes(j);
     ctx.mandarPantalla(j.id, {
       tipo: 'espera',
@@ -252,7 +267,7 @@ function dibujarEscena() {
       <div class="yn-resultado"></div>
     </div>
   `;
-  ponerFondo(ctx.contenedor, { colores: ['#ff9ddb', '#b557ea'], dibujos: ['jarra', 'halo', 'corazon'] });
+  ponerFondo(ctx.contenedor, { colores: ['#ff9ddb', '#b557ea'], dibujos: [ctx.beber ? 'jarra' : 'pregunta', 'halo', 'corazon'] });
   el.numero = ctx.contenedor.querySelector('.yn-numero');
   el.tarjeta = ctx.contenedor.querySelector('.yn-tarjeta');
   el.intro = ctx.contenedor.querySelector('.yn-intro');

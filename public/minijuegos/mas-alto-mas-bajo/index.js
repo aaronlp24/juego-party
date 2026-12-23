@@ -47,7 +47,8 @@ let el = {};
 export default {
   nombre: 'Más alto o más bajo',
   autor: 'Aaron',
-  instrucciones: '¿La siguiente carta será más alta o más baja? Si fallas, bebes tantos sorbos 🍺 como cartas llevaba la cadena.',
+  instrucciones: '¿La siguiente carta será más alta o más baja? Cuanto más larga es la cadena de aciertos, más puntos.',
+  beber: 'Si fallas, bebes tantos sorbos 🍺 como cartas llevaba.', // solo sale en modo 🍺 Beber
   jugadores: { min: 2, max: 8 },
   equipos: 'no',
 
@@ -148,7 +149,7 @@ function enviarPantallas() {
     if (j.id === idTurno) {
       ctx.mandarPantalla(j.id, {
         tipo: 'botones',
-        titulo: `¿La siguiente será más alta o más baja que ${nombreCarta(carta)}?` + (cadena ? ` (si fallas: ${sorbosSiFalla()} 🍺)` : ''),
+        titulo: `¿La siguiente será más alta o más baja que ${nombreCarta(carta)}?` + (cadena && ctx.beber ? ` (si fallas: ${sorbosSiFalla()} 🍺)` : ''),
         opciones: [
           { texto: '⬆️ Más alta', color: '#2ec27e' },
           { texto: '⬇️ Más baja', color: '#e63946' },
@@ -193,10 +194,12 @@ function revelar(eleccion) {
       const n = sorbosSiFalla();
       sorbos[id] += n;
       cadena = 0;
-      el.aviso.textContent = `🍺 ¡${j.nombre} bebe ${n}!` + (nueva.valor === carta.valor ? ' (¡ha salido la misma!)' : '');
+      el.aviso.textContent = (ctx.beber ? `🍺 ¡${j.nombre} bebe ${n}!` : `💔 ¡Cadena rota, ${j.nombre}!`) + (nueva.valor === carta.valor ? ' (¡ha salido la misma!)' : '');
       el.aviso.classList.add('mab-mal');
       ctx.sonido('tic', { velocidad: 0.5 });
-      ctx.mandarPantalla(id, { tipo: 'espera', emoji: '🍺'.repeat(n), texto: `¡Bebes ${n}!` });
+      ctx.mandarPantalla(id, ctx.beber
+        ? { tipo: 'espera', emoji: '🍺'.repeat(n), texto: `¡Bebes ${n}!` }
+        : { tipo: 'espera', emoji: '💔', texto: 'Has fallado: la cadena vuelve a 0' });
     }
     pintarCadena();
 
@@ -215,7 +218,8 @@ function revelar(eleccion) {
 function acabar() {
   const maximo = Math.max(...Object.values(sorbos));
   const borrachos = jugadores.filter((j) => sorbos[j.id] === maximo);
-  ctx.mensaje(maximo > 0 ? `🍺 Quien más ha bebido: ${borrachos.map((j) => j.nombre).join(', ')} (${maximo})` : '😇 ¡Nadie ha bebido!');
+  if (!ctx.beber) ctx.mensaje('🃏 ¡Fin de las cartas!');
+  else ctx.mensaje(maximo > 0 ? `🍺 Quien más ha bebido: ${borrachos.map((j) => j.nombre).join(', ')} (${maximo})` : '😇 ¡Nadie ha bebido!');
   ctx.sonido('fanfarria');
   ctx.mandarPantalla('todos', { tipo: 'espera', emoji: '🃏', texto: '¡Fin de las cartas!' });
   ctx.esperar(3000, () => {
@@ -258,6 +262,10 @@ function pintarCarta(hueco, c) {
 }
 
 function pintarCadena() {
+  if (!ctx.beber) {
+    el.cadena.textContent = `${cadena ? '🔥 ' : ''}Cadena: ${cadena}  ·  si acierta: +${10 * (cadena + 1)}`;
+    return;
+  }
   el.cadena.textContent = cadena ? `🔥 Cadena: ${cadena}  ·  si falla: ${sorbosSiFalla()} 🍺` : 'Cadena: 0  ·  si falla: 1 🍺';
 }
 

@@ -107,6 +107,7 @@ export default {
   nombre: 'Fútbol gigante',
   autor: 'Aaron',
   instrucciones: '¡Meted el balón gigante en la portería rival! Joystick para correr y botón para chutar o tumbar.',
+  beber: 'En cada gol, bebe el equipo que lo recibe 🍺.', // solo sale en modo 🍺 Beber
   jugadores: { min: 2, max: 8 },
   equipos: 'si',
   numEquipos: [2],
@@ -295,7 +296,7 @@ function gol(balon, equipo) {
   if (autor && !propia) golesDe[autor.jugador.id] = (golesDe[autor.jugador.id] || 0) + 1;
   const quien = !autor ? '' : propia ? ` ${autor.jugador.nombre}, en propia…` : ` de ${autor.jugador.nombre}`;
   avisar(propia ? `😂 ¡Gol!${quien}` : `⚽ ¡GOOOL${quien}!`, 0, equipo.color);
-  cartel.textContent = `🍺 Bebe el ${rivalDe(equipo).nombre}`;
+  if (ctx.beber) cartel.textContent = `🍺 Bebe el ${rivalDe(equipo).nombre}`;
   pintarMarcador();
   ctx.sonido('puntos');
   const lugar = enPantalla(-equipo.lado * CAMPO.largo / 2, 2, 0);
@@ -321,7 +322,8 @@ function acabar(equipo) {
   if (equipo) ctx.confeti({ colores: [equipo.color, '#ffffff', '#ffda38'], cantidad: 160, x: 0.5, y: 0.5 });
   for (const { jugador, equipo: suyo } of munecos.values()) {
     const [emoji, texto] = !equipo ? ['🤝', '¡Empate!']
-      : suyo === equipo ? ['🏆', '¡Habéis ganado!'] : ['🍺', '¡Os toca beber!'];
+      : suyo === equipo ? ['🏆', '¡Habéis ganado!']
+        : ctx.beber ? ['🍺', '¡Os toca beber!'] : ['😅', '¡Otra vez será!'];
     ctx.mandarPantalla(jugador.id, { tipo: 'espera', emoji, texto });
   }
   ctx.esperar(4000, () => { terminado = true; });

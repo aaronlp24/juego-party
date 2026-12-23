@@ -20,6 +20,7 @@ export function configPorDefecto() {
     individualesEnEquipos: true, // en modo equipos, ¿también salen minijuegos individuales?
     rondas: 6,                   // número de minijuegos por partida (0 = todos)
     finalDoble: false,           // ¿la última ronda vale el doble?
+    beber: true,                 // true = 🍺 Beber (en todos los juegos se bebe) · false = 🎉 Normal (en ninguno)
     desactivados: [],            // carpetas de minijuegos que NO entran en la partida
     tematicasQuitadas: [],       // Quiz: temáticas que NO entran
     votarTematica: false,        // Quiz: ¿la eligen los jugadores? (false = al azar)
@@ -41,6 +42,7 @@ export function cambioValido(cambios, carpetas, tematicas = []) {
   if (typeof cambios.individualesEnEquipos === 'boolean') limpio.individualesEnEquipos = cambios.individualesEnEquipos;
   if (OPCIONES_RONDAS.includes(cambios.rondas)) limpio.rondas = cambios.rondas;
   if (typeof cambios.finalDoble === 'boolean') limpio.finalDoble = cambios.finalDoble;
+  if (typeof cambios.beber === 'boolean') limpio.beber = cambios.beber;
   if (Array.isArray(cambios.desactivados)) {
     limpio.desactivados = [...new Set(cambios.desactivados.filter((c) => carpetas.includes(c)))];
   }
@@ -128,7 +130,7 @@ export function textoEquipos(info) {
 // Si todavía no hay jugadores, se cuentan los activados (numActivados).
 export function resumenConfig(config, numJugables, numJugadores, numActivados) {
   if (numJugadores === 0) numJugables = numActivados;
-  const partes = [];
+  const partes = [config.beber ? '🍺 Beber' : '🎉 Normal'];
   if (config.modo === 'equipos') {
     const como = config.formarEquipos === 'azar' ? 'al azar' : 'cada uno elige';
     partes.push(`🤝 ${config.numEquipos} equipos (${como})`);
@@ -170,6 +172,14 @@ export function pintarConfigurador(raiz, { minijuegos, numJugadores, config, alC
   raiz.append(menu);
 
   const opciones = crear('div', 'config-opciones');
+
+  opciones.append(bloque('¿Cómo jugáis?',
+    segmentos(
+      [{ valor: true, texto: '🍺 Beber' }, { valor: false, texto: '🎉 Normal' }],
+      config.beber,
+      (beber) => cambiar({ beber }),
+    ),
+  ));
 
   opciones.append(bloque('Modo de juego',
     segmentos(
