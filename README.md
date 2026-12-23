@@ -84,7 +84,7 @@ Para montarlo en otro servidor: `docker compose up -d --build` (el puerto se cam
 Los juegos de preguntas y frases tienen editor: **⚙️ Configurar partida → 🧩 Minijuegos** y el botón amarillo de cada juego.
 
 - **Quiz Party** → ✏️ Editar preguntas (`/editor-quiz/`)
-- **Yo nunca**, **¿Quién es más probable…?**, **Ruleta de retos** y **Dibuja y adivina** → ✏️ Editar frases/preguntas/retos/palabras (`/editor-frases/`). Se pueden añadir, cambiar y quitar frases (también las que vienen con el juego).
+- **Yo nunca**, **¿Quién es más probable…?**, **Ruleta de retos**, **Foto reto** y **Dibuja y adivina** → ✏️ Editar frases/preguntas/retos/palabras (`/editor-frases/`). Se pueden añadir, cambiar y quitar frases (también las que vienen con el juego).
 
 **¿Quién puede editar?**
 - **Desde el PC donde corre el servidor** (`localhost`): siempre, sin clave.
@@ -112,6 +112,7 @@ Todos los minijuegos del juego, explicados. **Si haces uno, añade aquí su fich
 | 🎧 [Adivina el opening](#-adivina-el-opening) 🍺 | Aaron | 1–8 | Individual | Botones (4 animes) | 6 openings |
 | 🎮 [Adivina el videojuego](#-adivina-el-videojuego) 🍺 | Aaron | 1–8 | Individual | Botones (4 videojuegos) | 6 videojuegos |
 | 🎨 [Dibuja y adivina](#-dibuja-y-adivina) 🍺 | Aaron | 2–8 (mejor 3+) | Individual (por turnos) | Dibujar y escribir | Un dibujo cada uno |
+| 📷 [Foto reto](#-foto-reto) 🍺 | Aaron | 3–8 | Individual | Cámara del móvil | 3 fotos |
 | ⚽ [Fútbol gigante](#-fútbol-gigante) 🍺 | Aaron | 2–8 | Individual o equipos (2) | Joystick y un botón | 90 s de juego |
 | 🪢 [Tirar la cuerda](#-tirar-la-cuerda) | Aaron | 2–8 | Solo equipos (2, 3 o 4) | Un botón | Hasta 30 s |
 | 🏗️ [Construid la torre](#️-construid-la-torre) | Aaron | 1–8 | Individual o equipos (2, 3 o 4) | Un botón (por turnos) | 60 s |
@@ -187,6 +188,20 @@ Uno dibuja con el dedo en el móvil, el dibujo sale **en directo en la tele** y 
 - **Puntos:** cuanto antes aciertas, más ganas. El artista gana más cuanta más gente lo acierta.
 - **Se acaba:** cuando ha dibujado todo el mundo (si sois 2, dos veces cada uno). Hay entre 50 y 70 segundos por dibujo, según cuántos seáis; cuando alguien acierta, a los demás les quedan 20 como mucho.
 - **Vuestras palabras:** con el botón **✏️ Editar palabras** de ⚙️ Configurar. Si algo se puede decir de varias formas, separadlas con `/` (*«móvil / teléfono»*). Las 225 que vienen con el juego están en `palabras.js`.
+
+### 📷 Foto reto
+*Hecho por Aaron · 3 a 8 jugadores · individual · 🍺 de beber · `foto-reto`*
+
+La tele pide una foto (*«Cara de haber roto algo caro»*, *«🔎 El objeto más feo de la casa»*) y hay que hacerla con el móvil **a contrarreloj**: el tictac va cada vez más deprisa.
+
+- **Cómo se juega:** tenéis **30 segundos**. La foto se manda sola al hacerla y se puede **🔁 Repetir** mientras quede tiempo (vale la última). Cuando están todas, quedan 4 segundos.
+- **La votación:** las fotos se descubren en la tele de una en una y cada uno vota la mejor en el móvil. La tuya no la puedes votar.
+- **Puntos:** 8 por mandar la foto y hasta 25 más según los votos.
+- **Quién bebe 🍺:** quien no manda foto y quien se queda sin ningún voto.
+- **Se acaba:** a las 3 fotos. Al final salen otra vez las ganadoras.
+- **La cámara:** con HTTPS (el servidor de Jan) se ve dentro del juego; la primera vez, el móvil pide permiso. Jugando en casa por WiFi (`http://`) los navegadores no dejan: sale un botón que abre la cámara normal del móvil.
+- **Las fotos no se guardan:** van del móvil a la tele y se borran al acabar el juego.
+- **Vuestros retos:** con el botón **✏️ Editar retos** de ⚙️ Configurar. Los que empiezan por 🔎 abren la cámara de atrás; los demás, la de delante. Los 64 que vienen con el juego están en `retos.js`.
 
 ### ⚽ Fútbol gigante
 *Hecho por Aaron · 2 a 8 jugadores · individual o por equipos (2) · `futbol-gigante`*
