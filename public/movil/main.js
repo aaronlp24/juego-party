@@ -33,11 +33,12 @@ import joystick from './mandos/joystick.js';
 import dibujo from './mandos/dibujo.js';
 import equilibrio from './mandos/equilibrio.js';
 import camara from './mandos/camara.js';
+import frente from './mandos/frente.js';
 import sala from './mandos/sala.js';
 
 ponerIconos(); // desde aquí, los emojis salen con nuestros dibujos
 
-const MANDOS = { espera, botones, texto, joystick, dibujo, equilibrio, camara, sala };
+const MANDOS = { espera, botones, texto, joystick, dibujo, equilibrio, camara, frente, sala };
 
 // ---------- Elementos de la página ----------
 const vistaEntrar = document.getElementById('vista-entrar');

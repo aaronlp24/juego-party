@@ -84,7 +84,7 @@ Para montarlo en otro servidor: `docker compose up -d --build` (el puerto se cam
 Los juegos de preguntas y frases tienen editor: **⚙️ Configurar partida → 🧩 Minijuegos** y el botón amarillo de cada juego.
 
 - **Quiz Party** → ✏️ Editar preguntas (`/editor-quiz/`)
-- **Yo nunca**, **¿Quién es más probable…?**, **Ruleta de retos**, **Foto reto** y **Dibuja y adivina** → ✏️ Editar frases/preguntas/retos/palabras (`/editor-frases/`). Se pueden añadir, cambiar y quitar frases (también las que vienen con el juego).
+- **Yo nunca**, **¿Quién es más probable…?**, **Ruleta de retos**, **Foto reto**, **Móvil en la frente** y **Dibuja y adivina** → ✏️ Editar frases/preguntas/retos/palabras (`/editor-frases/`). Se pueden añadir, cambiar y quitar frases (también las que vienen con el juego).
 
 **¿Quién puede editar?**
 - **Desde el PC donde corre el servidor** (`localhost`): siempre, sin clave.
@@ -113,6 +113,7 @@ Todos los minijuegos del juego, explicados. **Si haces uno, añade aquí su fich
 | 🎮 [Adivina el videojuego](#-adivina-el-videojuego) 🍺 | Aaron | 1–8 | Individual | Botones (4 videojuegos) | 6 videojuegos |
 | 🎨 [Dibuja y adivina](#-dibuja-y-adivina) 🍺 | Aaron | 2–8 (mejor 3+) | Individual (por turnos) | Dibujar y escribir | Un dibujo cada uno |
 | 📷 [Foto reto](#-foto-reto) 🍺 | Aaron | 3–8 | Individual | Cámara del móvil | 3 fotos |
+| 📱 [Móvil en la frente](#-móvil-en-la-frente) | Aaron | 2–8 (mejor 4+) | Equipos (2, 3 o 4) o individual | Móvil en la frente | 45 s por turno |
 | ⚽ [Fútbol gigante](#-fútbol-gigante) 🍺 | Aaron | 2–8 | Individual o equipos (2) | Joystick y un botón | 90 s de juego |
 | 🪢 [Tirar la cuerda](#-tirar-la-cuerda) | Aaron | 2–8 | Solo equipos (2, 3 o 4) | Un botón | Hasta 30 s |
 | 🏗️ [Construid la torre](#️-construid-la-torre) | Aaron | 1–8 | Individual o equipos (2, 3 o 4) | Un botón (por turnos) | 60 s |
@@ -202,6 +203,20 @@ La tele pide una foto (*«Cara de haber roto algo caro»*, *«🔎 El objeto má
 - **La cámara:** con HTTPS (el servidor de Jan) se ve dentro del juego; la primera vez, el móvil pide permiso. Jugando en casa por WiFi (`http://`) los navegadores no dejan: sale un botón que abre la cámara normal del móvil.
 - **Las fotos no se guardan:** van del móvil a la tele y se borran al acabar el juego.
 - **Vuestros retos:** con el botón **✏️ Editar retos** de ⚙️ Configurar. Los que empiezan por 🔎 abren la cámara de atrás; los demás, la de delante. Los 64 que vienen con el juego están en `retos.js`.
+
+### 📱 Móvil en la frente
+*Hecho por Aaron · 2 a 8 jugadores (mejor 4 o más) · por equipos o individual · `movil-frente`*
+
+Uno se pone el móvil en la frente, con una palabra que él no ve, y su equipo le da pistas sin decirla. **Primero juega un equipo y después el otro: gana quien acierte más.**
+
+- **Cómo se juega:** a quien le toca elige un mazo (pelis, famosos, animales, mímica…), pulsa **«¡Listo!»** y se pone el móvil tumbado en la frente, con la pantalla hacia los demás. Tiene **45 segundos**.
+- **¿La sabe?** Agacha la cabeza y sale otra. **¿Pasa?** Mira al techo. Entre una y otra, hay que volver a mirar al frente.
+- **Los demás** ven la palabra en su móvil: los de su equipo, para dar pistas; los rivales, para vigilar que nadie la diga. En el mazo 🤫 **Mímica** no se puede hablar.
+- **Quién juega contra quién:** por equipos, los de la partida. En individual, si sois 4 o más se hacen dos equipos al azar; si sois 2 o 3, cada uno por su cuenta y los demás le dan las pistas.
+- **Turnos:** con 2 equipos, dos turnos cada uno (cambia quien se pone el móvil); con más, uno.
+- **Puntos:** 12 por acierto (si hay dos turnos, la media).
+- **Si el móvil no nota que se inclina:** pasa jugando en casa por WiFi (`http://`) o si no se da permiso. Entonces, a los que dan pistas les salen los botones **«✅ ¡Acertada!»** y **«❌ Pasar»**. En casa la pantalla de la frente también se puede apagar sola: la palabra sigue en los otros móviles.
+- **Vuestras palabras:** con el botón **✏️ Editar palabras** de ⚙️ Configurar. Empezadlas con el emoji de su mazo (*«🎬 Titanic»*); sin emoji, van al mazo «Las vuestras» (sale cuando hay 12). Las 320 que vienen con el juego están en `palabras.js`.
 
 ### ⚽ Fútbol gigante
 *Hecho por Aaron · 2 a 8 jugadores · individual o por equipos (2) · `futbol-gigante`*
