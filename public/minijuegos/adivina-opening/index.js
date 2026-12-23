@@ -181,7 +181,7 @@ function empezarRonda() {
   el.cancion.textContent = '';
   pintarOpciones();
   pintarJugadores();
-  ctx.mensaje(window.Howler._muted ? '🔇 ¡La tele está en silencio! Pulsa la M' : '🎧 ¿De qué anime es?');
+  ctx.mensaje(window.Howler._muted ? '🔇 ¡Sin sonido! Pulsa la M' : '🎧 ¡Escucha!');
   for (const j of jugadores) mandarBotones(j.id);
   cuenta = ctx.cuentaAtras(SEGUNDOS, revelar);
 
@@ -324,6 +324,16 @@ function dibujarEscena() {
       .ao-revelando .ao-pregunta { display: none; }
       .ao-revelando .ao-pantalla { background: radial-gradient(circle, #b6ffc9, #2fc777 75%); }
 
+      /* La barra del tiempo: se vacía sola y va de verde a rojo. Los últimos 5 segundos, late */
+      .ao-tiempo { flex: none; width: min(94vw, 80vh); height: 3vh; box-sizing: border-box; overflow: hidden; background: #fff; border: .5vh solid var(--tinta); border-radius: 99vh;
+                   box-shadow: 0 .5vh 0 var(--tinta); }
+      .ao-tiempo i { display: block; height: 100%; background: #37d67a; border-radius: 99vh; transform-origin: left; }
+      .ao-sonando .ao-tiempo { animation: ao-late .5s ease-in-out calc(var(--segundos) * 1s - 5s) 10 alternate; }
+      .ao-sonando .ao-tiempo i { animation: ao-vaciar calc(var(--segundos) * 1s) linear forwards; }
+      @keyframes ao-vaciar { 0%, 45% { background: #37d67a; } 65% { background: #ffc928; } 80% { background: #ff4d5e; } to { background: #ff4d5e; transform: translateX(-100%); } }
+      @keyframes ao-late { to { transform: scale(1.04, 1.18); } }
+      .ao-revelando .ao-tiempo { display: none; }
+
       .ao-titulo { flex: none; font: 400 min(5.4vh, 7vw)/1.1 var(--titulo); color: #fff; -webkit-text-stroke: .14em var(--tinta); paint-order: stroke fill; }
       .ao-revelando .ao-titulo { font-size: min(7vh, 8vw); color: var(--sol); }
       .ao-cancion { flex: none; padding: .3vh 2vh .5vh; font: 900 min(2.8vh, 4vw)/1.2 Nunito, sans-serif; background: #fff; border: .4vh solid var(--tinta); border-radius: 99vh; }
@@ -346,7 +356,7 @@ function dibujarEscena() {
       .ao-jugadores .ao-listo { filter: none; opacity: 1; animation: ao-salto .4s cubic-bezier(.3, 1.7, .5, 1); }
       @keyframes ao-salto { from { transform: translateY(-2.5vh) scale(1.2); } }
 
-      .ao-cargando :is(.ao-opciones, .ao-jugadores) { visibility: hidden; }
+      .ao-cargando :is(.ao-opciones, .ao-jugadores, .ao-tiempo) { visibility: hidden; }
       .ao-revelando .ao-jugadores { display: none; }
       .ao-credito { position: absolute; right: 1.4vh; bottom: .5vh; font: 800 1.7vh Nunito, sans-serif; color: #fffb; }
 
@@ -374,6 +384,7 @@ function dibujarEscena() {
           </svg>
         </div>
       </div>
+      <div class="ao-tiempo"><i></i></div>
       <div class="ao-titulo"></div>
       <div class="ao-cancion"></div>
       <div class="ao-opciones"></div>
@@ -388,6 +399,7 @@ function dibujarEscena() {
     opciones: buscar('.ao-opciones'), jugadores: buscar('.ao-jugadores'),
   };
   el.numero.textContent = `${RONDAS} openings`;
+  el.caja.style.setProperty('--segundos', SEGUNDOS);
 
   // Las barras que saltan con la música (de mentira: cada una a su ritmo)
   for (let i = 0; i < 24; i++) {

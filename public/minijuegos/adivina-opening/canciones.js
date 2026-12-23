@@ -14,7 +14,8 @@
 // =============================================================
 
 const DIRECCION = 'https://graphql.animethemes.moe/';
-const MS_MAXIMO = 10000; // si en este tiempo no contesta, no hay canciones
+const MS_MAXIMO = 10000;   // si en este tiempo no contesta, cuenta como fallo
+const MS_REINTENTO = 2000; // si falla, cuánto se espera para probar otra vez
 
 // Pide un opening al azar de cada anime de la lista. Devuelve los que se han
 // encontrado: [{ anime, titulo, audio }]. Si no hay internet, da error.
@@ -24,12 +25,18 @@ export async function pedirOpenings(animes) {
     animethemes { type sequence song { title { romaji } }
       animethemeentries { videos { nodes { audio { link } } } } } }`);
 
-  const respuesta = await fetch(DIRECCION, {
+  const consulta = () => fetch(DIRECCION, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ query: `{ ${partes.join('\n')} }` }),
     signal: AbortSignal.timeout(MS_MAXIMO),
   });
+  // Si falla, se prueba una vez más: a veces es solo un tropiezo
+  let respuesta = await consulta().catch(() => null);
+  if (!respuesta?.ok) {
+    await new Promise((seguir) => setTimeout(seguir, MS_REINTENTO));
+    respuesta = await consulta();
+  }
   if (!respuesta.ok) throw new Error(`AnimeThemes ha contestado ${respuesta.status}`);
   const { data } = await respuesta.json();
   if (!data) throw new Error('AnimeThemes no ha mandado datos');

@@ -150,7 +150,7 @@ Cada jugador lleva un plato encima de un palo, como en el circo, con su personaj
 
 Suena el opening de un anime en la tele y hay que decir de cuál es.
 
-- **Cómo se juega:** en el móvil salen **4 animes**: toca el bueno (los otros tres son del mismo estilo o época). Tienes 20 segundos y solo un intento. Al acabar, la tele dice el anime y cómo se llama la canción.
+- **Cómo se juega:** en el móvil salen **4 animes**: toca el bueno (los otros tres son del mismo estilo o época). Tienes 20 segundos (la barra de la tele se va vaciando) y solo un intento; si contestáis todos antes, no hace falta esperar. Al acabar, la tele dice el anime y cómo se llama la canción.
 - **Puntos:** según el orden en que aciertas: 20, 17, 14, 12, 10, 8, 6 y 5.
 - **Quién bebe 🍺:** quien falla o no contesta.
 - **Se acaba:** a los 6 openings.
