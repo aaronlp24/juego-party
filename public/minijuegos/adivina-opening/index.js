@@ -251,9 +251,10 @@ function sinRepetirSaga(animes) {
   return animes.filter(({ saga }) => !vistas.has(saga) && vistas.add(saga));
 }
 
-// Tres animes que no son: de otras sagas
+// Tres animes que no son: del mismo grupo (para que no canten) y de otras sagas
 function elegirTrampas(bueno) {
-  return sinRepetirSaga(barajar([...ANIMES])).filter((a) => a.saga !== bueno.saga).slice(0, 3);
+  const parecidos = ANIMES.filter((a) => a.grupo === bueno.grupo && a.saga !== bueno.saga);
+  return sinRepetirSaga(barajar(parecidos)).slice(0, 3);
 }
 
 function barajar(lista) {
