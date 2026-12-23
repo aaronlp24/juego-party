@@ -21,6 +21,8 @@ export const MINIJUEGOS = [
   { carpeta: 'ruleta-retos' },
   { carpeta: 'futbol-gigante' },
   { carpeta: 'dibuja-adivina' },
+  { carpeta: 'carrito-super' },
+  { carpeta: 'no-lo-sueltes' },
   { carpeta: '_plantilla-2d' },
   { carpeta: '_plantilla-3d' },
   { carpeta: '_plantilla-dibujo' },
