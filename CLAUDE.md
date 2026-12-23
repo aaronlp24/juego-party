@@ -154,6 +154,7 @@ export default {
   jugadores: { min: 2, max: 8 },     // opcional (por defecto 1–8): para cuántos jugadores es
   equipos: 'no',                     // opcional: 'no' (individual, por defecto) | 'si' (individual o equipos) | 'solo' (solo equipos)
   numEquipos: [2, 3, 4],             // opcional: con cuántos equipos funciona (solo si equipos ≠ 'no')
+  internet: true,                    // opcional: solo si el juego baja cosas de internet. Sin conexión, la tele no lo saca
   empezar(jugadores, ctx) {},        // puede ser async (p. ej. para cargar Rapier). Reinicia aquí TODO el estado.
   alRecibirInput(idJugador, datos) {},
   actualizar(dt) {},                 // ~60 veces/s, dt en segundos

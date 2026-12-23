@@ -86,6 +86,7 @@ export function guardarConfig(config) {
 //    jugadores:  { min: 2, max: 8 }          por defecto 1–8
 //    equipos:    'no' | 'si' | 'solo'        por defecto 'no'
 //    numEquipos: [2, 3, 4]                   con cuántos equipos funciona
+//    internet:   true                        sin internet no sale en la partida
 // -------------------------------------------------------------
 export function infoMinijuego(modulo) {
   const j = modulo.jugadores || {};
@@ -104,6 +105,7 @@ export function infoMinijuego(modulo) {
 export function motivoNoCompatible(modulo, numJugadores, config) {
   const info = infoMinijuego(modulo);
   if (numJugadores < info.min) return `Necesita al menos ${info.min} ${info.min === 1 ? "jugador" : "jugadores"}`;
+  if (modulo.internet && !navigator.onLine) return 'Necesita internet';
   if (numJugadores > info.max) return `Es para ${info.max} jugadores como mucho`;
   if (config.modo === 'individual' && info.equipos === 'solo') return 'Solo se juega por equipos';
   if (config.modo === 'equipos') {
