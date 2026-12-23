@@ -36,6 +36,7 @@ const DIBUJOS = {
   diana: '<circle cx="32" cy="32" r="23"/><circle cx="32" cy="32" r="12"/><path d="M32 32v.1"/>',
   nota: '<path d="M24 48V16l26-6v32"/><circle cx="17" cy="48" r="7"/><circle cx="43" cy="42" r="7"/>',
   camara: '<path d="M10 20h10l5-8h14l5 8h10q4 0 4 4v24q0 4-4 4H10q-4 0-4-4V24q0-4 4-4z"/><circle cx="32" cy="35" r="10"/>',
+  bandera: '<path d="M14 6v52"/><path d="M14 10h38l-9 12 9 12H14z"/>',
   mando: '<path d="M20 18h24q12 0 13 19 0 12-7 12-6 0-10-9H24q-4 9-10 9-7 0-7-12 1-19 13-19zM21 25v9M17 29h9M43 27v.1M46 33v.1"/>',
   bombilla: '<path d="M24 44q0-6-5-11a17 17 0 1 1 26 0q-5 5-5 11zM25 51h14M28 58h8"/>',
 };

@@ -180,6 +180,7 @@ export const ICONOS = {
   '🏗': `<rect x="17" y="6" width="26" height="17" rx="3" fill="${SOL}"/><rect x="21" y="23" width="26" height="17" rx="3" fill="${ROSA}"/><rect x="14" y="40" width="26" height="17" rx="3" fill="${AZUL}"/>`,
   '🚧': `<path d="M15 40v19M49 40v19" stroke-width="7"/><rect x="4" y="16" width="56" height="25" rx="5" fill="#fff"/><path d="M14 16h12L15 41H6zM36 16h12L37 41H25z" fill="${NARANJA}" stroke-width="3"/>${circulo(15, 11, 5, ROJO)}${circulo(49, 11, 5, ROJO)}`,
   '🪢': linea('M4 32h12q8-16 18-10 9 7 0 16-10 6-18-6M60 32H48q-8 16-18 10', MADERA, 7),
+  '🚦': `<rect x="19" y="4" width="26" height="56" rx="9" fill="#3f5688"/>${circulo(32, 15, 6.5, ROJO)}${circulo(32, 32, 6.5, SOL)}${circulo(32, 49, 6.5, VERDE)}`,
   '🏁': `<path d="M12 6v53" stroke-width="6"/><path d="M13 9h41v28H13z" fill="#fff"/><path d="M13 9h14v14H13zM40 9h14v14H40zM27 23h13v14H27z" fill="${TINTA}" stroke="none"/>`,
   '💡': `<path d="M22 44q0-6-5-11a18 18 0 1 1 30 0q-5 5-5 11z" fill="${SOL}"/><path d="M23 44h18v7q0 8-9 8t-9-8z" fill="${GRIS}"/>${trazo('M23 22q2-7 9-8', '#fff', 5)}`,
   '🎧': `<path d="M10 40V32q0-22 22-22t22 22v8" stroke-width="6"/><rect x="5" y="34" width="15" height="22" rx="6" fill="${ROSA}"/><rect x="44" y="34" width="15" height="22" rx="6" fill="${ROSA}"/>`,

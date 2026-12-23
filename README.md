@@ -114,6 +114,7 @@ Todos los minijuegos del juego, explicados. **Si haces uno, añade aquí su fich
 | 🎨 [Dibuja y adivina](#-dibuja-y-adivina) 🍺 | Aaron | 2–8 (mejor 3+) | Individual (por turnos) | Dibujar y escribir | Un dibujo cada uno |
 | 📷 [Foto reto](#-foto-reto) 🍺 | Aaron | 3–8 | Individual | Cámara del móvil | 3 fotos |
 | 📱 [Móvil en la frente](#-móvil-en-la-frente) | Aaron | 2–8 (mejor 4+) | Equipos (2, 3 o 4) o individual | Móvil en la frente | 45 s por turno |
+| 🚦 [Luz verde, luz roja](#-luz-verde-luz-roja) 🍺 | Aaron | 2–8 | Individual | Agitar el móvil | 2 carreras |
 | ⚽ [Fútbol gigante](#-fútbol-gigante) 🍺 | Aaron | 2–8 | Individual o equipos (2) | Joystick y un botón | 90 s de juego |
 | 🪢 [Tirar la cuerda](#-tirar-la-cuerda) | Aaron | 2–8 | Solo equipos (2, 3 o 4) | Un botón | Hasta 30 s |
 | 🏗️ [Construid la torre](#️-construid-la-torre) | Aaron | 1–8 | Individual o equipos (2, 3 o 4) | Un botón (por turnos) | 60 s |
@@ -217,6 +218,18 @@ Uno se pone el móvil en la frente, con una palabra que él no ve, y su equipo l
 - **Puntos:** 12 por acierto (si hay dos turnos, la media).
 - **Si el móvil no nota que se inclina:** pasa jugando en casa por WiFi (`http://`) o si no se da permiso. Entonces, a los que dan pistas les salen los botones **«✅ ¡Acertada!»** y **«❌ Pasar»**. En casa la pantalla de la frente también se puede apagar sola: la palabra sigue en los otros móviles.
 - **Vuestras palabras:** con el botón **✏️ Editar palabras** de ⚙️ Configurar. Empezadlas con el emoji de su mazo (*«🎬 Titanic»*); sin emoji, van al mazo «Las vuestras» (sale cuando hay 12). Las 320 que vienen con el juego están en `palabras.js`.
+
+### 🚦 Luz verde, luz roja
+*Hecho por Aaron · 2 a 8 jugadores · individual · 🍺 de beber · `luz-verde`*
+
+Una carrera hasta la meta con un semáforo que vigila. Con la luz verde duerme: **agita el móvil** y tu muñeco corre. Con la roja abre los ojos: **¡ni te muevas!**
+
+- **Cómo se juega:** cuanto más fuerte agitas, más corres. Al ponerse en rojo tienes menos de un segundo para frenar; si después te mueves, estás **eliminado** de esa carrera.
+- **Ojo con los amagos:** a veces abre un poco los ojos, pero la luz sigue verde.
+- **Se acaba:** a las 2 carreras, de 50 segundos como mucho. En la segunda vuelven a correr todos.
+- **Puntos:** en cada carrera, de 50 a 20 según el puesto. Quien no llega gana unos pocos por lo que ha avanzado.
+- **Quién bebe 🍺:** a quien pillan y quien no llega a la meta.
+- **Si el móvil no tiene sensor:** pasa jugando en casa por WiFi (`http://`) o si no se da permiso. Entonces se corre **tocando la pantalla muy rápido**, y con la luz roja no se puede tocar.
 
 ### ⚽ Fútbol gigante
 *Hecho por Aaron · 2 a 8 jugadores · individual o por equipos (2) · `futbol-gigante`*

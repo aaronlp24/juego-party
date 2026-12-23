@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<!-- Icono de «Luz verde, luz roja». 128×128: fondo de color con esquinas redondeadas y bordes gordos #152f59, como el resto del juego -->
+<rect x="5" y="5" width="118" height="118" rx="30" fill="#9be0ff"/>
+<ellipse cx="42" cy="24" rx="24" ry="9" fill="#fff" opacity=".4"/>
+<g stroke="#152f59" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<rect x="37" y="17" width="54" height="94" rx="20" fill="#3f5688"/>
+<circle cx="64" cy="43" r="18" fill="#ff4d5e"/><circle cx="64" cy="85" r="18" fill="#35c987"/>
+<circle cx="57" cy="42" r="5.500" fill="#fff" stroke-width="3.500"/><circle cx="71" cy="42" r="5.500" fill="#fff" stroke-width="3.500"/>
+<path d="M49 32l10 4M79 32l-10 4" stroke-width="4.500"/>
+<path d="M53 83q4 4 8 0M67 83q4 4 8 0" fill="none" stroke-width="4"/><path d="M59 93q5 3 10 0" fill="none" stroke-width="4"/>
+<path d="M20 47h8M17 62h10M20 77h8M108 47h-8M111 62h-10M108 77h-8" fill="none"/>
+</g>
+<rect x="5" y="5" width="118" height="118" rx="30" fill="none" stroke="#152f59" stroke-width="6"/>
+</svg>
