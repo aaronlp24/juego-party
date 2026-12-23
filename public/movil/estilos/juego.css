@@ -65,7 +65,7 @@
   flex-direction: column;
   padding: var(--hueco);
 }
-.zona-mando:is([data-tipo="botones"], [data-tipo="espera"], [data-tipo="joystick"], [data-tipo="dibujo"]) {
+.zona-mando:is([data-tipo="botones"], [data-tipo="espera"], [data-tipo="joystick"], [data-tipo="equilibrio"], [data-tipo="dibujo"]) {
   touch-action: none;
 }
 .mando-titulo {

@@ -139,6 +139,7 @@ La tele manda `{ tipo, ...opciones }`. Cada tipo es un archivo `public/movil/man
 | `botones` | `titulo?`, `opciones`: `["A","B"]` o `[{texto, color?}]`, `unaVez?` (por defecto `true`: tras pulsar se bloquean) | `{ accion:"boton", indice }` |
 | `texto` | `titulo?`, `placeholder?`, `maxLongitud?` (80), `unaVez?` (`true`; con `false` se puede enviar muchas veces y, si llega otra pantalla `texto`, solo cambia el título) | `{ accion:"texto", valor }` |
 | `joystick` | `titulo?`, `boton?` (texto de un botón de acción opcional) | `{ accion:"joystick", x, y }` (−1..1; x: izq→der, y: arriba −1 → abajo +1, como la pantalla), unas 20 veces/s solo si cambia, y `{x:0,y:0}` al soltar. Si hay botón: `{ accion:"boton", pulsado:true/false }` |
+| `equilibrio` | `titulo?` | `{ accion:"inclinacion", x, y }` (−1..1, como el joystick), hasta 20 veces/s y solo si cambia. Inclinando el móvil; la postura al empezar es el «recto». Sin sensor (sin HTTPS, en un PC o sin permiso) sale el joystick y envía lo mismo. |
 | `dibujo` | `titulo?`, `colores?` (lista de hex), `fondo?` (`"#ffffff"`), `boton?` (texto, por defecto `"✅ ¡Listo!"`; `false` = sin botón), `enVivo?` (`false`), `unaVez?` (`true`) | `{ accion:"dibujo", trazos }` al pulsar el botón. Si `enVivo`: `{ accion:"trazo", id, color, grosor, puntos }` (trozos nuevos ~12 veces/s), `{ accion:"deshacer" }`, `{ accion:"borrar" }`. Trazo = `{ color, grosor, puntos:[x0,y0,x1,y1…] }` (todo de 0 a 1, lienzo cuadrado). En la tele, `crearLienzo()` de `public/comun/dibujo.js` lo pinta todo con `lienzo.recibir(datos)`; ver `_plantilla-dibujo`. |
 | `sala` | (solo la tele, para el jefe 👑 en la sala) `config`, `opcionesRondas`, `tematicas` (las del Quiz), `minijuegos:[{carpeta,nombre,icono,activo,motivo}]`, `puedeEmpezar`, `pista`, `resumen` | `{ accion:"config", cambios:{…} }` (la tele lo valida con `cambioValido()` de `configuracion.js`) y `{ accion:"empezar" }`. Tiene `actualizar()`. |
 
@@ -197,7 +198,7 @@ La tele llama a los métodos con `this` = el propio objeto. No se llama a `actua
 
 Sale en ⚙️ Configurar y en la pantalla de antes de jugar. Si falta, el juego funciona, pero en ⚙️ Configurar sale con ❓ y «⚠️ Falta su icono.svg».
 
-Para que un minijuego salga en el juego, añade una línea en `public/minijuegos/lista.js`. Las carpetas que empiezan por `_` son plantillas.
+Para que un minijuego salga en el juego, añade una línea en `public/minijuegos/lista.js`. Las carpetas que empiezan por `_` son plantillas: son para copiar y **no están en la lista**.
 
 ### 🍺 Beber o 🎉 Normal
 Se elige en ⚙️ Configurar (`config.beber`, por defecto `true`). Los puntos son los mismos en los dos modos.
@@ -210,7 +211,8 @@ Se elige en ⚙️ Configurar (`config.beber`, por defecto `true`). Los puntos s
 - Los puntos de cada jugador se siguen guardando, pero el marcador y el podio son de equipos.
 
 ## Fases de la tele
-`CARGANDO → SALA_ESPERA (⇄ CONFIGURAR) → [EQUIPOS] → INTRO (5 s) → JUGANDO → RESULTADOS → … → PODIO_FINAL → SALA_ESPERA`.
+`CARGANDO → SALA_ESPERA (⇄ CONFIGURAR) → [EQUIPOS] → INTRO → JUGANDO → RESULTADOS → … → PODIO_FINAL → SALA_ESPERA`.
+- **INTRO** (nombre e instrucciones del minijuego) tampoco avanza sola: el jefe 👑 pulsa «▶️ ¡Empezar!» en el móvil (o alguien en la tele) y salen 3, 2, 1.
 - **RESULTADOS** no avanza sola: espera a que el jefe 👑 pulse «▶️ Siguiente juego» en el móvil (le sale a los 2,5 s, por si aún está aporreando el botón del juego) o a que alguien lo pulse en la tele. Si el jefe se va, el botón pasa al siguiente.
 - **CONFIGURAR** (botón ⚙️ en la sala, código en `public/tele/configuracion.js`): 🍺 Beber / 🎉 Normal, modo individual/equipos, nº de equipos (2–4), cómo se forman (cada uno elige en el móvil / al azar), incluir individuales en modo equipos, nº de rondas, última ronda doble, qué minijuegos entran y, en la pestaña ❓ Quiz, qué temáticas entran y si las votan los jugadores (por defecto, al azar). Se guarda en `localStorage` de la tele. Se guardan los minijuegos **desactivados**, así uno nuevo entra solo.
 - Solo entran en la partida los minijuegos activados que encajan con los jugadores conectados y el modo. Si durante la partida se va alguien y uno deja de encajar, se salta.

@@ -5,7 +5,8 @@
 //    2. Ponle un nombre (sin espacios ni tildes), p. ej. "mi-juego"
 //    3. Añade aquí una línea:  { carpeta: 'mi-juego' },
 //    4. Dibújale su icono.svg (obligatorio, ver CLAUDE.md)
-//  Cuando tengamos minijuegos de verdad, quitad las plantillas de la lista.
+//  Las plantillas no están en la lista: son ejemplos para copiar, no juegos.
+//  (Si quieres ver una en marcha, añádela un momento y quítala luego.)
 //
 //  Qué minijuegos entran en cada partida y cuántas rondas hay se elige
 //  en la tele, en "⚙️ Configurar partida".
@@ -21,7 +22,6 @@ export const MINIJUEGOS = [
   { carpeta: 'ruleta-retos' },
   { carpeta: 'futbol-gigante' },
   { carpeta: 'dibuja-adivina' },
-  { carpeta: '_plantilla-2d' },
-  { carpeta: '_plantilla-3d' },
-  { carpeta: '_plantilla-dibujo' },
+  { carpeta: 'carrito-super' },
+  { carpeta: 'no-lo-sueltes' },
 ];

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<!-- Icono de «No lo sueltes». 128×128: fondo de color con esquinas redondeadas y bordes gordos #152f59, como el resto del juego -->
+<rect x="5" y="5" width="118" height="118" rx="30" fill="#b04be8"/>
+<ellipse cx="42" cy="24" rx="24" ry="9" fill="#fff" opacity=".22"/>
+<g stroke="#152f59" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M59 72h10v41H59z" fill="#ff9f1c"/>
+<g transform="rotate(-11 64 72)">
+<path d="M16 68q6 20 48 20t48-20z" fill="#ff5d73"/>
+<ellipse cx="64" cy="67" rx="48" ry="15" fill="#fff"/>
+<circle cx="50" cy="43" r="23" fill="#ffda38"/>
+<path d="M35 38q3-9 11-11" fill="none" stroke="#fff"/>
+<path d="M43 41v3M57 41v3" stroke-width="6"/><circle cx="50" cy="54" r="4" fill="#152f59" stroke="none"/>
+</g>
+<path d="M88 27q8 3 10 11M96 17q12 4 15 16" fill="none" stroke="#fff"/>
+</g>
+<rect x="5" y="5" width="118" height="118" rx="30" fill="none" stroke="#152f59" stroke-width="6"/>
+</svg>

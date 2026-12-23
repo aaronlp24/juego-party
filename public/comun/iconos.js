@@ -146,6 +146,17 @@ export const ICONOS = {
   '⬅': linea('M54 32H12M27 16L11 32l16 16', CIELO, 6),
   '🙈': circulo(10, 34, 7, MADERA) + circulo(54, 34, 7, MADERA) + cara('<path d="M14 40q4-10 18-6 14-4 18 6-2 16-18 16T14 40z" fill="#ffdcb3" stroke="none"/><path d="M25 47q7 5 14 0"/>', MADERA) + `<path d="M8 38q0-17 14-17 9 0 8 8 0 7-7 7-6 0-5 10M56 38q0-17-14-17-9 0-8 8 0 7 7 7 6 0 5 10" fill="${MADERA}"/>`,
 
+  // El súper (Carrito de supermercado)
+  '🛒': `<path d="M4 11h8l7 34h34" stroke-width="10"/><path d="M4 11h8l7 34h34" stroke="#fff" stroke-width="3"/><path d="M14 19h45l-6 20H19z" fill="${AZUL}"/><path d="M29 20l2 18M44 20l-2 18" stroke-width="3"/>${circulo(24, 54, 5, '#fff')}${circulo(47, 54, 5, '#fff')}`,
+  '📦': `<path d="M6 19h52v38H6z" fill="${MADERA}"/><path d="M6 19l8-12h36l8 12z" fill="#e9b872"/><path d="M26 8h12v24l-6-4-6 4z" fill="${SOL}"/>${trazo('M13 48h9', '#fff', 4)}`,
+  '🍎': `<path d="M32 19q-7-5-15-2C7 21 6 34 11 46q5 12 14 12 4 0 7-2 3 2 7 2 9 0 14-12c5-12 4-25-6-29q-8-3-15 2z" fill="${ROJO}"/><path d="M32 19q0-8 5-13"/><path d="M36 13q3-9 14-8-1 10-14 8z" fill="${VERDE}" stroke-width="3.5"/>${trazo('M16 32q0-7 6-8', '#fff', 4.5)}`,
+  '🥛': `<path d="M18 23l7-12h14l7 12v34H18z" fill="#fff"/><path d="M18 32h28v14H18z" fill="${CIELO}"/><path d="M25 5h14v7H25z" fill="${ROJO}"/><path d="M18 23h28"/>`,
+  '🍞': `<path d="M13 31Q4 27 8 17q5-9 24-9t24 9q4 10-5 14v25H13z" fill="${NARANJA}"/><path d="M20 30q-7-4-4-10 4-5 16-5t16 5q3 6-4 10v19H20z" fill="#ffe9bd" stroke-width="3"/>`,
+  '🧀': `<path d="M5 34L44 10q15 4 15 24v20H5z" fill="${SOL}"/><path d="M5 34h54"/>${punto(19, 44, 4.5, NARANJA)}${punto(37, 47, 3.5, NARANJA)}${punto(49, 41, 3.5, NARANJA)}${punto(41, 23, 4.5, NARANJA)}`,
+  '🍓': `<path d="M32 59Q8 45 9 28q1-11 12-12h22q11 1 12 12 1 17-23 31z" fill="${ROJO}"/><path d="M32 23l-7 5-3-8-9-2 8-6 8 1 3-8 3 8 8-1 8 6-9 2-3 8z" fill="${VERDE}" stroke-width="3.5"/>${trazo('M20 34v2M32 36v2M44 34v2M26 45v2M38 45v2', '#fff', 4)}`,
+  '🥕': `<path d="M42 18l5-13M44 20l15-7M43 19l11 1" stroke-width="10"/><path d="M42 18l5-13M44 20l15-7" stroke="${VERDE}" stroke-width="4"/><path d="M27 20q9-8 17 0t0 17L9 57q-5 1-3-4z" fill="${NARANJA}"/><path d="M25 27l6 5M19 40l7 5M36 35l5 4" stroke-width="3.5"/>`,
+  '🍪': `${circulo(32, 32, 26, '#e9a45c')}${punto(23, 22, 4.5)}${punto(41, 25, 4)}${punto(30, 37, 4.5)}${punto(45, 41, 4)}${punto(19, 42, 3.5)}`,
+
   // Cosas de los minijuegos
   '💥': `<path d="M32 3l6 13 13-7-3 14 13 4-11 9 8 12-14-1-1 14-11-9-11 9-1-14-14 1 8-12L3 27l13-4-3-14 13 7z" fill="${NARANJA}"/><path d="M32 20l4 7 8 1-5 6 2 8-9-3-9 3 2-8-5-6 8-1z" fill="${SOL}" stroke="none"/>`,
   '⚡': `<path d="M38 4L13 36h15l-4 24 27-34H35z" fill="${SOL}"/>`,
