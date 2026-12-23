@@ -1,0 +1,50 @@
+/* =============================================================
+   MANDO "agitar": un cartel verde o rojo que ocupa casi todo.
+   --fuerza (0 a 1) la pone agitar.js: cuánto se está moviendo.
+   ============================================================= */
+.mando-agitar {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--hueco);
+}
+.mando-agitar [hidden] { display: none; }
+.mando-agitar .mando-titulo { margin-bottom: 0; }
+.agitar-cartel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2dvh;
+  padding: 12px;
+  text-align: center;
+  background: white;
+  border: var(--borde);
+  border-radius: 28px;
+  box-shadow: var(--relieve);
+  touch-action: none;
+}
+.agitar-dibujo { font-size: min(38vw, 26dvh); line-height: 1; }
+.agitar-texto { font: 400 clamp(1.4rem, 8vmin, 2.4rem)/1.15 var(--titulo); text-wrap: balance; }
+[data-estado="preparar"] .agitar-dibujo { animation: agitar-mueve .5s ease-in-out infinite alternate; }
+@keyframes agitar-mueve { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+
+[data-estado="verde"] .agitar-cartel { background: #35c987; }
+[data-estado="rojo"] .agitar-cartel { background: #ff4d5e; }
+:is([data-estado="verde"], [data-estado="rojo"]) .agitar-texto {
+  font-size: min(16vw, 14dvh);
+  color: white;
+  -webkit-text-stroke: .15em var(--tinta);
+  paint-order: stroke fill;
+}
+[data-estado="verde"] .agitar-dibujo { transform: scale(calc(.85 + var(--fuerza, 0) * .35)); transition: transform .1s; }
+.agitar-cartel:active { transform: translateY(3px); }
+
+@media (max-height: 420px) {
+  .agitar-cartel { flex-direction: row; gap: 5vw; }
+  .agitar-dibujo { font-size: 30dvh; }
+  .mando-agitar .boton-accion { height: 64px; min-height: 0; font-size: 1.4rem; }
+}
