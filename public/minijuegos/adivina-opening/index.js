@@ -350,7 +350,7 @@ function dibujarEscena() {
       .ao-buena { background: #1fae5a; animation: ao-buena .5s ease-in-out 3 alternate; }
       @keyframes ao-buena { to { transform: scale(1.04); } }
 
-      .ao-jugadores { flex: none; height: 7vh; display: flex; justify-content: center; gap: 1.2vh; }
+      .ao-jugadores { flex: none; height: min(7vh, 9.5vw); display: flex; justify-content: center; gap: 1.2vh; }
       .ao-jugadores img { height: 100%; aspect-ratio: 1; box-sizing: border-box; border-radius: 50%; background: #fff; border: .5vh solid var(--suyo); outline: .35vh solid var(--tinta);
                           filter: grayscale(.8); opacity: .6; }
       .ao-jugadores .ao-listo { filter: none; opacity: 1; animation: ao-salto .4s cubic-bezier(.3, 1.7, .5, 1); }

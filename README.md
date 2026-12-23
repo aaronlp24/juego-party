@@ -110,6 +110,7 @@ Todos los minijuegos del juego, explicados. **Si haces uno, añade aquí su fich
 | 🛒 [Carrito de supermercado](#-carrito-de-supermercado) | Ian | 2–8 | Individual | Joystick | 55 s |
 | ⚖️ [No lo sueltes](#️-no-lo-sueltes) | Ian | 2–8 | Individual | Inclinar el móvil | 45 s |
 | 🎧 [Adivina el opening](#-adivina-el-opening) 🍺 | Aaron | 1–8 | Individual | Botones (4 animes) | 6 openings |
+| 🎮 [Adivina el videojuego](#-adivina-el-videojuego) 🍺 | Aaron | 1–8 | Individual | Botones (4 videojuegos) | 6 videojuegos |
 | 🎨 [Dibuja y adivina](#-dibuja-y-adivina) 🍺 | Aaron | 2–8 (mejor 3+) | Individual (por turnos) | Dibujar y escribir | Un dibujo cada uno |
 | ⚽ [Fútbol gigante](#-fútbol-gigante) 🍺 | Aaron | 2–8 | Individual o equipos (2) | Joystick y un botón | 90 s de juego |
 | 🪢 [Tirar la cuerda](#-tirar-la-cuerda) | Aaron | 2–8 | Solo equipos (2, 3 o 4) | Un botón | Hasta 30 s |
@@ -158,6 +159,20 @@ Suena el opening de un anime en la tele y hay que decir de cuál es.
 - **Añadir animes:** en `public/minijuegos/adivina-opening/animes.js`, una línea por anime, en su grupo (arriba del archivo pone cómo).
 - **De dónde sale la música:** de [AnimeThemes](https://animethemes.moe), una web de fans, gratis y sin clave, que se puede usar mientras no se gane dinero. Deja hacer **90 consultas por minuto** y el juego hace **una por partida**.
 - **Ojo:** sin internet no sale en la partida. Si la música deja de llegar a medias, lo dice y pasa al siguiente juego.
+
+### 🎮 Adivina el videojuego
+*Hecho por Aaron · 1 a 8 jugadores · individual · 🍺 de beber · 🌐 necesita internet · `adivina-videojuego`*
+
+En la tele sale una captura de un videojuego **muy censurada**, que se va aclarando poco a poco. ¿Cuál es?
+
+- **Cómo se juega:** en el móvil salen **4 videojuegos**: toca el bueno (los otros tres son del mismo tipo y de una época parecida). Tienes 20 segundos y solo un intento; si contestáis todos antes, no hace falta esperar.
+- **Puntos:** cuanto antes aciertas, más: de 20 a 5. La tele enseña cuánto vale en cada momento.
+- **Quién bebe 🍺:** quien falla o no contesta.
+- **Se acaba:** a los 6 videojuegos.
+- **No se repite:** la tele recuerda los que ya han salido y no los vuelve a poner hasta que casi no quedan más.
+- **Añadir videojuegos:** en `public/minijuegos/adivina-videojuego/videojuegos.js`, una línea por juego, en su grupo (arriba del archivo pone cómo). Hay desde recreativas hasta PlayStation 3 y Wii U; de consolas más nuevas, la colección casi no tiene.
+- **De dónde salen las imágenes:** de [libretro-thumbnails](https://github.com/libretro-thumbnails/libretro-thumbnails), la colección de capturas de RetroArch, sin clave. No se guardan en el proyecto: la tele las carga al jugar. La colección no dice con qué condiciones se pueden usar y los juegos son de sus compañías, así que esto es solo para jugar entre amigos.
+- **Ojo:** sin internet no sale en la partida. Si las imágenes dejan de llegar, lo dice y pasa al siguiente juego.
 
 ### 🎨 Dibuja y adivina
 *Hecho por Aaron · 2 a 8 jugadores (mejor 3 o más) · individual · 🍺 de beber · `dibuja-adivina`*
