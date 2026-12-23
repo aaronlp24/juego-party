@@ -35,6 +35,7 @@ const DIBUJOS = {
   dado: '<rect x="11" y="11" width="42" height="42" rx="9"/><path d="M23 23v.1M41 23v.1M32 32v.1M23 41v.1M41 41v.1"/>',
   diana: '<circle cx="32" cy="32" r="23"/><circle cx="32" cy="32" r="12"/><path d="M32 32v.1"/>',
   nota: '<path d="M24 48V16l26-6v32"/><circle cx="17" cy="48" r="7"/><circle cx="43" cy="42" r="7"/>',
+  mando: '<path d="M20 18h24q12 0 13 19 0 12-7 12-6 0-10-9H24q-4 9-10 9-7 0-7-12 1-19 13-19zM21 25v9M17 29h9M43 27v.1M46 33v.1"/>',
   bombilla: '<path d="M24 44q0-6-5-11a17 17 0 1 1 26 0q-5 5-5 11zM25 51h14M28 58h8"/>',
 };
 
