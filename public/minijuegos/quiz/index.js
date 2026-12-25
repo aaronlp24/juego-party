@@ -4,6 +4,7 @@ import { imagenDe, prepararImagenes } from './imagenes.js';
 import { estaSilenciado } from '../../tele/sonido.js';
 import { preguntas } from './preguntas.js';
 import { ponerFondo, aparecer } from '../../comun/fondo-juego.js';
+import { sacarSinRepetir } from '../../comun/sin-repetir.js';
 
 const colores = ['#d33860', '#2865cd', '#a75808', '#087e72', '#6d3fc4']; // el 5.º solo en la votación de temas
 const letras = 'ABCDE';
@@ -146,7 +147,7 @@ export default {
     }
     // Los jugadores votan solo si está activado en ⚙️ Configurar. Si no, al azar.
     if (ctx.votarTematica && this.temas.length > 1) this.mostrar('¿Qué tema jugamos?', this.temas, 10);
-    else this.elegirTema(mezclar(this.temas)[0]);
+    else this.elegirTema(sacarSinRepetir(this.temas)[0]); // si sale otro Quiz en la partida, otro tema
   },
 
   mostrar(titulo, opciones, segundos) {

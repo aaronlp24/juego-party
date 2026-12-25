@@ -16,6 +16,7 @@
 
 import { RETOS } from './retos.js';
 import { frasesGuardadas } from '../../comun/frases-guardadas.js';
+import { sacarSinRepetir } from '../../comun/sin-repetir.js';
 import { ponerFondo, aparecer } from '../../comun/fondo-juego.js';
 
 const RONDAS = 4;
@@ -60,7 +61,7 @@ export default {
     ctx = herramientas;
     jugadores = lista;
     const todos = await frasesGuardadas('ruleta-retos', RETOS);
-    retos = barajar(ctx.beber ? [...todos] : retosSinBeber(todos));
+    retos = sacarSinRepetir(ctx.beber ? todos : retosSinBeber(todos), RONDAS);
     ronda = 0;
     giro = 0;
     vecesElegido = Object.fromEntries(jugadores.map((j) => [j.id, 0]));
@@ -403,13 +404,4 @@ function ponerAviso(texto) {
   el.aviso.textContent = texto;
   el.aviso.classList.add('rr-ver');
   pintarVotos();
-}
-
-// Desordena una lista (algoritmo de Fisher-Yates)
-function barajar(lista) {
-  for (let i = lista.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [lista[i], lista[j]] = [lista[j], lista[i]];
-  }
-  return lista;
 }

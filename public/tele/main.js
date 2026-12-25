@@ -13,6 +13,7 @@
 //    configuracion.js → opciones de la partida y pantalla ⚙️ Configurar
 //    equipos.js       → equipos y cómo repartir jugadores
 //    decorado.js      → fondo con movimiento de los menús
+//    pantalla-encendida.js → que no salte el salvapantallas mientras se juega
 // =============================================================
 
 import { COLORES } from '/comun/colores.js';
@@ -30,6 +31,7 @@ import {
 } from '/tele/sonido.js';
 import { confeti, lluviaConfeti, contar } from '/tele/efectos.js';
 import { montarDecorado } from '/tele/decorado.js';
+import { mantenerEncendida } from '/tele/pantalla-encendida.js';
 
 ponerIconos(); // desde aquí, los emojis salen con nuestros dibujos
 
@@ -424,6 +426,9 @@ function volverASala() {
 const elementosJugador = new Map();
 
 function pintarJugadores() {
+  // Con gente dentro (o con la partida a medias), que no salte el salvapantallas
+  mantenerEncendida(conectados().length > 0 || partida !== null);
+
   const lista = $('lista-jugadores');
 
   // Quitar los que ya no están
@@ -725,6 +730,29 @@ document.addEventListener('fullscreenchange', () => {
 //  PARTIDA
 // =============================================================
 
+// Los juegos de la partida, uno por ronda (rondas = 0 → todos una vez).
+// Si hay menos juegos que rondas, se vuelven a sortear hasta completar las que se
+// han puesto en ⚙️ Configurar: solo con el Quiz y 6 rondas, salen 6 Quiz.
+function sortearJuegos(jugables, rondas) {
+  const lista = barajar(jugables);
+  if (rondas === 0) return lista;
+  while (lista.length < rondas) {
+    const vuelta = barajar(jugables);
+    // Que no salga el mismo dos veces seguidas (si hay más de uno)
+    if (vuelta.length > 1 && vuelta[0] === lista.at(-1)) vuelta.push(vuelta.shift());
+    lista.push(...vuelta);
+  }
+  return lista.slice(0, rondas);
+}
+
+// Un juego para poner en lugar de otro que ya no encaja: de los que se pueden jugar
+// ahora, el que menos sale en la partida. Si no hay ninguno, undefined.
+function juegoSustituto() {
+  const anterior = partida.lista[partida.indice - 1];
+  const veces = (m) => partida.lista.filter((otro) => otro === m).length + (m === anterior ? 100 : 0);
+  return barajar(minijuegosJugables()).sort((a, b) => veces(a) - veces(b))[0];
+}
+
 // modoPrueba = true → se juega solo el minijuego de esa carpeta
 // (en modo prueba no se mira si encaja con los jugadores: es para probar)
 function empezarPartida(modoPrueba, carpeta) {
@@ -741,9 +769,9 @@ function empezarPartida(modoPrueba, carpeta) {
       numEquipos = info.numEquipos[0];
     }
   } else {
-    const jugables = barajar(minijuegosJugables());
+    const jugables = minijuegosJugables();
     if (jugables.length === 0) return;
-    lista = config.rondas > 0 ? jugables.slice(0, config.rondas) : jugables;
+    lista = sortearJuegos(jugables, config.rondas);
   }
 
   emitir('estado-sala', { abierta: false }); // ya no entra gente nueva
@@ -909,15 +937,17 @@ function iniciarRonda() {
     return;
   }
 
-  // Si se ha ido alguien, puede que algún minijuego ya no encaje: lo saltamos
+  // Si se ha ido alguien, puede que algún minijuego ya no encaje: ponemos otro en su
+  // lugar para no perder rondas (o lo saltamos, si no hay otro o se juegan «Todos»)
   if (!partida.modoPrueba) {
     const configPartida = { ...config, modo: partida.modo };
     while (partida.indice < partida.lista.length) {
       const { modulo, carpeta } = partida.lista[partida.indice];
       const motivo = motivoNoCompatible(modulo, conectados().length, configPartida);
       if (!motivo) break;
-      console.info(`Saltamos "${modulo.nombre || carpeta}": ${motivo}`);
-      partida.lista.splice(partida.indice, 1);
+      console.info(`Quitamos "${modulo.nombre || carpeta}": ${motivo}`);
+      const otro = config.rondas > 0 ? juegoSustituto() : undefined;
+      partida.lista.splice(partida.indice, 1, ...(otro ? [otro] : []));
     }
     if (partida.indice >= partida.lista.length) {
       mostrarPodio();

@@ -18,7 +18,7 @@ export function configPorDefecto() {
     numEquipos: 2,               // 2, 3 o 4
     formarEquipos: 'elegir',     // 'elegir' (cada uno en su móvil) | 'azar'
     individualesEnEquipos: true, // en modo equipos, ¿también salen minijuegos individuales?
-    rondas: 6,                   // número de minijuegos por partida (0 = todos)
+    rondas: 6,                   // rondas por partida, un minijuego en cada una (0 = todos una vez)
     finalDoble: false,           // ¿la última ronda vale el doble?
     beber: true,                 // true = 🍺 Beber (en todos los juegos se bebe) · false = 🎉 Normal (en ninguno)
     desactivados: [],            // carpetas de minijuegos que NO entran en la partida
@@ -139,7 +139,7 @@ export function resumenConfig(config, numJugables, numJugadores, numActivados) {
   } else {
     partes.push('👤 Individual');
   }
-  const rondas = config.rondas > 0 ? Math.min(config.rondas, numJugables) : numJugables;
+  const rondas = numJugables > 0 && config.rondas > 0 ? config.rondas : numJugables;
   partes.push(`🎲 ${rondas} ${rondas === 1 ? 'ronda' : 'rondas'}`);
   partes.push(`🧩 ${numJugables} ${numJugables === 1 ? 'minijuego disponible' : 'minijuegos disponibles'}`);
   if (config.finalDoble) partes.push('⭐ Final doble');
@@ -213,7 +213,9 @@ export function pintarConfigurador(raiz, { minijuegos, numJugadores, config, alC
   opciones.append(bloque('Rondas',
     segmentos(OPCIONES_RONDAS.map((n) => ({ valor: n, texto: n === 0 ? 'Todos' : String(n) })), config.rondas,
       (rondas) => cambiar({ rondas })),
-    ...(config.rondas > disponibles ? [crear('small', 'config-limite', 'Se jugarán hasta ' + disponibles + ' según los minijuegos disponibles.')] : []),
+    ...(disponibles > 0 && config.rondas > disponibles ? [crear('small', 'config-limite', disponibles === 1
+      ? 'Solo hay 1 minijuego disponible: saldrá en todas las rondas.'
+      : `Hay ${disponibles} minijuegos disponibles: se repetirán hasta llegar a ${config.rondas} rondas.`)] : []),
   ));
 
   opciones.append(bloque('Extras',
