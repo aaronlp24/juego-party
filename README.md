@@ -39,7 +39,7 @@
 4. Con **⚙️ Configurar partida** elegís:
    - **¿Cómo jugáis?** **🍺 Beber** (se bebe en todos los juegos) o **🎉 Normal** (los mismos juegos, sin beber).
    - **Modo:** individual o **por equipos** (2, 3 o 4 equipos; cada uno elige en su móvil o al azar).
-   - **Rondas** y si la **última ronda vale doble**.
+   - **Rondas** (un minijuego en cada una) y si la **última ronda vale doble**. Si hay menos minijuegos marcados que rondas, se repiten hasta completarlas: solo con el Quiz y 6 rondas, se juegan 6 Quiz, con otra temática y otras preguntas. **Todos** = cada uno una vez.
    - **Qué minijuegos entran** (todos o solo algunos).
    - **Quiz:** qué temáticas entran y si las votan los jugadores (si no, sale una al azar).
 5. Pulsad **¡Empezar!** Solo salen los minijuegos que encajan con el número de jugadores y el modo.
@@ -53,6 +53,8 @@
 - después, **«✅ ¡Listos!»** (y «🔀 Mezclar») al hacer los equipos, **«▶️ Siguiente juego»** entre juegos y **«🏠 Volver a la sala»** en el podio.
 
 Así se juega una partida entera sin tocar el ordenador. Los demás móviles esperan, y lo que cambia el jefe sale en la tele al momento.
+
+**El salvapantallas no salta.** Mientras haya alguien en la sala o una partida a medias, la tele pide al navegador que no apague la pantalla. Funciona en `http://localhost` y con HTTPS (el servidor de Jan), con la pestaña de la tele a la vista. Si abrís la tele con `http://192.168…`, el navegador no deja.
 
 **¿Qué versión tiene el servidor?** Arriba a la izquierda de la tele sale, muy pequeñito, algo como `v·e57a7b · 21/12 23:17`: una huella del código y cuándo arrancó el servidor. El mismo código da el mismo número en cualquier PC: si en tu PC (con lo último de `main`) y en el servidor de Jan sale igual, el servidor ya está al día.
 

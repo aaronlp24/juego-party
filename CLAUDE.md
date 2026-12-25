@@ -54,6 +54,7 @@ public/
   tele/sonido.js               ← sonido (Howler): sonar(), musica(), silenciar
   tele/efectos.js              ← confeti y números animados (GSAP)
   tele/decorado.js             ← fondo con movimiento de los menús (nubes, confeti, mariposas…)
+  tele/pantalla-encendida.js   ← que no salte el salvapantallas mientras se juega (Wake Lock)
   sonidos/                     ← sonidos comunes del juego
   avatares/                    ← imágenes de los avatares de los jugadores
   movil.html                   ← mando del móvil (se abre en /)
@@ -65,6 +66,7 @@ public/
   comun/avatares.js            ← lista de avatares (para añadir o quitar, aquí)
   comun/estilos/               ← fuentes, dibujos y colores que usan la tele y el móvil
   comun/frases-guardadas.js    ← juegos de frases: junta las suyas con las del editor
+  comun/sin-repetir.js         ← sacarSinRepetir(lista, n): preguntas al azar, primero las que menos han salido
   comun/desplegable.js         ← desplegable con el estilo del juego (en vez de <select>)
   comun/iconos.js              ← los iconos del juego: cambia solo cada emoji por su dibujo (tele, móvil y editores)
   comun/iconos.html            ← para verlos todos juntos
@@ -219,7 +221,7 @@ Se elige en ⚙️ Configurar (`config.beber`, por defecto `true`). Los puntos s
 - **INTRO** (nombre e instrucciones del minijuego) tampoco avanza sola: el jefe 👑 pulsa «▶️ ¡Empezar!» en el móvil (o alguien en la tele) y salen 3, 2, 1.
 - **RESULTADOS** no avanza sola: espera a que el jefe 👑 pulse «▶️ Siguiente juego» en el móvil (le sale a los 2,5 s, por si aún está aporreando el botón del juego) o a que alguien lo pulse en la tele. Si el jefe se va, el botón pasa al siguiente.
 - **CONFIGURAR** (botón ⚙️ en la sala, código en `public/tele/configuracion.js`): 🍺 Beber / 🎉 Normal, modo individual/equipos, nº de equipos (2–4), cómo se forman (cada uno elige en el móvil / al azar), incluir individuales en modo equipos, nº de rondas, última ronda doble, qué minijuegos entran y, en la pestaña ❓ Quiz, qué temáticas entran y si las votan los jugadores (por defecto, al azar). Se guarda en `localStorage` de la tele. Se guardan los minijuegos **desactivados**, así uno nuevo entra solo.
-- Solo entran en la partida los minijuegos activados que encajan con los jugadores conectados y el modo. Si durante la partida se va alguien y uno deja de encajar, se salta.
+- Solo entran en la partida los minijuegos activados que encajan con los jugadores conectados y el modo. Si hay menos minijuegos que rondas, **se repiten** hasta completarlas (nunca el mismo dos veces seguidas, si hay más de uno). Por eso un minijuego con preguntas las saca con `sacarSinRepetir()` de `public/comun/sin-repetir.js`. Si durante la partida se va alguien y uno deja de encajar, se cambia por otro (o se salta, si no hay o se juegan «Todos»).
 - **EQUIPOS** (solo en modo equipos): los móviles reciben botones con los equipos (o su equipo si es al azar); la tele deja mezclar al azar y empieza con "¡Listos!" cuando nadie está sin equipo y ningún equipo está vacío. Código de equipos en `public/tele/equipos.js`.
 - La sala de espera enseña un **QR** con `http://…/?sala=CÓDIGO`: el móvil se abre con el código puesto y solo pide el nombre. Librería `qrcode-generator` (npm), servida en `/libs/qrcode/` e importada con el import map.
 

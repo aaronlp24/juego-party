@@ -1,3 +1,5 @@
+import { sacarSinRepetir } from '../../comun/sin-repetir.js';
+
 // La pista identifica el contexto. Ninguna opción debe limitarse a nombrar el dibujo.
 // Las rutas SVG conservan el color y nunca se usan para siluetas.
 export const extras = {
@@ -405,7 +407,8 @@ export const pixeladas = {
 
 function pixelada(tema, mezclar) {
   const { pregunta, titulos, portada } = mezclar(pixeladas[tema])[0];
-  const cuatro = mezclar(titulos).slice(0, 4).map(t => Array.isArray(t) ? t : [t, t]);
+  const [buena] = sacarSinRepetir(titulos);
+  const cuatro = [buena, ...mezclar(titulos.filter(t => t !== buena)).slice(0, 3)].map(t => Array.isArray(t) ? t : [t, t]);
   return { tipo: 'Pixelada', buscar: cuatro[0][1], temaImagen: portada ? tema : 'Libre', datos: [pregunta, ...cuatro.map(([respuesta]) => respuesta)] };
 }
 
@@ -429,25 +432,31 @@ function audio(mezclar) {
 
 export function crearMazo(banco, tema, mezclar, conAudio) {
   const grupo = extras[tema];
-  const [pista, ...opciones] = mezclar(grupo.emojis)[0];
-  const [enunciado, cierto] = mezclar(grupo.binaria)[0];
+  // Cada variante es una función: así solo se prepara (y cuenta como usada) la que sale
   const variantes = [
-    { tipo: 'Emojis', pista, datos: ['¿Qué esconden los emojis?', ...opciones] },
-    { tipo: 'Frase', datos: mezclar(grupo.frase)[0] },
-    { tipo: 'Verdadero o falso', datos: [enunciado, ...(cierto ? ['Verdadero', 'Falso'] : ['Falso', 'Verdadero'])] },
-    memoria(grupo.memoria, mezclar),
+    () => {
+      const [pista, ...opciones] = sacarSinRepetir(grupo.emojis)[0];
+      return { tipo: 'Emojis', pista, datos: ['¿Qué esconden los emojis?', ...opciones] };
+    },
+    () => ({ tipo: 'Frase', datos: sacarSinRepetir(grupo.frase)[0] }),
+    () => {
+      const [enunciado, cierto] = sacarSinRepetir(grupo.binaria)[0];
+      return { tipo: 'Verdadero o falso', datos: [enunciado, ...(cierto ? ['Verdadero', 'Falso'] : ['Falso', 'Verdadero'])] };
+    },
+    () => memoria(grupo.memoria, mezclar),
+    () => {
+      // Una pregunta con dibujo. En silueta no valen los SVG ni el balón.
+      const tipo = mezclar(['Imagen', 'Silueta'])[0];
+      const [titulo, recurso, ...respuestas] = sacarSinRepetir(grupo.visuales
+        .filter(([, r]) => tipo !== 'Silueta' || (!r.startsWith('./') && r !== '🏐')))[0];
+      const medio = recurso.startsWith('./') ? { imagen: recurso } : { icono: recurso };
+      return { tipo, ...medio, datos: [titulo, ...respuestas] };
+    },
   ];
-  if (conAudio) variantes.push(audio(mezclar));
-
-  // Una pregunta con dibujo. En silueta no valen los SVG ni el balón.
-  const tipo = mezclar(['Imagen', 'Silueta'])[0];
-  const [titulo, recurso, ...respuestas] = mezclar(grupo.visuales)
-    .find(([, r]) => tipo !== 'Silueta' || (!r.startsWith('./') && r !== '🏐'));
-  const medio = recurso.startsWith('./') ? { imagen: recurso } : { icono: recurso };
-  variantes.push({ tipo, ...medio, datos: [titulo, ...respuestas] });
+  if (conAudio) variantes.push(() => audio(mezclar));
 
   // Las 5 preguntas: 3 clásicas (las del editor), 1 pixelada y 1 de otro tipo.
   // La reserva sale en lugar de la pixelada si la imagen no carga (p. ej. sin internet).
-  const [reserva, ...clasicas] = mezclar(banco).slice(0, 4).map(clasica);
-  return mezclar([...clasicas, { ...pixelada(tema, mezclar), reserva }, mezclar(variantes)[0]]);
+  const [reserva, ...clasicas] = sacarSinRepetir(banco, 4).map(clasica);
+  return mezclar([...clasicas, { ...pixelada(tema, mezclar), reserva }, mezclar(variantes)[0]()]);
 }

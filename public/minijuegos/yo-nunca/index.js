@@ -16,6 +16,7 @@
 
 import { FRASES } from './frases.js';
 import { frasesGuardadas } from '../../comun/frases-guardadas.js';
+import { sacarSinRepetir } from '../../comun/sin-repetir.js';
 import { ponerFondo, aparecer } from '../../comun/fondo-juego.js';
 import { imagenIcono } from '../../comun/iconos.js';
 
@@ -54,7 +55,7 @@ export default {
   async empezar(lista, herramientas) {
     ctx = herramientas;
     jugadores = lista;
-    frases = barajar([...await frasesGuardadas('yo-nunca', FRASES)]).slice(0, RONDAS);
+    frases = sacarSinRepetir(await frasesGuardadas('yo-nunca', FRASES), RONDAS);
     ronda = 0;
     veces = Object.fromEntries(jugadores.map((j) => [j.id, 0]));
     conectados = new Set(jugadores.map((j) => j.id));
@@ -339,13 +340,4 @@ function imagenAvatar(j) {
 function unirNombres(nombres) {
   if (nombres.length <= 1) return nombres.join('');
   return nombres.slice(0, -1).join(', ') + ' y ' + nombres[nombres.length - 1];
-}
-
-// Desordena una lista (algoritmo de Fisher-Yates)
-function barajar(lista) {
-  for (let i = lista.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [lista[i], lista[j]] = [lista[j], lista[i]];
-  }
-  return lista;
 }
