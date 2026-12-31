@@ -60,6 +60,7 @@ public/
   movil.html                   ← mando del móvil (se abre en /)
   movil/main.js                ← mando: entrar en la sala y enseñar lo que manda la tele
   movil/estilos/<parte>.css    ← estilos del móvil: entrar, juego y uno por tipo de mando
+  movil/foto-avatar.js         ← hacerse una foto al entrar, en vez de elegir avatar
   movil/mandos/<tipo>.js       ← un archivo por tipo de mando (sala.js = el del jefe 👑)
   comun/colores.js             ← colores de los jugadores (compartido)
   comun/dibujo.js              ← pintar dibujos del mando "dibujo" (móvil y tele)
@@ -105,6 +106,7 @@ Para no chocar al juntar ramas, los estilos están repartidos en archivos peque�
 
 ## Jugadores y colores
 - Cada jugador tiene `id` (texto, p. ej. `"j3"`, lo pone el servidor), `nombre` (máx. 12 letras) , `color` (índice 0–7 en `COLORES` de `public/comun/colores.js`, cada uno `{ nombre, hex }`) y `avatar` (id de `AVATARES` en `public/comun/avatares.js`, p. ej. `"gato"`; lo elige en el móvil al entrar y se recuerda en `localStorage`). Para pasar un id a imagen: `rutaAvatar(id)` (si no existe, da el primero).
+- **El avatar también puede ser una foto** (botón 📷 al entrar, `public/movil/foto-avatar.js`): entonces no es un id, sino la propia foto en texto (`data:image/jpeg;base64,…`, 192×192, máx. 40.000 letras; lo comprueba `limpiarAvatar()` en `server.js`). `rutaAvatar()` la devuelve tal cual, así que **un minijuego no tiene que hacer nada**: usa `jugador.avatar` como dirección de imagen y recórtala en redondo (`border-radius:50%` o un `clipPath`), que la foto es cuadrada. No se guarda en el servidor: se va con la sala. A media partida no se puede cambiar de avatar.
 
 ## Mensajes de Socket.IO (el contrato)
 **Tele → servidor**
@@ -176,7 +178,7 @@ export default {
 **Juegos de frases con editor:** la lista original va en un `.js` del juego; para que salga en `/editor-frases/`, añádelo a `JUEGOS` en `editor-frases/server.js`, pon `editor` en el minijuego y en un `empezar` async usa `await frasesGuardadas('mi-juego', MIS_FRASES)` (de `public/comun/frases-guardadas.js`).
 La tele llama a los métodos con `this` = el propio objeto. No se llama a `actualizar`/`alRecibirInput` hasta que `empezar` ha terminado.
 
-`jugadores` = `[{ id, nombre, color /* hex */, indiceColor, avatar /* dirección de la imagen, p. ej. "/avatares/gato.svg" */, equipo /* id del equipo o null */ }]` (los conectados al empezar). **Un minijuego tiene que funcionar con cualquier número de jugadores entre su `min` y su `max`**: la tele no lo saca en partidas que no encajan.
+`jugadores` = `[{ id, nombre, color /* hex */, indiceColor, avatar /* dirección de la imagen, p. ej. "/avatares/gato.svg", o su foto */, equipo /* id del equipo o null */ }]` (los conectados al empezar). **Un minijuego tiene que funcionar con cualquier número de jugadores entre su `min` y su `max`**: la tele no lo saca en partidas que no encajan.
 
 `ctx`:
 - `ctx.contenedor`: `<div>` a pantalla completa donde el minijuego dibuja lo que quiera (DOM, canvas, Three.js). Se vacía solo al terminar.

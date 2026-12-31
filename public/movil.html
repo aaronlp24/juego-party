@@ -46,7 +46,14 @@
       <input id="input-nombre" type="text" maxlength="12"
              autocorrect="off" spellcheck="false" placeholder="Máx. 12 letras">
 
-      <label id="etiqueta-avatar">Tu avatar</label>
+      <div class="fila-avatar">
+        <label id="etiqueta-avatar">Tu avatar</label>
+        <!-- O una foto de tu cara (foto-avatar.js) -->
+        <button id="boton-foto" class="boton-foto" type="button" aria-pressed="false">
+          <img id="miniatura-foto" alt="" hidden>
+          <span id="texto-foto">📷 Hazte una foto</span>
+        </button>
+      </div>
       <!-- main.js lo llena con los avatares de /comun/avatares.js -->
       <div id="selector-avatar" class="selector-avatar" role="radiogroup" aria-labelledby="etiqueta-avatar"></div>
 
@@ -54,6 +61,12 @@
       <p id="error-entrar" class="error" role="alert"></p>
     </form>
   </main>
+
+  <!-- ============ HACERSE LA FOTO DEL AVATAR (encima de todo) ============ -->
+  <section id="hacer-foto" class="hacer-foto oculto" aria-label="Hazte una foto">
+    <button id="cerrar-foto" class="boton-salir" type="button" aria-label="Cerrar">✕</button>
+    <div id="zona-foto" class="zona-foto"></div>
+  </section>
 
   <!-- ============ VISTA 2: JUGANDO (el mando) ============ -->
   <main id="vista-juego" class="vista oculto">

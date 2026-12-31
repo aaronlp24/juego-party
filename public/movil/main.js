@@ -7,7 +7,8 @@
 // =============================================================
 
 import { COLORES } from '/comun/colores.js';
-import { AVATARES, avatarDe, rutaAvatar, avatarAlAzar } from '/comun/avatares.js';
+import { AVATARES, avatarDe, rutaAvatar, avatarAlAzar, esFoto } from '/comun/avatares.js';
+import { pedirFoto } from './foto-avatar.js';
 import { ponerIconos } from '/comun/iconos.js';
 
 // ---------- Registro de mandos ----------
@@ -65,9 +66,11 @@ const zonaMando = document.getElementById('zona-mando');
 const CLAVE_SESION = 'juegoparty-sesion';
 const CLAVE_NOMBRE = 'juegoparty-nombre';
 const CLAVE_AVATAR = 'juegoparty-avatar';
+const CLAVE_FOTO = 'juegoparty-foto';   // la foto de tu cara, si te has hecho una
 const CLAVE_ULTIMA = 'juegoparty-ultima';
 let sesion = leerSesion();      // { codigo, nombre, token, avatar } o null
-let avatarElegido = leerAvatar(); // id del avatar elegido (ver /comun/avatares.js)
+let miFoto = leerFoto();        // la foto hecha con el móvil (o null)
+let avatarElegido = leerAvatar(); // id del avatar elegido (ver /comun/avatares.js) o la foto
 let unido = false;              // ¿estamos dentro de una sala ahora mismo?
 let primeraConexion = true;     // la primera vez que conecta el socket
 let mandoActual = null;         // el mando que se está enseñando ({ destruir })
@@ -106,7 +109,16 @@ function leerAvatar() {
   try {
     if (!id) id = localStorage.getItem(CLAVE_AVATAR);
   } catch (e) { /* da igual */ }
-  return AVATARES.some((a) => a.id === id) ? id : avatarAlAzar();
+  return esFoto(id) || AVATARES.some((a) => a.id === id) ? id : avatarAlAzar();
+}
+
+// La última foto que se ha hecho en este móvil. Solo se guarda aquí.
+function leerFoto() {
+  let foto = sesion && sesion.avatar;
+  try {
+    foto = localStorage.getItem(CLAVE_FOTO) || foto;
+  } catch (e) { /* da igual */ }
+  return esFoto(foto) ? foto : null;
 }
 
 function guardarSesion(datos) {
@@ -115,6 +127,8 @@ function guardarSesion(datos) {
     sessionStorage.setItem(CLAVE_SESION, JSON.stringify(datos));
     if (datos.codigo) localStorage.setItem(CLAVE_ULTIMA, JSON.stringify(datos));
     if (datos.nombre) localStorage.setItem(CLAVE_NOMBRE, datos.nombre);
+    // El que ha elegido él. (Si sustituye a otro a media partida, juega con la cara de ese,
+    // pero no se la queda para la próxima vez.)
     if (datos.avatar) localStorage.setItem(CLAVE_AVATAR, datos.avatar);
   } catch (e) {
     // Sin localStorage no podremos reconectar solos, pero se puede jugar.
@@ -186,9 +200,25 @@ function pintarSelectorAvatar() {
 }
 
 function elegirAvatar(id) {
-  avatarElegido = avatarDe(id).id;
+  avatarElegido = esFoto(id) ? id : avatarDe(id).id;
+  try { localStorage.setItem(CLAVE_AVATAR, avatarElegido); } catch (e) { /* da igual */ }
   marcarAvatar();
 }
+
+// El botón de la foto: la primera vez abre la cámara. Si ya hay foto, la elige;
+// y si ya estaba elegida, se hace otra.
+const botonFoto = document.getElementById('boton-foto');
+botonFoto.addEventListener('click', async () => {
+  if (miFoto && avatarElegido !== miFoto) {
+    elegirAvatar(miFoto);
+    return;
+  }
+  const foto = await pedirFoto();
+  if (!foto) return;
+  miFoto = foto;
+  try { localStorage.setItem(CLAVE_FOTO, foto); } catch (e) { /* valdrá para esta vez */ }
+  elegirAvatar(foto);
+});
 
 function marcarAvatar() {
   for (const boton of selectorAvatar.children) {
@@ -196,6 +226,13 @@ function marcarAvatar() {
     boton.classList.toggle('elegido', elegido);
     boton.setAttribute('aria-checked', elegido ? 'true' : 'false');
   }
+  const conFoto = Boolean(miFoto) && avatarElegido === miFoto;
+  botonFoto.classList.toggle('elegido', conFoto);
+  botonFoto.setAttribute('aria-pressed', conFoto ? 'true' : 'false');
+  const miniatura = document.getElementById('miniatura-foto');
+  miniatura.hidden = !miFoto;
+  if (miFoto) miniatura.src = miFoto;
+  document.getElementById('texto-foto').textContent = !miFoto ? '📷 Hazte una foto' : conFoto ? '🔁 Repetir la foto' : 'Usar mi foto';
 }
 
 pintarSelectorAvatar();
@@ -263,14 +300,13 @@ function unirse(codigo, nombre, silencioso) {
     }
 
     // ¡Dentro! Guardamos la sesión para poder volver si se recarga.
-    guardarSesion({ codigo: res.codigo || codigo, nombre: res.nombre || nombre, token, avatar: res.avatar || avatar });
-    elegirAvatar(res.avatar || avatar); // a media partida se sigue con el personaje de antes
+    guardarSesion({ codigo: res.codigo || codigo, nombre: res.nombre || nombre, token, avatar });
     unido = true;
 
     ponerMiColor(res.color);
     nombreJugador.textContent = res.nombre || nombre;
     avatarJugador.src = rutaAvatar(res.avatar || avatar);
-    avatarJugador.alt = avatarDe(res.avatar || avatar).nombre;
+    avatarJugador.alt = '';
     avisoTele.classList.toggle('oculto', res.teleConectada !== false);
 
     vistaEntrar.classList.add('oculto');

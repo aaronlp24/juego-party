@@ -34,7 +34,7 @@
 ## 🎮 Jugar
 
 1. En el PC (o en la tele conectada al PC), abre **http://localhost:3000/tele**
-2. Cada jugador **escanea el QR** de la tele con la cámara del móvil, escribe su **nombre** y elige su **avatar**. (También se puede escribir la dirección que pone en la tele y el código de sala.)
+2. Cada jugador **escanea el QR** de la tele con la cámara del móvil, escribe su **nombre** y elige su **avatar** o se hace una **📷 foto**: su cara será su personaje en todos los juegos. (También se puede escribir la dirección que pone en la tele y el código de sala.)
 3. Los móviles tienen que estar en el **mismo WiFi** que el PC.
 4. Con **⚙️ Configurar partida** elegís:
    - **¿Cómo jugáis?** **🍺 Beber** (se bebe en todos los juegos) o **🎉 Normal** (los mismos juegos, sin beber).
@@ -537,6 +537,7 @@ public/
   avatares/               ← imágenes de los avatares (provisionales: ¡cambiadlas por las buenas!)
   movil.html, movil/      ← mandos del móvil
     mandos/               ← un archivo por tipo de mando
+    foto-avatar.js        ← la foto de tu cara al entrar (no se guarda en el servidor)
   comun/colores.js        ← colores de los jugadores
   comun/dibujo.js         ← pintar los dibujos del móvil en la tele
   comun/avatares.js       ← lista de avatares (para añadir o quitar uno, aquí)
