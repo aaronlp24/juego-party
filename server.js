@@ -123,11 +123,14 @@ function colorLibre(sala) {
   return 0;
 }
 
-// El avatar es el id de una imagen de public/comun/avatares.js (p. ej. 'gato').
-// El servidor solo comprueba que sea un texto corto y sencillo; la tele ya
-// pone uno por defecto si no lo conoce.
+// El avatar es el id de una imagen de public/comun/avatares.js (p. ej. 'gato') o una
+// foto pequeña hecha con el móvil, escrita en texto ("data:image/jpeg;base64,…").
+// El servidor solo comprueba que sea una de las dos cosas; la tele ya pone uno por
+// defecto si no lo conoce. Las fotos no se guardan en el disco: se van con la sala.
+const MAX_FOTO = 40_000;      // letras (una foto de 192×192 ocupa unas 12.000)
 function limpiarAvatar(texto) {
   const id = String(texto ?? '');
+  if (id.length <= MAX_FOTO && /^data:image\/jpeg;base64,[a-z0-9+/]+={0,2}$/i.test(id)) return id;
   return /^[a-z0-9_-]{1,30}$/i.test(id) ? id : '';
 }
 
@@ -264,7 +267,9 @@ io.on('connection', (socket) => {
       jugador.socketId = socket.id;
       jugador.token = token; // desde ahora, su móvil es este
       jugador.conectado = true;
-      if (avatar && esElMismo) jugador.avatar = avatar; // puede haber cambiado de avatar al volver
+      // En la sala de espera puede volver con otro avatar. A media partida, no: seguiría
+      // saliendo el de antes en el minijuego y no se sabría quién es
+      if (avatar && esElMismo && sala.abierta) jugador.avatar = avatar;
       avisarTele(sala, 'jugador-vuelve', datosPublicos(jugador));
     } else {
       if (!sala.abierta) return responder({ ok: false, error: 'La partida ya ha empezado. ¿Ya estabas jugando? Entra con el mismo nombre de antes.' });

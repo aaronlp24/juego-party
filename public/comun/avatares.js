@@ -33,8 +33,14 @@ export function avatarDe(id) {
   return AVATARES.find((a) => a.id === id) || AVATARES[0];
 }
 
-// La dirección de la imagen de un avatar, p. ej. '/avatares/gato.svg'
+// En vez de uno de la lista, el avatar puede ser una foto hecha con el móvil: entonces no es
+// un id, sino la propia foto escrita en texto ("data:image/jpeg;base64,…"). La hace
+// public/movil/foto-avatar.js y el servidor comprueba que sea eso y no pese mucho.
+export const esFoto = (avatar) => typeof avatar === 'string' && avatar.startsWith('data:image/jpeg;base64,');
+
+// La dirección de la imagen de un avatar, p. ej. '/avatares/gato.svg' (o la foto)
 export function rutaAvatar(id) {
+  if (esFoto(id)) return id;
   return '/avatares/' + avatarDe(id).archivo;
 }
 

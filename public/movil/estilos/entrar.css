@@ -71,8 +71,11 @@
 }
 .error { color: var(--error); margin-top: 12px; font-size: 1.05rem; text-align: center; }
 .error:empty { display: none; }
+@media (max-height: 740px) {
+  .form-entrar { --alto-amigos: 9dvh; }
+}
 @media (max-height: 650px) {
-  .form-entrar { --alto-amigos: 12dvh; gap: 5px; padding-block: 15px 25px; }
+  .form-entrar { gap: 5px; padding-block: 15px 25px; }
   .form-entrar .input-codigo { padding-block: 7px; margin-bottom: 6px; }
   .titulo-juego { margin-bottom: 10px; }
   .subtitulo { margin-bottom: 10px; }
@@ -126,6 +129,42 @@
   box-shadow: 0 0 0 3px var(--mi-color);
 }
 
+
+/* Hacerse una foto: el botón, al lado de «Tu avatar», y la pantalla de la cámara */
+.fila-avatar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.boton-foto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 2px 12px;
+  font: 400 1rem var(--titulo);
+  color: var(--tinta);
+  background: #e4f1ff;
+  border: 3px solid var(--tinta);
+  border-radius: 99px;
+  box-shadow: 0 3px var(--tinta);
+}
+.boton-foto:active { transform: translateY(2px); box-shadow: 0 1px var(--tinta); }
+.boton-foto img { width: 32px; height: 32px; margin-left: -8px; border-radius: 50%; border: 2px solid var(--tinta); object-fit: cover; }
+.boton-foto.elegido { background: var(--sol); }
+.hacer-foto {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: calc(12px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+  background: #8fd3ff;
+}
+.hacer-foto.oculto { display: none; }
+.hacer-foto .boton-salir { align-self: flex-end; background: white; }
+.zona-foto { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+/* Redonda, como saldrá en la tele */
+.zona-foto .visor-camara { border-radius: 50%; }
 
 @media (max-height: 390px) {
   .form-entrar input { padding-block: 7px; }

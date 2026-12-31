@@ -54,7 +54,7 @@
 .fila-camara [hidden] { display: none; }
 .boton-disparar { flex: 1; height: clamp(64px, 12dvh, 100px); font-size: clamp(1.4rem, 7vmin, 2rem); }
 .boton-disparar:disabled { opacity: .6; }
-.boton-girar { flex: none; width: clamp(64px, 12dvh, 100px); font-size: 2rem; }
+.boton-girar { flex: none; width: clamp(64px, 12dvh, 100px); height: clamp(64px, 12dvh, 100px); font-size: 2rem; }
 
 /* En horizontal: el visor a la izquierda y lo demás a la derecha */
 @media (orientation: landscape) {
