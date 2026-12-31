@@ -9,11 +9,12 @@
 //                             rondas, finalDoble, beber, desactivados,
 //                             tematicasQuitadas, votarTematica }   (estas dos, del Quiz)
 //    pantalla.tematicas     ['Películas', …]   las del Quiz (si no hay, no sale su pestaña)
-//    pantalla.opcionesRondas [3, 5, 6, 8, 10, 0]   (0 = todos)
+//    pantalla.duraciones    [{ rondas: 4, texto: '⚡ Rápida' }, …]   lo que puede durar la partida
+//    pantalla.notaDuracion  "Son 4 juegos."
 //    pantalla.minijuegos    [{ carpeta, nombre, icono, activo, motivo }]
 //    pantalla.puedeEmpezar  true/false
 //    pantalla.pista         por qué no se puede empezar (o '')
-//    pantalla.resumen       "👤 Individual · 🎲 6 rondas · …"
+//    pantalla.resumen       "👤 Individual · ⚡ Partida rápida (4 juegos) · …"
 //  Envía: { accion: 'config', cambios: { … } }  y  { accion: 'empezar' }
 //  (la tele comprueba todo lo que llega)
 // =============================================================
@@ -102,10 +103,10 @@ export default function (contenedor, pantalla, enviar) {
       );
     }
     bloques.push(
-      bloque('Rondas', segmentos(
-        (estado.opcionesRondas || []).map((n) => ({ valor: n, texto: n === 0 ? 'Todos' : String(n) })),
+      bloque('Partida', segmentos(
+        (estado.duraciones || []).map((d) => ({ valor: d.rondas, texto: d.texto })),
         config.rondas, (rondas) => cambiar({ rondas }),
-      )),
+      ), crear('p', 'sala-nota', estado.notaDuracion || '')),
       bloque('Extras', casilla('⭐ La última ronda vale el doble', config.finalDoble,
         (finalDoble) => cambiar({ finalDoble }))),
     );

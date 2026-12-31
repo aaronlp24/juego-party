@@ -55,6 +55,7 @@ export default {
 
   async empezar(lista, herramientas) {
     ctx = herramientas;
+    ctx.musicaDeFondo(false); // aquí la música es la del opening
     jugadores = lista;
     conectados = new Set(jugadores.map((j) => j.id));
     puntos = Object.fromEntries(jugadores.map((j) => [j.id, 0]));
@@ -165,7 +166,7 @@ function prepararRonda() {
 }
 
 // Se usa Howl directamente (y no ctx.sonido) para saber cuándo ha cargado y por dónde va.
-// El botón 🔊/🔇 de la tele también manda sobre él.
+// Los botones 🎵 y 🔊 de la tele no lo callan: sin la canción no se puede jugar.
 function cargarSonido(opening) {
   opening.sonido ??= new window.Howl({ src: [opening.audio], html5: true, volume: VOLUMEN, preload: true });
   return opening.sonido;
@@ -181,7 +182,7 @@ function empezarRonda() {
   el.cancion.textContent = '';
   pintarOpciones();
   pintarJugadores();
-  ctx.mensaje(window.Howler._muted ? '🔇 ¡Sin sonido! Pulsa la M' : '🎧 ¡Escucha!');
+  ctx.mensaje('🎧 ¡Escucha!');
   for (const j of jugadores) mandarBotones(j.id);
   cuenta = ctx.cuentaAtras(SEGUNDOS, revelar);
 

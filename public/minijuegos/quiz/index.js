@@ -1,7 +1,6 @@
 import { clasica, crearMazo } from './formatos.js';
 import { crearPista } from './pista.js';
 import { imagenDe, prepararImagenes } from './imagenes.js';
-import { estaSilenciado } from '../../tele/sonido.js';
 import { preguntas } from './preguntas.js';
 import { ponerFondo, aparecer } from '../../comun/fondo-juego.js';
 import { sacarSinRepetir } from '../../comun/sin-repetir.js';
@@ -55,7 +54,7 @@ export default {
   nombre: 'Quiz Party',
   autor: 'Aaron',
   tematicas: Object.keys(preguntas),   // salen en ⚙️ Configurar → ❓ Quiz
-  instrucciones: 'Responde 5 preguntas desde el móvil. 20 puntos por acierto, y en las pixeladas ¡gana más el más rápido!',
+  instrucciones: 'Responde 5 preguntas desde el móvil: 20 puntos por acierto. Y si sale una imagen pixelada, ¡gana más el más rápido!',
   jugadores: { min: 1, max: 8 },
   equipos: 'si',
   editor: { enlace: '/editor-quiz/', texto: '✏️ Editar preguntas' },
@@ -223,7 +222,7 @@ export default {
   elegirTema(tema) {
     this.tema = tema;
     this.abierta = false;
-    this.mazo = crearMazo(this.banco[tema], tema, mezclar, !estaSilenciado() && !!window.Howl);
+    this.mazo = crearMazo(this.banco[tema], tema, mezclar);
     // Mientras sale el tema, buscamos ya las imágenes de las 5 preguntas
     prepararImagenes(this.mazo.filter(f => !f.temaImagen), tema);
     for (const f of this.mazo) if (f.temaImagen) prepararImagenes([f], f.temaImagen);
@@ -325,18 +324,6 @@ export default {
     this.correcta = mezcla.indexOf(this.solucion);
     const segundos = this.ficha.tipo === 'Pixelada' ? SEGUNDOS_PIXELADA : opciones.length === 2 ? 8 : 15;
     this.mostrar(titulo, mezcla, segundos);
-    const ficha = this.ficha;
-    if (ficha.tipo === 'Audio') {
-      for (const inicio of [500, 5500, 10500]) {
-        for (let i = 0; i < ficha.patron.length; i++) {
-          this.ctx.esperar(inicio + i * 520, () => {
-            if (this.abierta && this.ficha === ficha) this.ctx.sonido('tic', {
-              velocidad: ficha.patron[i] === '↑' ? 1.5 : 0.65,
-            });
-          });
-        }
-      }
-    }
   },
 
   actualizar() {

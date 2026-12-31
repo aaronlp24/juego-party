@@ -105,17 +105,48 @@ body { font-size: 2.6rem; }
   user-select: none;
 }
 body[data-fase="JUGANDO"] .version { display: none; }
-.boton-sonido {
+/* Botones de música y sonidos, arriba a la derecha */
+.botones-sonido {
   position: fixed;
   top: 2.6rem;
   right: 2.1vw;
   z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+.boton-sonido {
+  position: relative;
+  flex: none;
   width: max(44px, 7rem);
   aspect-ratio: 1;
   border-radius: 50%;
   font-size: 3.3rem;
   padding: 0 0 .3rem;
 }
+
+/* La música quitada: la nota sale tachada */
+.boton-sonido.quitado::after {
+  content: "";
+  position: absolute;
+  inset: 47% 18%;
+  height: 9%;
+  background: #ed4242;
+  border: .2em solid var(--tinta);
+  border-width: .07em;
+  border-radius: 1em;
+  rotate: -45deg;
+}
+/* «Haz clic para que suene»: solo en la sala y mientras el navegador no deja sonar */
+.pista-sonido {
+  padding: .7rem 1.8rem .9rem;
+  font: 400 2rem/1.1 var(--titulo);
+  color: var(--tinta);
+  background: var(--sol);
+  border: var(--borde);
+  border-radius: 99rem;
+}
+.pista-sonido[hidden], body:not([data-fase="SALA_ESPERA"]) .pista-sonido { display: none; }
 
 /* Tarjeta blanca con borde y relieve (sala, configurar, equipos y resultados) */
 .tarjeta, .tabla-resultados {
@@ -219,6 +250,9 @@ body[data-fase="JUGANDO"] .version { display: none; }
 @media (max-aspect-ratio: 1/1), (max-width: 740px) {
   :root { font-size: clamp(6px, 1.32vw, .95vh); }
   .titulo-fase { max-width: 80%; font-size: 5.4rem; }
+  /* En vertical, un botón debajo del otro para no tapar el título */
+  .botones-sonido { flex-direction: column; top: 1.4rem; gap: .8rem; }
+  .pista-sonido { position: absolute; top: 105%; right: 0; white-space: nowrap; }
 }
 @media (max-width: 480px) {
   .sala-botones { gap: 2rem; }

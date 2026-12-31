@@ -39,7 +39,7 @@
 4. Con **⚙️ Configurar partida** elegís:
    - **¿Cómo jugáis?** **🍺 Beber** (se bebe en todos los juegos) o **🎉 Normal** (los mismos juegos, sin beber).
    - **Modo:** individual o **por equipos** (2, 3 o 4 equipos; cada uno elige en su móvil o al azar).
-   - **Rondas** (un minijuego en cada una) y si la **última ronda vale doble**. Si hay menos minijuegos marcados que rondas, se repiten hasta completarlas: solo con el Quiz y 6 rondas, se juegan 6 Quiz, con otra temática y otras preguntas. **Todos** = cada uno una vez.
+   - **Partida** ⚡ rápida (4 juegos), 🎲 normal (8) o 🏁 larga (12), y si la **última ronda vale doble**. Si hay menos minijuegos marcados que juegos tiene la partida, se repiten hasta completarla: solo con el Quiz y la partida rápida, se juegan 4 Quiz, con otra temática y otras preguntas.
    - **Qué minijuegos entran** (todos o solo algunos).
    - **Quiz:** qué temáticas entran y si las votan los jugadores (si no, sale una al azar).
 5. Pulsad **¡Empezar!** Solo salen los minijuegos que encajan con el número de jugadores y el modo.
@@ -273,7 +273,7 @@ Concurso de 5 preguntas de una temática: Películas, Anime, Videojuegos, Cultur
 
 - **Cómo se juega:** la pregunta y las respuestas salen en la tele, y en el móvil pulsas la letra.
 - **La temática:** sale una al azar. En ⚙️ Configurar → **❓ Quiz** elegís cuáles entran y si las votan los jugadores.
-- **Las preguntas:** 3 clásicas, 1 **pixelada** y 1 de otro tipo (emojis, frase, verdadero o falso, memoria, audio, imagen o silueta).
+- **Las preguntas:** 4 clásicas y 1 especial. En uno de cada tres Quiz, la especial es una **pixelada**; en los demás, de otro tipo (emojis, frase, verdadero o falso, memoria, imagen o silueta).
 - **La pixelada:** una portada, un personaje, un lugar… con cuadros enormes que se van haciendo pequeños. Las imágenes se buscan en Wikipedia, así que hace falta internet; si no hay, sale otra clásica.
 - **Puntos:** 20 por acierto. En la pixelada, según el orden en que acertáis: 20, 17, 14, 12, 10, 8, 6 y 5.
 - **Vuestras preguntas:** las clásicas, con el botón **✏️ Editar preguntas** de ⚙️ Configurar. Las pixeladas están en las listas `pixeladas` de `formatos.js`.
@@ -411,7 +411,7 @@ Para que todo el juego parezca hecho por la misma persona. Si un pull request no
    Sale en ⚙️ Configurar y en la pantalla de antes de jugar. Si falta, el juego funciona, pero en ⚙️ Configurar sale con ❓ y «⚠️ Falta su icono.svg».
 6. Arranca el juego, abre la tele y usa el **🧪 Modo pruebas** para jugar solo tu minijuego.
 7. Durante el minijuego, la tecla **Esc** te devuelve a la sala.
-8. Para darle vidilla: `ctx.sonido('go')` suena un efecto, `ctx.musica(...)` pone música y `ctx.confeti()` lanza confeti. Tienes todos los detalles en CLAUDE.md.
+8. Para darle vidilla: `ctx.sonido('go')` suena un efecto, `ctx.musica(...)` cambia la música de fondo y `ctx.confeti()` lanza confeti. Tienes todos los detalles en CLAUDE.md.
 9. Cuando esté listo, **añade su ficha** en la sección [🕹️ Minijuegos](#️-minijuegos) de este README, en el mismo pull request.
 
 Las plantillas están muy comentadas: léelas para entender cada parte. Si usas Claude Code, puedes pedirle *"crea un minijuego nuevo a partir de la plantilla 3D que haga…"*.
@@ -494,7 +494,7 @@ public/
 - **Servidor:** Node.js + Express + Socket.IO
 - **Tele y móviles:** HTML + CSS + JavaScript (sin compilar nada)
 - **3D:** Three.js + Rapier (físicas)
-- **Sonido:** Howler.js (solo suena la tele; botón 🔊 o tecla **M** para silenciar)
+- **Sonido:** Howler.js (solo suena la tele). Arriba a la derecha, dos botones: 🎵 quita la **música de fondo** (tecla **M**) y 🔊 quita los **sonidos** (tecla **S**). Las canciones de «Adivina el opening» suenan siempre: sin ellas no se puede jugar
 - **Efectos:** canvas-confetti (confeti) y GSAP (animaciones)
 
 ## 💡 Comandos útiles

@@ -1,5 +1,7 @@
 import { sacarSinRepetir } from '../../comun/sin-repetir.js';
 
+const PROBABILIDAD_PIXELADA = 1 / 3;   // sale una imagen pixelada en 1 de cada 3 Quiz, más o menos
+
 // La pista identifica el contexto. Ninguna opción debe limitarse a nombrar el dibujo.
 // Las rutas SVG conservan el color y nunca se usan para siluetas.
 export const extras = {
@@ -424,13 +426,7 @@ function memoria(simbolos, mezclar) {
     datos: ['¿Qué símbolo ocupaba la posición ' + (indice + 1) + ' desde la izquierda?', orden[indice], ...opciones] };
 }
 
-function audio(mezclar) {
-  const secuencias = mezclar(['↑ ↑ ↓ ↓ ↑', '↑ ↓ ↑ ↓ ↑', '↑ ↓ ↓ ↑ ↑', '↑ ↑ ↓ ↑ ↓', '↑ ↓ ↑ ↑ ↓']);
-  return { tipo: 'Audio', patron: secuencias[0].split(' '), pista: '🎧',
-    datos: ['¿Qué serie oyes? ↑ agudo · ↓ grave', ...secuencias.slice(0, 4)] };
-}
-
-export function crearMazo(banco, tema, mezclar, conAudio) {
+export function crearMazo(banco, tema, mezclar) {
   const grupo = extras[tema];
   // Cada variante es una función: así solo se prepara (y cuenta como usada) la que sale
   const variantes = [
@@ -453,10 +449,13 @@ export function crearMazo(banco, tema, mezclar, conAudio) {
       return { tipo, ...medio, datos: [titulo, ...respuestas] };
     },
   ];
-  if (conAudio) variantes.push(() => audio(mezclar));
 
-  // Las 5 preguntas: 3 clásicas (las del editor), 1 pixelada y 1 de otro tipo.
-  // La reserva sale en lugar de la pixelada si la imagen no carga (p. ej. sin internet).
-  const [reserva, ...clasicas] = sacarSinRepetir(banco, 4).map(clasica);
-  return mezclar([...clasicas, { ...pixelada(tema, mezclar), reserva }, mezclar(variantes)[0]()]);
+  // Las 5 preguntas: 4 clásicas (las del editor) y 1 especial. La especial casi siempre es
+  // una de las variantes de arriba y, de vez en cuando, una imagen pixelada.
+  if (Math.random() < PROBABILIDAD_PIXELADA) {
+    // La reserva sale en lugar de la pixelada si la imagen no carga (p. ej. sin internet).
+    const [reserva, ...clasicas] = sacarSinRepetir(banco, 5).map(clasica);
+    return mezclar([...clasicas, { ...pixelada(tema, mezclar), reserva }]);
+  }
+  return mezclar([...sacarSinRepetir(banco, 4).map(clasica), mezclar(variantes)[0]()]);
 }

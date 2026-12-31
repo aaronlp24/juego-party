@@ -10,7 +10,12 @@
 
 const CLAVE = 'juegoparty-config';
 export const MAX_JUGADORES = 8;
-export const OPCIONES_RONDAS = [3, 5, 6, 8, 10, 0]; // 0 = todos los minijuegos elegidos
+// Lo que dura la partida: cuántas rondas (un minijuego en cada una)
+export const DURACIONES = [
+  { rondas: 4, texto: '⚡ Rápida' },
+  { rondas: 8, texto: '🎲 Normal' },
+  { rondas: 12, texto: '🏁 Larga' },
+];
 
 export function configPorDefecto() {
   return {
@@ -18,7 +23,7 @@ export function configPorDefecto() {
     numEquipos: 2,               // 2, 3 o 4
     formarEquipos: 'elegir',     // 'elegir' (cada uno en su móvil) | 'azar'
     individualesEnEquipos: true, // en modo equipos, ¿también salen minijuegos individuales?
-    rondas: 6,                   // rondas por partida, un minijuego en cada una (0 = todos una vez)
+    rondas: 8,                   // lo que dura la partida (ver DURACIONES)
     finalDoble: false,           // ¿la última ronda vale el doble?
     beber: true,                 // true = 🍺 Beber (en todos los juegos se bebe) · false = 🎉 Normal (en ninguno)
     desactivados: [],            // carpetas de minijuegos que NO entran en la partida
@@ -40,7 +45,7 @@ export function cambioValido(cambios, carpetas, tematicas = []) {
   if ([2, 3, 4].includes(cambios.numEquipos)) limpio.numEquipos = cambios.numEquipos;
   if (['elegir', 'azar'].includes(cambios.formarEquipos)) limpio.formarEquipos = cambios.formarEquipos;
   if (typeof cambios.individualesEnEquipos === 'boolean') limpio.individualesEnEquipos = cambios.individualesEnEquipos;
-  if (OPCIONES_RONDAS.includes(cambios.rondas)) limpio.rondas = cambios.rondas;
+  if (DURACIONES.some((d) => d.rondas === cambios.rondas)) limpio.rondas = cambios.rondas;
   if (typeof cambios.finalDoble === 'boolean') limpio.finalDoble = cambios.finalDoble;
   if (typeof cambios.beber === 'boolean') limpio.beber = cambios.beber;
   if (Array.isArray(cambios.desactivados)) {
@@ -66,7 +71,12 @@ export function tematicasActivas(tematicas, config) {
 export function cargarConfig() {
   try {
     const guardada = JSON.parse(localStorage.getItem(CLAVE));
-    if (guardada && typeof guardada === 'object') return { ...configPorDefecto(), ...guardada };
+    if (guardada && typeof guardada === 'object') {
+      const config = { ...configPorDefecto(), ...guardada };
+      // Antes se elegía el número de rondas: si no es de los de ahora, partida normal
+      if (!DURACIONES.some((d) => d.rondas === config.rondas)) config.rondas = configPorDefecto().rondas;
+      return config;
+    }
   } catch (e) {
     // Si está estropeada, usamos la de por defecto
   }
@@ -127,6 +137,15 @@ export function textoEquipos(info) {
   return '👤 Individual';
 }
 
+// Lo que sale debajo de Rápida / Normal / Larga: cuántos juegos son y si se van a repetir
+export function notaDuracion(config, disponibles) {
+  const nota = `Son ${config.rondas} juegos.`;
+  if (disponibles === 0 || disponibles >= config.rondas) return nota;
+  return disponibles === 1
+    ? `${nota} Solo hay 1 disponible: saldrá siempre el mismo.`
+    : `${nota} Hay ${disponibles} disponibles: algunos se repetirán.`;
+}
+
 // Resumen corto para la sala de espera.
 // numJugables = minijuegos que encajan con los jugadores de ahora.
 // Si todavía no hay jugadores, se cuentan los activados (numActivados).
@@ -139,8 +158,8 @@ export function resumenConfig(config, numJugables, numJugadores, numActivados) {
   } else {
     partes.push('👤 Individual');
   }
-  const rondas = numJugables > 0 && config.rondas > 0 ? config.rondas : numJugables;
-  partes.push(`🎲 ${rondas} ${rondas === 1 ? 'ronda' : 'rondas'}`);
+  const [icono, nombre] = DURACIONES.find((d) => d.rondas === config.rondas).texto.split(' ');
+  partes.push(`${icono} Partida ${nombre.toLowerCase()} (${config.rondas} juegos)`);
   partes.push(`🧩 ${numJugables} ${numJugables === 1 ? 'minijuego disponible' : 'minijuegos disponibles'}`);
   if (config.finalDoble) partes.push('⭐ Final doble');
   return partes.join('  ·  ');
@@ -210,12 +229,10 @@ export function pintarConfigurador(raiz, { minijuegos, numJugadores, config, alC
   const disponibles = minijuegos.filter(({ carpeta, modulo }) =>
     !config.desactivados.includes(carpeta) && (!numJugadores || !motivoNoCompatible(modulo, numJugadores, config))
   ).length;
-  opciones.append(bloque('Rondas',
-    segmentos(OPCIONES_RONDAS.map((n) => ({ valor: n, texto: n === 0 ? 'Todos' : String(n) })), config.rondas,
+  opciones.append(bloque('Partida',
+    segmentos(DURACIONES.map((d) => ({ valor: d.rondas, texto: d.texto })), config.rondas,
       (rondas) => cambiar({ rondas })),
-    ...(disponibles > 0 && config.rondas > disponibles ? [crear('small', 'config-limite', disponibles === 1
-      ? 'Solo hay 1 minijuego disponible: saldrá en todas las rondas.'
-      : `Hay ${disponibles} minijuegos disponibles: se repetirán hasta llegar a ${config.rondas} rondas.`)] : []),
+    crear('small', 'config-limite', notaDuracion(config, disponibles)),
   ));
 
   opciones.append(bloque('Extras',

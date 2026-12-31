@@ -51,7 +51,7 @@ public/
   tele/estilos/<pantalla>.css  ← estilos de la tele, uno por pantalla (sala, configurar, resultados…)
   tele/configuracion.js        ← opciones de partida y pantalla ⚙️ Configurar
   tele/equipos.js              ← equipos (modo por equipos)
-  tele/sonido.js               ← sonido (Howler): sonar(), musica(), silenciar
+  tele/sonido.js               ← sonido (Howler): sonar(), musica(), quitar la música o los sonidos
   tele/efectos.js              ← confeti y números animados (GSAP)
   tele/decorado.js             ← fondo con movimiento de los menús (nubes, confeti, mariposas…)
   tele/pantalla-encendida.js   ← que no salte el salvapantallas mientras se juega (Wake Lock)
@@ -90,7 +90,7 @@ Librerías (instaladas con npm y servidas por el servidor desde `node_modules`, 
   "gsap/": "/libs/gsap/"
 } }
 ```
-- **Sonido:** Howler.js, cargado en `tele.html` con `<script src="/libs/howler/howler.min.js">` (globales `Howl` y `Howler`), y usado a través de `public/tele/sonido.js`. **Solo suena la tele**, nunca los móviles. Los sonidos comunes están en `public/sonidos/` (los de ahora son provisionales: se cambian sustituyendo el archivo o la ruta en `SONIDOS`). Botón 🔊/🔇 arriba a la derecha y tecla `M` (se recuerda en `localStorage`).
+- **Sonido:** Howler.js, cargado en `tele.html` con `<script src="/libs/howler/howler.min.js">` (globales `Howl` y `Howler`), y usado a través de `public/tele/sonido.js`. **Solo suena la tele**, nunca los móviles. Los sonidos comunes están en `public/sonidos/` (los de ahora son provisionales: se cambian sustituyendo el archivo o la ruta en `SONIDOS`). Hay **música de fondo**, una para los menús y otra para los juegos (`MUSICA_MENU` y `MUSICA_JUEGO`; se cambian igual). Dos botones arriba a la derecha, que se recuerdan en `localStorage`: 🎵 quita la música (tecla `M`) y 🔊 quita los sonidos (tecla `S`). **Lo que hace falta oír para jugar no se puede quitar** (los openings; con `ctx.sonido`, la opción `siempre: true`).
 - **Confeti** (canvas-confetti) y **animaciones** (GSAP): funciones en `public/tele/efectos.js`. Un minijuego puede hacer `import { gsap } from 'gsap';` para animar lo suyo.
 El cliente de Socket.IO se carga con `<script src="/socket.io/socket.io.js"></script>` (crea la función global `io`).
 
@@ -146,7 +146,7 @@ La tele manda `{ tipo, ...opciones }`. Cada tipo es un archivo `public/movil/man
 | `frente` | `estado` (`"preparar"` = explica cómo va y sale «¡Listo!» \| `"colocar"` = «¡A la frente!» \| `"jugar"` = la palabra a pantalla completa), `titulo?`, `color?`, `palabra` y `n` (número de la palabra: si cambia, es otra) | `{ accion:"listo", sensor }` al tocar «¡Listo!» (o si se recarga la página a medias) y `{ accion:"gesto", gesto:"abajo" \| "arriba", n }` al inclinarlo. Con `sensor:false` (sin HTTPS o sin permiso) no hay gestos: la tele tiene que dejar que otro diga si está acertada. Ver `movil-frente`. |
 | `agitar` | `estado` (`"preparar"` = sale «¡Listo!», para dar permiso al sensor \| `"verde"` = a agitar \| `"rojo"` = quietos), `titulo?` | `{ accion:"listo", sensor }` al tocar «¡Listo!» y `{ accion:"agitar", fuerza }` (0 = quieto, 1 = a tope) 10 veces/s mientras se mueve, y un 0 al parar. Sin HTTPS o sin permiso, la fuerza sale de tocar la pantalla muy rápido y envía lo mismo. Ver `luz-verde`. |
 | `dibujo` | `titulo?`, `colores?` (lista de hex), `fondo?` (`"#ffffff"`), `boton?` (texto, por defecto `"✅ ¡Listo!"`; `false` = sin botón), `enVivo?` (`false`), `unaVez?` (`true`) | `{ accion:"dibujo", trazos }` al pulsar el botón. Si `enVivo`: `{ accion:"trazo", id, color, grosor, puntos }` (trozos nuevos ~12 veces/s), `{ accion:"deshacer" }`, `{ accion:"borrar" }`. Trazo = `{ color, grosor, puntos:[x0,y0,x1,y1…] }` (todo de 0 a 1, lienzo cuadrado). En la tele, `crearLienzo()` de `public/comun/dibujo.js` lo pinta todo con `lienzo.recibir(datos)`; ver `_plantilla-dibujo`. |
-| `sala` | (solo la tele, para el jefe 👑 en la sala) `config`, `opcionesRondas`, `tematicas` (las del Quiz), `minijuegos:[{carpeta,nombre,icono,activo,motivo}]`, `puedeEmpezar`, `pista`, `resumen` | `{ accion:"config", cambios:{…} }` (la tele lo valida con `cambioValido()` de `configuracion.js`) y `{ accion:"empezar" }`. Tiene `actualizar()`. |
+| `sala` | (solo la tele, para el jefe 👑 en la sala) `config`, `duraciones` (`[{rondas,texto}]`), `notaDuracion`, `tematicas` (las del Quiz), `minijuegos:[{carpeta,nombre,icono,activo,motivo}]`, `puedeEmpezar`, `pista`, `resumen` | `{ accion:"config", cambios:{…} }` (la tele lo valida con `cambioValido()` de `configuracion.js`) y `{ accion:"empezar" }`. Tiene `actualizar()`. |
 
 ## Plantilla de minijuego
 `public/minijuegos/<carpeta>/index.js` exporta por defecto un objeto:
@@ -188,8 +188,9 @@ La tele llama a los métodos con `this` = el propio objeto. No se llama a `actua
 - `ctx.cuentaAtras(segundos, alAcabar)`: enseña un contador en la tele; devuelve `{ parar(), restante() }`.
 - `ctx.esperar(ms, fn)`: como `setTimeout`, pero se cancela solo al terminar el minijuego.
 - `ctx.mensaje(texto)`: texto en la barra de arriba de la tele.
-- `ctx.sonido(nombre, opciones?)`: suena un efecto. `nombre` = uno común (`'entrar'`, `'tic'`, `'go'`, `'puntos'`, `'fanfarria'`) o un archivo tuyo: `new URL('./boom.mp3', import.meta.url).href`. `opciones`: `{ volumen /* 0–1 */, velocidad /* 1 = normal */ }`. Devuelve `{ parar() }`. Se corta solo al terminar.
-- `ctx.musica(ruta, opciones?)`: música en bucle mientras dura el minijuego (se para sola).
+- `ctx.sonido(nombre, opciones?)`: suena un efecto. `nombre` = uno común (`'entrar'`, `'tic'`, `'go'`, `'puntos'`, `'fanfarria'`) o un archivo tuyo: `new URL('./boom.mp3', import.meta.url).href`. `opciones`: `{ volumen /* 0–1 */, velocidad /* 1 = normal */, siempre /* true = suena aunque hayan quitado los sonidos: solo si hace falta para jugar */ }`. Devuelve `{ parar() }`. Se corta solo al terminar.
+- `ctx.musica(ruta, opciones?)`: cambia la música de fondo por otra, en bucle, mientras dura el minijuego (luego vuelve sola la de los menús). La quita el botón 🎵.
+- `ctx.musicaDeFondo(si)`: `false` quita la música de fondo (si en tu juego hay que escuchar algo) y `true` la vuelve a poner.
 - `ctx.confeti(opciones?)`: explosión de confeti. `opciones`: `{ colores: ['#hex', …], cantidad, x, y }` (x, y de 0 a 1).
 
 **🫧 Fondo con movimiento:** un minijuego de pantalla quieta (preguntas, cartas, votaciones…) no puede quedarse en un fondo liso. Después de poner su HTML, usa `ponerFondo(ctx.contenedor, { colores: ['#arriba', '#abajo'], dibujos: ['jarra', 'corazon'] })` y `aparecer(elemento)` de `public/comun/fondo-juego.js` (los dibujos que hay, en `DIBUJOS` de ese archivo). Colores: los de su icono.
@@ -220,8 +221,8 @@ Se elige en ⚙️ Configurar (`config.beber`, por defecto `true`). Los puntos s
 `CARGANDO → SALA_ESPERA (⇄ CONFIGURAR) → [EQUIPOS] → INTRO → JUGANDO → RESULTADOS → … → PODIO_FINAL → SALA_ESPERA`.
 - **INTRO** (nombre e instrucciones del minijuego) tampoco avanza sola: el jefe 👑 pulsa «▶️ ¡Empezar!» en el móvil (o alguien en la tele) y salen 3, 2, 1.
 - **RESULTADOS** no avanza sola: espera a que el jefe 👑 pulse «▶️ Siguiente juego» en el móvil (le sale a los 2,5 s, por si aún está aporreando el botón del juego) o a que alguien lo pulse en la tele. Si el jefe se va, el botón pasa al siguiente.
-- **CONFIGURAR** (botón ⚙️ en la sala, código en `public/tele/configuracion.js`): 🍺 Beber / 🎉 Normal, modo individual/equipos, nº de equipos (2–4), cómo se forman (cada uno elige en el móvil / al azar), incluir individuales en modo equipos, nº de rondas, última ronda doble, qué minijuegos entran y, en la pestaña ❓ Quiz, qué temáticas entran y si las votan los jugadores (por defecto, al azar). Se guarda en `localStorage` de la tele. Se guardan los minijuegos **desactivados**, así uno nuevo entra solo.
-- Solo entran en la partida los minijuegos activados que encajan con los jugadores conectados y el modo. Si hay menos minijuegos que rondas, **se repiten** hasta completarlas (nunca el mismo dos veces seguidas, si hay más de uno). Por eso un minijuego con preguntas las saca con `sacarSinRepetir()` de `public/comun/sin-repetir.js`. Si durante la partida se va alguien y uno deja de encajar, se cambia por otro (o se salta, si no hay o se juegan «Todos»).
+- **CONFIGURAR** (botón ⚙️ en la sala, código en `public/tele/configuracion.js`): 🍺 Beber / 🎉 Normal, modo individual/equipos, nº de equipos (2–4), cómo se forman (cada uno elige en el móvil / al azar), incluir individuales en modo equipos, duración (rápida 4 juegos / normal 8 / larga 12: `DURACIONES`), última ronda doble, qué minijuegos entran y, en la pestaña ❓ Quiz, qué temáticas entran y si las votan los jugadores (por defecto, al azar). Se guarda en `localStorage` de la tele. Se guardan los minijuegos **desactivados**, así uno nuevo entra solo.
+- Solo entran en la partida los minijuegos activados que encajan con los jugadores conectados y el modo. Si hay menos minijuegos que rondas, **se repiten** hasta completarlas (nunca el mismo dos veces seguidas, si hay más de uno). Por eso un minijuego con preguntas las saca con `sacarSinRepetir()` de `public/comun/sin-repetir.js`. Si durante la partida se va alguien y uno deja de encajar, se cambia por otro (o se salta, si no hay).
 - **EQUIPOS** (solo en modo equipos): los móviles reciben botones con los equipos (o su equipo si es al azar); la tele deja mezclar al azar y empieza con "¡Listos!" cuando nadie está sin equipo y ningún equipo está vacío. Código de equipos en `public/tele/equipos.js`.
 - La sala de espera enseña un **QR** con `http://…/?sala=CÓDIGO`: el móvil se abre con el código puesto y solo pide el nombre. Librería `qrcode-generator` (npm), servida en `/libs/qrcode/` e importada con el import map.
 

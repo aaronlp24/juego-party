@@ -22,12 +22,13 @@ import { crearDesplegable } from '/comun/desplegable.js';
 import { ponerIconos } from '/comun/iconos.js';
 import {
   cargarConfig, guardarConfig, infoMinijuego, motivoNoCompatible,
-  textoJugadores, textoEquipos, resumenConfig, pintarConfigurador, cambioValido, OPCIONES_RONDAS,
+  textoJugadores, textoEquipos, resumenConfig, pintarConfigurador, cambioValido, DURACIONES, notaDuracion,
   todasLasTematicas, tematicasActivas,
 } from '/tele/configuracion.js';
 import { crearEquipos, equipoDe, moverAEquipo, repartirAlAzar } from '/tele/equipos.js';
 import {
-  sonar, musica, pararMusica, MUSICA_SALA, estaSilenciado, alternarSilencio,
+  sonar, musica, pararMusica, MUSICA_MENU, MUSICA_JUEGO,
+  hayEfectos, alternarSonidos, hayMusica, alternarMusica, alBloquearse,
 } from '/tele/sonido.js';
 import { confeti, lluviaConfeti, contar } from '/tele/efectos.js';
 import { montarDecorado } from '/tele/decorado.js';
@@ -342,6 +343,13 @@ function mostrarFase(nueva) {
   for (const seccion of document.querySelectorAll('.fase')) {
     seccion.classList.toggle('activa', seccion.dataset.fase === nueva);
   }
+  ponerMusicaDeFondo();
+}
+
+// La música de fondo de cada fase: una para los menús y otra, más bajita, mientras se juega
+function ponerMusicaDeFondo() {
+  const { ruta, volumen } = fase === 'JUGANDO' ? MUSICA_JUEGO : MUSICA_MENU;
+  musica(ruta, { volumen });
 }
 
 // =============================================================
@@ -408,7 +416,6 @@ function minimoJugadores() {
 
 function irASalaEspera() {
   mostrarFase('SALA_ESPERA');
-  musica(MUSICA_SALA); // si no hay música de sala (null), no suena nada
   emitir('estado-sala', { abierta: true });
   pantallasSala.clear(); // así pintarJugadores le manda a cada uno su pantalla de la sala
   pintarJugadores();
@@ -527,7 +534,10 @@ function estadoParaJefe() {
   const n = conectados().length;
   return {
     config: { ...config },
-    opcionesRondas: OPCIONES_RONDAS,
+    duraciones: DURACIONES,
+    notaDuracion: notaDuracion(config, n > 0
+      ? minijuegosJugables().length
+      : minijuegosValidos.filter((m) => !config.desactivados.includes(m.carpeta)).length),
     tematicas: todasLasTematicas(minijuegosValidos),
     puedeEmpezar: !$('boton-empezar').disabled,
     pista: $('pista-empezar').textContent,
@@ -730,12 +740,10 @@ document.addEventListener('fullscreenchange', () => {
 //  PARTIDA
 // =============================================================
 
-// Los juegos de la partida, uno por ronda (rondas = 0 → todos una vez).
-// Si hay menos juegos que rondas, se vuelven a sortear hasta completar las que se
-// han puesto en ⚙️ Configurar: solo con el Quiz y 6 rondas, salen 6 Quiz.
+// Los juegos de la partida, uno por ronda. Si hay menos juegos que rondas, se vuelven
+// a sortear hasta completarlas: solo con el Quiz y una partida rápida, salen 4 Quiz.
 function sortearJuegos(jugables, rondas) {
   const lista = barajar(jugables);
-  if (rondas === 0) return lista;
   while (lista.length < rondas) {
     const vuelta = barajar(jugables);
     // Que no salga el mismo dos veces seguidas (si hay más de uno)
@@ -776,7 +784,6 @@ function empezarPartida(modoPrueba, carpeta) {
 
   emitir('estado-sala', { abierta: false }); // ya no entra gente nueva
   for (const j of jugadores.values()) j.puntos = 0;
-  pararMusica();
 
   partida = {
     lista,
@@ -938,7 +945,7 @@ function iniciarRonda() {
   }
 
   // Si se ha ido alguien, puede que algún minijuego ya no encaje: ponemos otro en su
-  // lugar para no perder rondas (o lo saltamos, si no hay otro o se juegan «Todos»)
+  // lugar para no perder rondas (o lo saltamos, si no hay otro)
   if (!partida.modoPrueba) {
     const configPartida = { ...config, modo: partida.modo };
     while (partida.indice < partida.lista.length) {
@@ -946,7 +953,7 @@ function iniciarRonda() {
       const motivo = motivoNoCompatible(modulo, conectados().length, configPartida);
       if (!motivo) break;
       console.info(`Quitamos "${modulo.nombre || carpeta}": ${motivo}`);
-      const otro = config.rondas > 0 ? juegoSustituto() : undefined;
+      const otro = juegoSustituto();
       partida.lista.splice(partida.indice, 1, ...(otro ? [otro] : []));
     }
     if (partida.indice >= partida.lista.length) {
@@ -1076,7 +1083,6 @@ async function jugarRonda() {
     timeouts: new Set(),   // temporizadores creados con ctx.esperar
     intervalos: new Set(), // intervalos de ctx.cuentaAtras
     sonidos: new Set(),    // sonidos de ctx.sonido (se cortan al terminar)
-    conMusica: false,      // ¿ha puesto música con ctx.musica?
     idsJugadores: new Set(jugadoresRonda.map((j) => j.id)),
   };
   ronda.ctx = crearCtx(ronda, jugadoresRonda, equiposRonda);
@@ -1195,7 +1201,8 @@ function crearCtx(ronda, jugadoresRonda, equiposRonda) {
 
     // Suena un efecto: uno de los comunes ('entrar', 'tic', 'go', 'puntos', 'fanfarria')
     // o un archivo tuyo, p. ej. new URL('./boom.mp3', import.meta.url).href
-    // opciones: { volumen: 0–1, velocidad: 1 }. Se corta solo al terminar el minijuego.
+    // opciones: { volumen: 0–1, velocidad: 1, siempre: false }. Se corta solo al terminar el minijuego.
+    // siempre: true → suena aunque hayan quitado los sonidos (solo si hace falta para jugar)
     sonido(nombre, opciones) {
       if (actual !== ronda) return { parar() {} };
       const s = sonar(nombre, opciones);
@@ -1203,11 +1210,17 @@ function crearCtx(ronda, jugadoresRonda, equiposRonda) {
       return s;
     },
 
-    // Música en bucle mientras dura el minijuego (se para sola al terminar)
+    // Tu propia música de fondo mientras dura el minijuego, en lugar de la del juego
     musica(ruta, opciones) {
       if (actual !== ronda) return;
-      ronda.conMusica = true;
       musica(ruta, opciones);
+    },
+
+    // Quita la música de fondo (false) si en tu minijuego hay que escuchar algo, y la vuelve a poner (true)
+    musicaDeFondo(si) {
+      if (actual !== ronda) return;
+      if (si) ponerMusicaDeFondo();
+      else pararMusica();
     },
 
     // Explosión de confeti. opciones: { colores: ['#hex', …], cantidad, x, y } (x, y de 0 a 1)
@@ -1231,7 +1244,6 @@ function cancelarTemporizadoresRonda(ronda) {
   // Cortar sus sonidos y su música
   for (const s of ronda.sonidos) s.parar();
   ronda.sonidos.clear();
-  if (ronda.conMusica) pararMusica();
 }
 
 // Llama a un método del minijuego con this = el módulo, dentro de try/catch.
@@ -1692,24 +1704,33 @@ window.addEventListener('unhandledrejection', (evento) => {
   if (actual) mostrarAviso(`💥 Error en el minijuego: ${mensajeDeError(evento.reason)}, mira la consola F12`);
 });
 
-// Botón de sonido 🔊/🔇 (y tecla M)
-function pintarBotonSonido() {
-  const silencio = estaSilenciado();
-  $('boton-sonido').textContent = silencio ? '🔇' : '🔊';
-  $('boton-sonido').title = silencio ? 'Activar sonido (M)' : 'Silenciar (M)';
+// Botones de arriba a la derecha: 🎵 música de fondo (tecla M) y 🔊 sonidos (tecla S)
+function pintarBotonesSonido() {
+  const musicaPuesta = hayMusica();
+  $('boton-musica').classList.toggle('quitado', !musicaPuesta); // sale tachado
+  $('boton-musica').title = musicaPuesta ? 'Quitar la música (M)' : 'Poner la música (M)';
+  const sonidosPuestos = hayEfectos();
+  $('boton-sonido').textContent = sonidosPuestos ? '🔊' : '🔇';
+  $('boton-sonido').title = sonidosPuestos ? 'Quitar los sonidos (S)' : 'Poner los sonidos (S)';
 }
-pintarBotonSonido();
-$('boton-sonido').addEventListener('click', () => {
-  alternarSilencio();
-  pintarBotonSonido();
-  $('boton-sonido').blur(); // para que la barra espaciadora no lo vuelva a pulsar
-});
+pintarBotonesSonido();
+for (const [id, alternar] of [['boton-musica', alternarMusica], ['boton-sonido', alternarSonidos]]) {
+  $(id).addEventListener('click', () => {
+    alternar();
+    pintarBotonesSonido();
+    $(id).blur(); // para que la barra espaciadora no lo vuelva a pulsar
+  });
+}
 document.addEventListener('keydown', (evento) => {
-  if ((evento.key === 'm' || evento.key === 'M') && !evento.target.closest?.('input, textarea, select')) {
-    alternarSilencio();
-    pintarBotonSonido();
-  }
+  if (evento.repeat || evento.ctrlKey || evento.metaKey || evento.target.closest?.('input, textarea')) return;
+  const tecla = evento.key.toLowerCase();
+  if (tecla === 'm') alternarMusica();
+  else if (tecla === 's') alternarSonidos();
+  else return;
+  pintarBotonesSonido();
 });
+// Hasta que alguien hace clic en la tele, el navegador no deja sonar nada: lo decimos
+alBloquearse((bloqueado) => { $('pista-sonido').hidden = !bloqueado; }); // solo se ve en la sala (ver base.css)
 
 // Esc durante la intro o un minijuego → volver a la sala sin puntos
 document.addEventListener('keydown', (evento) => {
