@@ -17,6 +17,7 @@ const JUEGOS = {
   'dibuja-adivina': { nombre: '🎨 Dibuja y adivina', antes: 'Dibuja:', archivo: 'palabras.js', lista: 'PALABRAS' },
   'foto-reto': { nombre: '📷 Foto reto', antes: 'Foto:', archivo: 'retos.js', lista: 'RETOS' },
   'movil-frente': { nombre: '📱 Móvil en la frente', antes: 'Palabra:', archivo: 'palabras.js', lista: 'PALABRAS' },
+  'quien-soy': { nombre: '🤔 ¿Quién soy?', antes: 'Soy:', archivo: 'personajes.js', lista: 'PERSONAJES' },
   'ruleta-retos': { nombre: '🎡 Ruleta de retos', antes: 'Reto:', archivo: 'retos.js', lista: 'RETOS' },
 };
 const MAX_LETRAS = 120;

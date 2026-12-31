@@ -29,4 +29,5 @@ export const MINIJUEGOS = [
   { carpeta: 'foto-reto' },
   { carpeta: 'movil-frente' },
   { carpeta: 'luz-verde' },
+  { carpeta: 'quien-soy' },
 ];

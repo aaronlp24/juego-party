@@ -166,7 +166,7 @@ export default {
     while (acumulado >= PASO) {
       acumulado -= PASO;
       if (fase === 'jugando') jugado += PASO;
-      for (const m of munecos.values()) mover(m);
+      for (const m of enCampo()) mover(m);
       mundo.step();
       mirarBalones();
       mirarSorpresas();
@@ -204,11 +204,23 @@ export default {
   },
 
   alDesconectarseJugador(id) {
+    const m = munecos.get(id);
+    if (!m) return;
+    // Su muñeco desaparece del campo: ni se ve ni estorba
     mandos[id] = { x: 0, y: 0 };
-    munecos.get(id)?.etiqueta.classList.add('fg-fuera');
+    m.fuera = true;
+    m.grupo.visible = false;
+    m.cuerpo.setEnabled(false);
   },
   alVolverJugador(id) {
-    munecos.get(id)?.etiqueta.classList.remove('fg-fuera');
+    const m = munecos.get(id);
+    if (!m?.fuera) return;
+    m.fuera = false;
+    m.grupo.visible = true;
+    m.cuerpo.setEnabled(true);
+    // Vuelve delante de su portería
+    m.cuerpo.setTranslation({ x: m.equipo.lado * 10, y: ALTURA_JUGADOR, z: 0 }, true);
+    m.cuerpo.setLinvel({ x: 0, y: 0, z: 0 }, true);
   },
 };
 
@@ -364,6 +376,9 @@ function quitarSorpresa() {
 //  JUGADORES: correr, empujar y chutar
 // =============================================================
 
+// Los muñecos de quien está conectado
+const enCampo = () => [...munecos.values()].filter((m) => !m.fuera);
+
 function mover(m) {
   m.descanso = Math.max(0, m.descanso - PASO);
   m.empujon = Math.max(0, m.empujon - PASO);
@@ -379,7 +394,8 @@ function mover(m) {
   if (m.empujon > 0) return golpear(m); // durante el empujón no se frena ni se gira
 
   // Acercamos la velocidad que lleva a la que quiere, poco a poco
-  const menos = Math.max(0, rivalDe(m.equipo).ids.length - m.equipo.ids.length);
+  const cuantos = (equipo) => enCampo().filter((otro) => otro.equipo === equipo).length;
+  const menos = Math.max(0, cuantos(rivalDe(m.equipo)) - cuantos(m.equipo));
   const tope = VELOCIDAD * (1 + VENTAJA_MENOS * menos);
   const hielo = sorpresa?.tipo === 'hielo';
   const cambio = (m.aturdido > 0 ? 12 : hielo ? ACELERACION_HIELO : ACELERACION) * PASO;
@@ -423,7 +439,7 @@ function golpear(m) {
     ctx.sonido('tic', { velocidad: 0.6, volumen: 0.8 });
   }
   // Rivales: al suelo
-  for (const otro of munecos.values()) {
+  for (const otro of enCampo()) {
     if (otro.equipo === m.equipo || otro.aturdido > 0 || m.golpeados.has(otro)) continue;
     const d = haciaDonde(yo, otro.cuerpo.translation());
     if (d.lejos > RADIO_JUGADOR * 2 + 0.45 || d.x * m.frente.x + d.z * m.frente.z < 0.3) continue;
@@ -454,7 +470,7 @@ function mirarBalones() {
     if (p.y < -3 || p.y > 20 || !Number.isFinite(p.x)) { ponerBalon(balon, 0, 0); continue; }
 
     // Quién lo toca (para saber de quién es el gol)
-    for (const m of munecos.values()) {
+    for (const m of enCampo()) {
       const j = m.cuerpo.translation();
       if (Math.hypot(j.x - p.x, j.y - p.y, j.z - p.z) < balon.radio + RADIO_JUGADOR + 0.2) apuntarToque(balon, m);
     }
@@ -592,7 +608,6 @@ function crearEscena() {
       .fg-nombres {position:absolute !important; inset:0; pointer-events:none}
       .fg-nombre {padding:.1vh .9vh; font:900 min(2.1vh,2.6vw) Nunito,sans-serif; color:#fff; white-space:nowrap;
         border:.25vh solid var(--tinta); border-radius:99vh}
-      .fg-fuera {opacity:.45}
       .fg-aviso {position:absolute; left:50%; top:24%; transform:translate(-50%,-50%); width:94vw; text-align:center;
         font:400 min(9vh,8vw)/1.1 var(--titulo); color:#fff; pointer-events:none; text-wrap:balance;
         -webkit-text-stroke:.13em var(--tinta); paint-order:stroke fill; text-shadow:0 .08em 0 var(--tinta)}
@@ -709,7 +724,7 @@ function crearMuneco(jugador, equipo) {
   escena.add(grupo);
   munecos.set(jugador.id, {
     jugador, equipo, cuerpo, grupo, figura, pies, brazos, etiqueta,
-    frente: { x: -equipo.lado, z: 0 }, descanso: 0, empujon: 0, aturdido: 0, golpeados: new Set(), carrera: 0,
+    frente: { x: -equipo.lado, z: 0 }, descanso: 0, empujon: 0, aturdido: 0, golpeados: new Set(), carrera: 0, fuera: false,
   });
   mandos[jugador.id] = { x: 0, y: 0 };
 }

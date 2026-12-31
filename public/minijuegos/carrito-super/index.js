@@ -117,10 +117,16 @@ export default {
   },
 
   alDesconectarseJugador(id) {
-    if (carros[id]) Object.assign(carros[id], { conectado: false, entradaX: 0, entradaY: 0 });
+    if (!carros[id]) return;
+    Object.assign(carros[id], { conectado: false, entradaX: 0, entradaY: 0 });
+    el.pasillos[id].pasillo.classList.add('cs-ido'); // que no se quede su carro ahí parado
+    el.pasillos[id].bolita.hidden = true;
   },
   alVolverJugador(id) {
-    if (carros[id]) carros[id].conectado = true;
+    if (!carros[id]) return;
+    carros[id].conectado = true;
+    el.pasillos[id].pasillo.classList.remove('cs-ido');
+    el.pasillos[id].bolita.hidden = false;
   },
 };
 
@@ -258,6 +264,9 @@ function dibujarEscena() {
       @keyframes cs-choca { to { transform: translateY(-14cqh) rotate(200deg) scale(.5); opacity: 0; } }
 
       .cs-carro { width: 0; height: 0; z-index: 2; }
+      /* Se ha ido: su pasillo, en gris y sin carro */
+      .cs-ido { filter: grayscale(1) brightness(.75); }
+      .cs-ido .cs-carro { display: none; }
       .cs-dibujo { --lado: min(33cqw, 16cqh); position: relative; width: var(--lado); height: var(--lado); margin: calc(var(--lado) / -2); }
       .cs-dibujo svg { position: absolute; inset: 0; overflow: visible; }
       .cs-cesta { fill: var(--suyo); }
