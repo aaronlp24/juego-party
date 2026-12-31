@@ -7,8 +7,8 @@
 
 /* Durante la ronda se mantienen las unidades del minijuego y el HUD usa vh. */
 html:has(body[data-fase="JUGANDO"]) { font-size: 100%; }
+body[data-fase="JUGANDO"] .botones-sonido { top: 2vh; gap: 1vh; }
 body[data-fase="JUGANDO"] .boton-sonido {
-  top: 2vh;
   width: 7vh;
   font-size: 3.3vh;
   border-width: .35vh;

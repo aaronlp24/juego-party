@@ -56,7 +56,7 @@ function crearPixelada(contenedor, ficha, listo) {
 export function crearPista(contenedor, ficha, listo) {
   contenedor.replaceChildren();
   if (!ficha.imagen && !ficha.icono) {
-    contenedor.textContent = ficha.pista || (ficha.cantidad ? '🎧' : '');
+    contenedor.textContent = ficha.pista || '';
     listo();
     return null;
   }

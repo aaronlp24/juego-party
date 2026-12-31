@@ -181,8 +181,12 @@
   <!-- Versión del servidor, pequeñita arriba a la izquierda (para ver si ya está actualizado) -->
   <div class="version" id="version" aria-hidden="true"></div>
 
-  <!-- Botón de sonido, siempre arriba a la derecha (también con la tecla M) -->
-  <button class="boton-sonido" id="boton-sonido" title="Silenciar (M)">🔊</button>
+  <!-- Botones de música (tecla M) y de sonidos (tecla S), siempre arriba a la derecha -->
+  <div class="botones-sonido">
+    <div class="pista-sonido" id="pista-sonido" hidden>👉 Haz clic para que suene</div>
+    <button class="boton-sonido" id="boton-musica">🎵</button>
+    <button class="boton-sonido" id="boton-sonido">🔊</button>
+  </div>
 
   <!-- Avisos que salen por encima de todo -->
   <div class="aviso-error" id="aviso-error" hidden></div>

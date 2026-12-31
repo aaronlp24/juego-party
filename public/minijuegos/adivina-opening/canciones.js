@@ -22,8 +22,8 @@ const MS_REINTENTO = 2000; // si falla, cuánto se espera para probar otra vez
 export async function pedirOpenings(animes) {
   // a0, a1, a2… son nombres para poder pedir varios animes en la misma consulta
   const partes = animes.map((anime, i) => `a${i}: anime(slug: ${JSON.stringify(anime.slug)}) {
-    animethemes { type sequence song { title { romaji } }
-      animethemeentries { videos { nodes { audio { link } } } } } }`);
+    themes { type sequence song { title { romaji } }
+      entries { videos { nodes { audio { link } } } } } }`);
 
   const consulta = () => fetch(DIRECCION, {
     method: 'POST',
@@ -38,10 +38,12 @@ export async function pedirOpenings(animes) {
     respuesta = await consulta();
   }
   if (!respuesta.ok) throw new Error(`AnimeThemes ha contestado ${respuesta.status}`);
-  const { data } = await respuesta.json();
-  if (!data) throw new Error('AnimeThemes no ha mandado datos');
+  const { data, errors } = await respuesta.json();
+  // Si dice «Unknown field…», es que han cambiado el nombre de algo en su web (ya pasó en diciembre
+  // de 2026: "animethemes" pasó a ser "themes"). Se arregla cambiándolo en la consulta de arriba.
+  if (!data) throw new Error(`AnimeThemes no ha mandado datos: ${errors?.[0]?.message ?? 'no dice por qué'}`);
 
-  return animes.map((anime, i) => elegirOpening(anime, data[`a${i}`]?.animethemes ?? [])).filter(Boolean);
+  return animes.map((anime, i) => elegirOpening(anime, data[`a${i}`]?.themes ?? [])).filter(Boolean);
 }
 
 function elegirOpening(anime, temas) {
@@ -51,7 +53,7 @@ function elegirOpening(anime, temas) {
     .filter((tema, i, todos) => todos.findIndex((otro) => (otro.sequence ?? 1) === (tema.sequence ?? 1)) === i)
     .map((tema) => {
       // Cada opening puede tener varias versiones: vale cualquiera, pero no las cantadas en inglés (-EN)
-      const sonidos = tema.animethemeentries
+      const sonidos = tema.entries
         .flatMap((version) => version.videos.nodes)
         .map((video) => video.audio?.link)
         .filter((enlace) => enlace && !enlace.includes('-EN'));
