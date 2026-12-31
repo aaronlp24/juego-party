@@ -59,10 +59,12 @@ const zonaMando = document.getElementById('zona-mando');
 // ---------- Estado ----------
 // La sesión se guarda en sessionStorage: es POR PESTAÑA. Así sobrevive a recargar
 // o bloquear el móvil, y en el PC cada pestaña puede ser un jugador distinto para probar.
-// El nombre, además, se recuerda en localStorage para rellenarlo la próxima vez.
+// En localStorage (todo el móvil) se recuerda el nombre, para rellenarlo la próxima vez, y la
+// última sesión: si cierras la pestaña y vuelves a escanear el QR, la sala sabe que eres tú.
 const CLAVE_SESION = 'juegoparty-sesion';
 const CLAVE_NOMBRE = 'juegoparty-nombre';
 const CLAVE_AVATAR = 'juegoparty-avatar';
+const CLAVE_ULTIMA = 'juegoparty-ultima';
 let sesion = leerSesion();      // { codigo, nombre, token, avatar } o null
 let avatarElegido = leerAvatar(); // id del avatar elegido (ver /comun/avatares.js)
 let unido = false;              // ¿estamos dentro de una sala ahora mismo?
@@ -110,6 +112,7 @@ function guardarSesion(datos) {
   sesion = datos;
   try {
     sessionStorage.setItem(CLAVE_SESION, JSON.stringify(datos));
+    if (datos.codigo) localStorage.setItem(CLAVE_ULTIMA, JSON.stringify(datos));
     if (datos.nombre) localStorage.setItem(CLAVE_NOMBRE, datos.nombre);
     if (datos.avatar) localStorage.setItem(CLAVE_AVATAR, datos.avatar);
   } catch (e) {
@@ -130,8 +133,14 @@ function crearToken() {
          Date.now().toString(36);
 }
 
-function miToken() {
-  return (sesion && sesion.token) || crearToken();
+// El de esta pestaña. Si es nueva, pero este móvil ya estaba en esa sala con ese nombre, el de entonces.
+function miToken(codigo, nombre) {
+  if (sesion && sesion.token) return sesion.token;
+  try {
+    const ultima = JSON.parse(localStorage.getItem(CLAVE_ULTIMA));
+    if (ultima && ultima.codigo === codigo && ultima.nombre.toLowerCase() === nombre.toLowerCase()) return ultima.token;
+  } catch (e) { /* no hay ninguna guardada */ }
+  return crearToken();
 }
 
 // =============================================================
@@ -234,13 +243,14 @@ function volverAEntrar(mensajeError) {
 //  reconexión): si falla no enseñamos el error.
 // =============================================================
 function unirse(codigo, nombre, silencioso) {
-  const token = miToken();
+  const token = miToken(codigo, nombre);
   botonEntrar.disabled = true;
   if (!silencioso) enseñarError('');
 
   // timeout: si en 8 s no contesta el servidor, nos avisa con "err".
   const avatar = avatarElegido;
-  socket.timeout(8000).emit('unirse', { codigo, nombre, token, avatar }, (err, res) => {
+  // solo: true = lo intenta el móvil solo, sin que nadie haya pulsado «Entrar»
+  socket.timeout(8000).emit('unirse', { codigo, nombre, token, avatar, solo: silencioso }, (err, res) => {
     botonEntrar.disabled = false;
 
     if (err || !res || !res.ok) {
@@ -253,6 +263,7 @@ function unirse(codigo, nombre, silencioso) {
 
     // ¡Dentro! Guardamos la sesión para poder volver si se recarga.
     guardarSesion({ codigo: res.codigo || codigo, nombre: res.nombre || nombre, token, avatar: res.avatar || avatar });
+    elegirAvatar(res.avatar || avatar); // a media partida se sigue con el personaje de antes
     unido = true;
 
     ponerMiColor(res.color);
@@ -318,7 +329,7 @@ socket.on('sala-cerrada', () => {
 // Este mismo jugador se ha conectado desde otra pestaña/móvil.
 // Volvemos a entrar y NO reintentamos solos (si no, se pelearían).
 socket.on('reemplazado', () => {
-  volverAEntrar('Te has conectado desde otro sitio');
+  volverAEntrar('Alguien ha entrado con tu nombre desde otro móvil');
 });
 
 // =============================================================

@@ -124,13 +124,13 @@ Para no chocar al juntar ramas, los estilos están repartidos en archivos peque�
 **Móvil → servidor**
 | Evento | Datos | Respuesta |
 |---|---|---|
-| `unirse` | `{ codigo, nombre, token, avatar }` + callback | `{ ok:true, codigo, id, nombre, color, avatar, teleConectada }` o `{ ok:false, error:"texto para enseñar" }`. Si ya hay alguien con ese nombre y el mismo `token`, es el mismo jugador volviendo. |
+| `unirse` | `{ codigo, nombre, token, avatar, solo }` (`solo:true` = reintento automático, nadie ha pulsado «Entrar») + callback | `{ ok:true, codigo, id, nombre, color, avatar, teleConectada }` o `{ ok:false, error:"texto para enseñar" }`. Si ya hay alguien con ese nombre: con el mismo `token`, es él volviendo; con otro, en la sala de espera se rechaza y **a media partida le sustituye** (mismo id, avatar, color y puntos; al móvil de antes le llega `reemplazado`). Con `solo:true` y otro `token` no puede echar a quien está conectado. |
 | `input` | cualquier objeto (ver mandos) | se reenvía a la tele |
 | `salir` | — | sale de la sala |
 
 **Servidor → móvil**: `pantalla` (objeto pantalla), `tele-desconectada`, `tele-vuelve`, `sala-cerrada`, `reemplazado` (se ha conectado el mismo jugador desde otra pestaña).
 
-El `token` es un texto aleatorio que guarda cada pestaña en `sessionStorage` (tanto la tele como el móvil), así en el PC cada pestaña puede ser un jugador distinto para probar. El móvil recuerda además el nombre en `localStorage` para rellenarlo la próxima vez. Genéralo con `Math.random().toString(36)…` (no con `crypto.randomUUID`, que no funciona en http dentro del WiFi).
+El `token` es un texto aleatorio que guarda cada pestaña en `sessionStorage` (tanto la tele como el móvil), así en el PC cada pestaña puede ser un jugador distinto para probar. El móvil recuerda además en `localStorage` el nombre, para rellenarlo la próxima vez, y la última sesión: si cierras la pestaña y entras otra vez en la misma sala con el mismo nombre, usa el mismo `token`. Genéralo con `Math.random().toString(36)…` (no con `crypto.randomUUID`, que no funciona en http dentro del WiFi).
 
 ## Pantallas del móvil (mandos)
 La tele manda `{ tipo, ...opciones }`. Cada tipo es un archivo `public/movil/mandos/<tipo>.js` que exporta por defecto `function (contenedor, pantalla, enviar)` y devuelve `{ destruir() }`. `enviar(datos)` manda un `input` a la tele. Si además devuelve `actualizar(pantalla)`, cuando llega otra pantalla del **mismo tipo** se llama a `actualizar` en vez de recrearlo (no parpadea ni pierde el scroll).
@@ -166,7 +166,8 @@ export default {
   haTerminado() { return false; },
   puntos() { return { j1: 100 } },   // puntos ganados en ESTA ronda, por id de jugador (y/o de equipo, ver abajo)
   limpiar() {},                      // quitar listeners, liberar 3D/físicas
-  // opcionales: alDesconectarseJugador(id), alVolverJugador(id)
+  // muy recomendables: alDesconectarseJugador(id), alVolverJugador(id) → que no se quede su personaje
+  //   en medio, que no se espere su respuesta y que, al volver, le salga su mando
   // editor: { enlace: '/editor-frases/?juego=mi-juego', texto: '✏️ Editar frases' } → botón en ⚙️ Configurar
 };
 ```

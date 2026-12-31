@@ -246,8 +246,15 @@ io.on('connection', (socket) => {
     let jugador = [...sala.jugadores.values()].find((j) => j.nombre.toLowerCase() === nombre.toLowerCase());
 
     if (jugador) {
-      // Alguien con ese nombre ya existe: solo puede ser él mismo volviendo (mismo token)
-      if (!token || jugador.token !== token) {
+      // Ya hay alguien con ese nombre. ¿Puede entrar como él?
+      //  - Si es el mismo móvil (mismo token): sí, está volviendo.
+      //  - En la sala de espera: no, el nombre está cogido.
+      //  - A media partida: sí. Ha cerrado la página y vuelve, o le sustituye otra persona:
+      //    sigue con su personaje y sus puntos. Pero un móvil viejo que se reconecta solo
+      //    ("solo") no puede echar al que está jugando ahora.
+      const esElMismo = Boolean(token) && jugador.token === token;
+      const puedeSeguir = !sala.abierta && !(datos?.solo && jugador.conectado);
+      if (!esElMismo && !puedeSeguir) {
         return responder({ ok: false, error: 'Ese nombre ya está cogido en esta sala.' });
       }
       if (jugador.conectado && jugador.socketId !== socket.id) {
@@ -255,11 +262,12 @@ io.on('connection', (socket) => {
         io.to(jugador.socketId).emit('reemplazado');
       }
       jugador.socketId = socket.id;
+      jugador.token = token; // desde ahora, su móvil es este
       jugador.conectado = true;
-      if (avatar) jugador.avatar = avatar; // puede haber cambiado de avatar al volver
+      if (avatar && esElMismo) jugador.avatar = avatar; // puede haber cambiado de avatar al volver
       avisarTele(sala, 'jugador-vuelve', datosPublicos(jugador));
     } else {
-      if (!sala.abierta) return responder({ ok: false, error: 'La partida ya ha empezado. Espera a la siguiente.' });
+      if (!sala.abierta) return responder({ ok: false, error: 'La partida ya ha empezado. ¿Ya estabas jugando? Entra con el mismo nombre de antes.' });
       if (sala.jugadores.size >= MAX_JUGADORES) return responder({ ok: false, error: 'La sala está llena (máximo 8).' });
       jugador = {
         id: `j${++contadorJugadores}`,

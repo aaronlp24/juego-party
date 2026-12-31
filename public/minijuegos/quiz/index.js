@@ -63,6 +63,7 @@ export default {
     this.banco = await cargarBanco();
     this.ctx = ctx;
     this.jugadoresActivos = jugadores;
+    this.conectados = new Set(jugadores.map(j => j.id));
     this.marcador = Object.fromEntries(jugadores.map(j => [j.id, 0]));
     this.fin = false;
     this.numero = 0;
@@ -188,7 +189,7 @@ export default {
 
   actualizarContador() {
     const premio = this.ficha?.tipo === 'Pixelada' ? '⚡ ¡El más rápido gana más!' : '+' + PUNTOS + ' puntos';
-    this.estado.textContent = `${this.numero ? 'Respuestas' : 'Votos'} · ${this.respuestas.size} de ${this.jugadoresActivos.length}` +
+    this.estado.textContent = `${this.numero ? 'Respuestas' : 'Votos'} · ${this.respuestas.size} de ${new Set([...this.conectados, ...this.respuestas.keys()]).size}` +
       (this.numero ? '   •   ' + premio : '');
   },
 
@@ -215,7 +216,22 @@ export default {
     this.respuestas.set(id, i);
     this.actualizarContador();
     this.ctx.mandarPantalla(id, { tipo: 'espera', emoji: '✅', texto: this.numero ? 'Respuesta ' + letras[i] : this.temas[i] });
-    if (this.respuestas.size === this.jugadoresActivos.length) this.cerrar();
+    this.mirarSiEstanTodos();
+  },
+
+  // Si ya han contestado todos los que están conectados, no hace falta esperar más
+  mirarSiEstanTodos() {
+    if (this.abierta && this.respuestas.size && [...this.conectados].every((id) => this.respuestas.has(id))) this.cerrar();
+  },
+  alDesconectarseJugador(id) {
+    this.conectados.delete(id);
+    if (this.abierta) this.actualizarContador();
+    this.mirarSiEstanTodos();
+  },
+  // Al volver, el servidor ya le enseña otra vez la pregunta
+  alVolverJugador(id) {
+    this.conectados.add(id);
+    if (this.abierta) this.actualizarContador();
   },
 
   // Ya sabemos el tema: se prepara el mazo, se enseña un momento y empieza la primera pregunta.

@@ -96,7 +96,7 @@ export default {
         color: e.color,
         dir: { x: Math.cos(angulo), y: Math.sin(angulo) },
         ids: [...e.jugadores],
-        activos: e.jugadores.length, // jugadores conectados (para dividir los tirones)
+        activos: new Set(e.jugadores), // jugadores conectados (para dividir los tirones)
         tirones: 0,                  // para enseñar cuántos lleva
       };
       for (const id of equipo.ids) equipoDe[id] = equipo;
@@ -146,7 +146,7 @@ export default {
     ultimoTiron[idJugador] = ahora;
 
     // El tirón empuja el nudo hacia su equipo, dividido entre los del equipo
-    const fuerza = IMPULSO / Math.max(1, equipo.activos);
+    const fuerza = IMPULSO / Math.max(1, equipo.activos.size);
     nudo.vx += equipo.dir.x * fuerza;
     nudo.vy += equipo.dir.y * fuerza;
     equipo.tirones++;
@@ -203,12 +203,10 @@ export default {
 
   // Si alguien se va, su equipo divide los tirones entre menos gente
   alDesconectarseJugador(id) {
-    const equipo = equipoDe[id];
-    if (equipo) equipo.activos = Math.max(1, equipo.activos - 1);
+    equipoDe[id]?.activos.delete(id);
   },
   alVolverJugador(id) {
-    const equipo = equipoDe[id];
-    if (equipo) equipo.activos = Math.min(equipo.ids.length, equipo.activos + 1);
+    equipoDe[id]?.activos.add(id);
   },
 };
 

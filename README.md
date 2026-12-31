@@ -47,6 +47,8 @@
 
 **🍺 ¿Quién bebe?** En modo Beber, los juegos marcados con 🍺 en [la tabla de minijuegos](#️-minijuegos) tienen sus propias reglas. En los demás, bebe quien haga **menos puntos** en la ronda (o el equipo entero): sale en los resultados y en su móvil. En modo Normal nadie bebe y los puntos son los mismos.
 
+**📵 ¿Se te ha ido el móvil a media partida?** Si solo se ha bloqueado, vuelve solo. Si has cerrado la página, escanea otra vez el QR (o entra con el código) y pon **el mismo nombre**: sigues con tu personaje y tus puntos. También sirve para que otro juegue por ti. Mientras no estás, tu personaje no sale en el juego. En la sala de espera, en cambio, no puede haber dos con el mismo nombre.
+
 **👑 El jefe lo hace todo desde el móvil.** El primero que entra en la sala es el **jefe** (sale con 👑 en la tele; si se va, pasa al siguiente). En su móvil tiene:
 - todo lo de ⚙️ Configurar, con las pestañas **🎲 Partida**, **🧩 Juegos** y **❓ Quiz**;
 - el botón **▶️ ¡Empezar!**;
@@ -86,7 +88,7 @@ Para montarlo en otro servidor: `docker compose up -d --build` (el puerto se cam
 Los juegos de preguntas y frases tienen editor: **⚙️ Configurar partida → 🧩 Minijuegos** y el botón amarillo de cada juego.
 
 - **Quiz Party** → ✏️ Editar preguntas (`/editor-quiz/`)
-- **Yo nunca**, **¿Quién es más probable…?**, **Ruleta de retos**, **Foto reto**, **Móvil en la frente** y **Dibuja y adivina** → ✏️ Editar frases/preguntas/retos/palabras (`/editor-frases/`). Se pueden añadir, cambiar y quitar frases (también las que vienen con el juego).
+- **Yo nunca**, **¿Quién es más probable…?**, **Ruleta de retos**, **Foto reto**, **Móvil en la frente**, **¿Quién soy?** y **Dibuja y adivina** → ✏️ Editar frases/preguntas/retos/palabras/personajes (`/editor-frases/`). Se pueden añadir, cambiar y quitar frases (también las que vienen con el juego).
 
 **¿Quién puede editar?**
 - **Desde el PC donde corre el servidor** (`localhost`): siempre, sin clave.
@@ -117,6 +119,7 @@ Todos los minijuegos del juego, explicados. **Si haces uno, añade aquí su fich
 | 📷 [Foto reto](#-foto-reto) 🍺 | Aaron | 3–8 | Individual | Cámara del móvil | 3 fotos |
 | 📱 [Móvil en la frente](#-móvil-en-la-frente) | Aaron | 2–8 (mejor 4+) | Equipos (2, 3 o 4) o individual | Móvil en la frente | 45 s por turno |
 | 🚦 [Luz verde, luz roja](#-luz-verde-luz-roja) 🍺 | Aaron | 2–8 | Individual | Agitar el móvil | 2 carreras |
+| 🤔 [¿Quién soy?](#-quién-soy) 🍺 | Aaron | 2–8 (mejor 3+) | Individual (por turnos) | Botones (sí / no) | Hasta 6 min |
 | ⚽ [Fútbol gigante](#-fútbol-gigante) 🍺 | Aaron | 2–8 | Individual o equipos (2) | Joystick y un botón | 90 s de juego |
 | 🪢 [Tirar la cuerda](#-tirar-la-cuerda) | Aaron | 2–8 | Solo equipos (2, 3 o 4) | Un botón | Hasta 30 s |
 | 🏗️ [Construid la torre](#️-construid-la-torre) | Aaron | 1–8 | Individual o equipos (2, 3 o 4) | Un botón (por turnos) | 60 s |
@@ -232,6 +235,21 @@ Una carrera hasta la meta con un semáforo que vigila. Con la luz verde duerme: 
 - **Puntos:** en cada carrera, de 50 a 20 según el puesto. Quien no llega gana unos pocos por lo que ha avanzado.
 - **Quién bebe 🍺:** a quien pillan y quien no llega a la meta.
 - **Si el móvil no tiene sensor:** pasa jugando en casa por WiFi (`http://`) o si no se da permiso. Entonces se corre **tocando la pantalla muy rápido**, y con la luz roja no se puede tocar.
+
+### 🤔 ¿Quién soy?
+*Hecho por Aaron · 2 a 8 jugadores (mejor 3 o más) · individual, por turnos · 🍺 de beber · `quien-soy`*
+
+Todos saben quién eres menos tú. Haz preguntas de **sí o no** hasta que lo adivines.
+
+- **La temática:** la votáis en el móvil: ⭐ famosos, 🎬 personajes, 🎮 videojuegos y anime, 🐔 animales, 📦 objetos, 🥘 comida, 🌍 sitios, 👤 profesiones o 🎲 de todo. Hay 400 personajes, 50 de cada.
+- **¡No mires!** La tele dice a quién le toca darse la vuelta, y enseña su personaje 5 segundos a los demás. Así con todos.
+- **Tu turno:** pregunta en voz alta «¿Soy…?». Los demás contestan desde el móvil (basta con uno): **Sí** y sigues preguntando (hasta 3 seguidas); **No** y le toca a otro. Si dices quién eres, pulsan **¡Lo ha acertado!**
+- **Por si se os olvida:** a los demás les sale tu personaje en el móvil mientras preguntas.
+- **Puntos:** 100 el primero que lo adivina, 88 el segundo, 76 el tercero…
+- **Quién bebe 🍺:** quien se quede sin adivinarlo.
+- **Se acaba:** cuando solo queda uno, o a los 6 minutos.
+- **Si se va alguien:** se le espera 7 segundos en su turno; si no, se lo salta hasta que vuelva.
+- **Vuestros personajes:** con **✏️ Editar personajes** en ⚙️ Configurar. Empezadlos por el emoji de su temática (`🐔 Pingüino`).
 
 ### ⚽ Fútbol gigante
 *Hecho por Aaron · 2 a 8 jugadores · individual o por equipos (2) · `futbol-gigante`*

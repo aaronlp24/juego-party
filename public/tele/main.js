@@ -1109,6 +1109,8 @@ async function jugarRonda() {
 
   ronda.listo = true;
   ultimoTiempo = performance.now();
+  // Los que se hayan ido mientras cargaba: que el minijuego se entere
+  for (const id of ronda.idsJugadores) if (!jugadores.get(id)?.conectado) avisarMinijuego('alDesconectarseJugador', id);
 }
 
 // Crea el objeto ctx que recibe el minijuego (ver CLAUDE.md)
