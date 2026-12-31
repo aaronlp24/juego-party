@@ -88,7 +88,7 @@ Para montarlo en otro servidor: `docker compose up -d --build` (el puerto se cam
 Los juegos de preguntas y frases tienen editor: **⚙️ Configurar partida → 🧩 Minijuegos** y el botón amarillo de cada juego.
 
 - **Quiz Party** → ✏️ Editar preguntas (`/editor-quiz/`)
-- **Yo nunca**, **¿Quién es más probable…?**, **Ruleta de retos**, **Foto reto**, **Móvil en la frente**, **¿Quién soy?** y **Dibuja y adivina** → ✏️ Editar frases/preguntas/retos/palabras/personajes (`/editor-frases/`). Se pueden añadir, cambiar y quitar frases (también las que vienen con el juego).
+- **Yo nunca**, **¿Quién es más probable…?**, **Ruleta de retos**, **Foto reto**, **Móvil en la frente**, **¿Quién soy?**, **¿Qué prefieres?**, **El precio justo** y **Dibuja y adivina** → ✏️ Editar frases/preguntas/retos/palabras/personajes/dilemas/precios (`/editor-frases/`). Se pueden añadir, cambiar y quitar frases (también las que vienen con el juego).
 
 **¿Quién puede editar?**
 - **Desde el PC donde corre el servidor** (`localhost`): siempre, sin clave.
@@ -120,6 +120,9 @@ Todos los minijuegos del juego, explicados. **Si haces uno, añade aquí su fich
 | 📱 [Móvil en la frente](#-móvil-en-la-frente) | Aaron | 2–8 (mejor 4+) | Equipos (2, 3 o 4) o individual | Móvil en la frente | 45 s por turno |
 | 🚦 [Luz verde, luz roja](#-luz-verde-luz-roja) 🍺 | Aaron | 2–8 | Individual | Agitar el móvil | 2 carreras |
 | 🤔 [¿Quién soy?](#-quién-soy) 🍺 | Aaron | 2–8 (mejor 3+) | Individual (por turnos) | Botones (sí / no) | Hasta 6 min |
+| 🔀 [¿Qué prefieres?](#-qué-prefieres) 🍺 | Aaron | 3–8 | Individual | Botones (dos opciones) | 2–3 min |
+| 🤠 [Duelo del oeste](#-duelo-del-oeste) 🍺 | Aaron | 2–8 | Individual (por duelos) | Levantar el móvil | 1–3 min |
+| 🛒 [El precio justo](#-el-precio-justo) 🍺 | Aaron | 2–8 | Individual | Escribir un número | 2–3 min |
 | ⚽ [Fútbol gigante](#-fútbol-gigante) 🍺 | Aaron | 2–8 | Individual o equipos (2) | Joystick y un botón | 90 s de juego |
 | 🪢 [Tirar la cuerda](#-tirar-la-cuerda) | Aaron | 2–8 | Solo equipos (2, 3 o 4) | Un botón | Hasta 30 s |
 | 🏗️ [Construid la torre](#️-construid-la-torre) | Aaron | 1–8 | Individual o equipos (2, 3 o 4) | Un botón (por turnos) | 60 s |
@@ -250,6 +253,43 @@ Todos saben quién eres menos tú. Haz preguntas de **sí o no** hasta que lo ad
 - **Se acaba:** cuando solo queda uno, o a los 6 minutos.
 - **Si se va alguien:** se le espera 7 segundos en su turno; si no, se lo salta hasta que vuelva.
 - **Vuestros personajes:** con **✏️ Editar personajes** en ⚙️ Configurar. Empezadlos por el emoji de su temática (`🐔 Pingüino`).
+
+### 🔀 ¿Qué prefieres?
+*Hecho por Aaron · 3 a 8 jugadores · individual · 🍺 de beber · `que-prefieres`*
+
+Dos opciones, a cuál peor. Cada uno vota en secreto en su móvil y luego se ve quién ha votado qué.
+
+- **Una partida:** 8 dilemas de una lista de 98, con 15 segundos para votar.
+- **Puntos:** 12 por estar con la mayoría y 6 a todos si hay empate.
+- **Quién bebe 🍺:** la minoría. Si empatan, todos. Si estáis todos de acuerdo, nadie. Quien no vota, también bebe.
+- **Al final** sale el más rarito del grupo: quien más veces se ha quedado en minoría.
+- **Vuestros dilemas:** con **✏️ Editar dilemas** en ⚙️ Configurar. Las dos opciones van separadas por una barra con espacios: `Vivir sin café / Vivir sin chocolate`.
+
+### 🤠 Duelo del oeste
+*Hecho por Aaron · 2 a 8 jugadores · individual, por duelos · 🍺 de beber · `duelo-oeste`*
+
+Uno contra uno: el móvil es la pistola y gana el más rápido.
+
+- **Cómo se dispara:** baja el brazo con el móvil mirando al suelo. Cuando la tele diga **«¡YA!»**, ¡levántalo!
+- **¡Ojo!** Antes la tele puede gritar «¡YATE!», «¡YOGUR!» o «¡LLAMA!». Quien levanta el móvil antes de tiempo, pierde.
+- **Los demás apuestan** en su móvil quién va a ganar.
+- **Con 4 o más** es un torneo: quien pierde, cae. Con 3 se baten todos contra todos y con 2, al mejor de tres.
+- **Puntos:** en el torneo, 100 el campeón, 75 el finalista, 50 en semifinales y 25 antes. Con 2 o 3 jugadores, 20 y 40 más por duelo ganado. Y 5 por apuesta acertada.
+- **Quién bebe 🍺:** el que pierde y los que habían apostado por él.
+- **Sin sensor** (o sin HTTPS): si a uno de los dos no le va, ese duelo se hace tocando la pantalla, los dos igual.
+- **Si alguien se va** en pleno duelo, se le espera 10 segundos; si no vuelve, pierde.
+
+### 🛒 El precio justo
+*Hecho por Aaron · 2 a 8 jugadores · individual · 🍺 de beber · `precio-justo`*
+
+Un fichaje, una multa, un plátano pegado a la pared… ¿Cuánto costó? Escribe tu precio en el móvil.
+
+- **Una partida:** 5 precios de una lista de 66, con 30 segundos para cada uno. ¡Fíjate en si son millones!
+- **Puntos:** 20 el que más se acerca, 0 el que más se aleja y los demás, en medio.
+- **Quién bebe 🍺:** el que más se aleja y quien no contesta. Si alguien lo clava (a menos de un 1 %), elige quién más bebe.
+- **Las fotos** se buscan solas en Wikipedia mientras se juega. Sin internet, sale sin foto.
+- **Los precios** que vienen son de los que no cambian (lo que costó algo en su día, multas…).
+- **Los vuestros:** con **✏️ Editar precios** en ⚙️ Configurar: `La caña del bar de abajo = 1,80 €`. Si queréis foto, el título del artículo de Wikipedia detrás de una barra: `Una PS5 = 499,99 € | PlayStation 5`.
 
 ### ⚽ Fútbol gigante
 *Hecho por Aaron · 2 a 8 jugadores · individual o por equipos (2) · `futbol-gigante`*

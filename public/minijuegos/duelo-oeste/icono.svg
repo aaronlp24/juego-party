@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<!-- Icono de «Duelo del oeste»: un sombrero de vaquero con estrella de sheriff. 128×128: fondo de color con esquinas redondeadas y bordes gordos #152f59, como el resto del juego -->
+<rect x="5" y="5" width="118" height="118" rx="30" fill="#e0b070"/>
+<ellipse cx="42" cy="24" rx="24" ry="9" fill="#fff" opacity=".28"/>
+<g stroke="#152f59" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M37 70c0-26 5-42 14-42 6 0 8 5 13 5s7-5 13-5c9 0 14 16 14 42z" fill="#a5612f"/>
+<path d="M36 58h56l1 14H35z" fill="#ff5d73"/>
+<path d="M12 64c-3 20 22 32 52 32s55-12 52-32c-10 9-28 12-52 12S22 73 12 64z" fill="#a5612f"/>
+<path d="M64 78l6 12 13 2-10 9 3 13-12-6-12 6 3-13-10-9 13-2z" fill="#ffda38"/>
+</g>
+<rect x="5" y="5" width="118" height="118" rx="30" fill="none" stroke="#152f59" stroke-width="6"/>
+</svg>

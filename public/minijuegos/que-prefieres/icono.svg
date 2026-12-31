@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<!-- Icono de «¿Qué prefieres?»: dos caminos, uno azul y otro rojo. 128×128: fondo de color con esquinas redondeadas y bordes gordos #152f59, como el resto del juego -->
+<rect x="5" y="5" width="118" height="118" rx="30" fill="#f7a8b8"/>
+<ellipse cx="42" cy="24" rx="24" ry="9" fill="#fff" opacity=".35"/>
+<g stroke="#152f59" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M57 50h14v64H57z" fill="#c98a4b"/>
+<path d="M112 26H62v28h50l9-14z" fill="#ff5d73" transform="translate(-6 0)"/>
+<path d="M16 60h50v28H16L7 74z" fill="#3a86ff" transform="translate(6 0)"/>
+<path d="M72 40h22M32 74h22" stroke="#fff" stroke-width="6"/>
+</g>
+<rect x="5" y="5" width="118" height="118" rx="30" fill="none" stroke="#152f59" stroke-width="6"/>
+</svg>

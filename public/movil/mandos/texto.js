@@ -8,8 +8,13 @@
 //                         Con false se puede enviar todas las veces que quieras, sin que
 //                         se cierre el teclado; y si la tele manda otra pantalla "texto",
 //                         solo cambia el título (no se pierde lo que estás escribiendo).
-//  Envía: { accion: 'texto', valor }
+//    pantalla.numero      (por defecto false) true = solo números, con el teclado de números.
+//                         Debajo sale cómo queda escrito: «12.000 €»
+//    pantalla.unidad      (con numero) lo que va detrás: '€', 'millones de $'…
+//  Envía: { accion: 'texto', valor }   (con numero, valor también es un texto: '1200,5')
 // =============================================================
+
+import { leerNumero, escribirNumero } from '../../comun/numeros.js';
 
 export default function (contenedor, pantalla, enviar) {
   const maxLongitud = Number(pantalla.maxLongitud) > 0 ? Number(pantalla.maxLongitud) : 80;
@@ -32,14 +37,22 @@ export default function (contenedor, pantalla, enviar) {
   const area = document.createElement('textarea');
   area.className = 'area-texto';
   area.maxLength = maxLongitud;
-  area.rows = unaVez ? 3 : 1;
+  area.rows = unaVez && !pantalla.numero ? 3 : 1;
+  if (pantalla.numero) {
+    area.inputMode = 'decimal';
+    area.classList.add('area-numero');
+  }
   area.placeholder = pantalla.placeholder || 'Escribe aquí…';
 
   // Contador de letras: "0/80"
   const contador = document.createElement('div');
-  contador.className = 'contador-texto';
+  contador.className = 'contador-texto' + (pantalla.numero ? ' contador-numero' : '');
   const actualizarContador = () => {
-    contador.textContent = area.value.length + '/' + maxLongitud;
+    if (pantalla.numero) {
+      area.value = area.value.replace(/[^\d.,]/g, '');
+      const numero = leerNumero(area.value);
+      contador.textContent = `${numero === null ? '…' : escribirNumero(numero)} ${pantalla.unidad || ''}`;
+    } else contador.textContent = area.value.length + '/' + maxLongitud;
   };
   actualizarContador();
   area.addEventListener('input', actualizarContador);
@@ -57,7 +70,7 @@ export default function (contenedor, pantalla, enviar) {
   form.addEventListener('submit', (evento) => {
     evento.preventDefault();
     const valor = area.value.trim().slice(0, maxLongitud);
-    if (!valor) {
+    if (!valor || (pantalla.numero && leerNumero(valor) === null)) {
       // No mandamos respuestas vacías
       area.focus();
       area.classList.remove('temblor');

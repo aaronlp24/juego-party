@@ -1,0 +1,40 @@
+/* =============================================================
+   MANDO "duelo": un cartel que ocupa casi todo. El color dice qué toca.
+   ============================================================= */
+.mando-duelo {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--hueco);
+}
+.mando-duelo [hidden] { display: none; }
+.mando-duelo .mando-titulo { margin-bottom: 0; }
+.duelo-cartel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2dvh;
+  padding: 14px;
+  text-align: center;
+  background: white;
+  border: var(--borde);
+  border-radius: 28px;
+  box-shadow: var(--relieve);
+  touch-action: none;
+}
+.duelo-dibujo { font-size: min(36vw, 24dvh); line-height: 1; }
+.duelo-texto { font: 400 clamp(1.3rem, 7.4vmin, 2.2rem)/1.15 var(--titulo); text-wrap: balance; }
+[data-estado="duelo-abajo"] .duelo-cartel { background: var(--sol); }
+[data-estado="duelo-atento"] .duelo-cartel { background: #35c987; }
+[data-estado="duelo-boton"] .duelo-cartel { background: #ff8a5c; }
+[data-estado="duelo-boton"] .duelo-cartel:active { transform: translateY(4px); }
+
+@media (max-height: 420px) {
+  .duelo-cartel { flex-direction: row; gap: 5vw; }
+  .duelo-dibujo { font-size: 30dvh; }
+  .mando-duelo .boton-accion { height: 64px; min-height: 0; font-size: 1.4rem; }
+}
