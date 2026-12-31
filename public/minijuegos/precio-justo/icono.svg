@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<!-- Icono de «El precio justo»: una etiqueta con el símbolo del dinero. 128×128: fondo de color con esquinas redondeadas y bordes gordos #152f59, como el resto del juego -->
+<rect x="5" y="5" width="118" height="118" rx="30" fill="#0b8f4d"/>
+<ellipse cx="42" cy="24" rx="24" ry="9" fill="#fff" opacity=".24"/>
+<g stroke="#152f59" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M62 22l38 2q5 0 5 5l2 38-43 43q-5 4-10 0L18 74q-4-5 0-10z" fill="#ffda38"/>
+<circle cx="88" cy="42" r="8" fill="#0b8f4d"/>
+<path d="M88 42q4-22 24-26" fill="none"/>
+<g transform="rotate(-45 58 72)"><path d="M72 58q-8-8-17-3-7 5-7 17t7 17q9 5 17-3M41 67h22M41 77h20" fill="none" stroke-width="8"/></g>
+</g>
+<rect x="5" y="5" width="118" height="118" rx="30" fill="none" stroke="#152f59" stroke-width="6"/>
+</svg>

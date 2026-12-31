@@ -30,4 +30,7 @@ export const MINIJUEGOS = [
   { carpeta: 'movil-frente' },
   { carpeta: 'luz-verde' },
   { carpeta: 'quien-soy' },
+  { carpeta: 'que-prefieres' },
+  { carpeta: 'duelo-oeste' },
+  { carpeta: 'precio-justo' },
 ];

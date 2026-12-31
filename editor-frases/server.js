@@ -18,6 +18,8 @@ const JUEGOS = {
   'foto-reto': { nombre: '📷 Foto reto', antes: 'Foto:', archivo: 'retos.js', lista: 'RETOS' },
   'movil-frente': { nombre: '📱 Móvil en la frente', antes: 'Palabra:', archivo: 'palabras.js', lista: 'PALABRAS' },
   'quien-soy': { nombre: '🤔 ¿Quién soy?', antes: 'Soy:', archivo: 'personajes.js', lista: 'PERSONAJES' },
+  'que-prefieres': { nombre: '🔀 ¿Qué prefieres?', antes: 'Una cosa / la otra:', archivo: 'dilemas.js', lista: 'DILEMAS' },
+  'precio-justo': { nombre: '🛒 El precio justo', antes: 'Cosa = precio:', archivo: 'cosas.js', lista: 'COSAS' },
   'ruleta-retos': { nombre: '🎡 Ruleta de retos', antes: 'Reto:', archivo: 'retos.js', lista: 'RETOS' },
 };
 const MAX_LETRAS = 120;

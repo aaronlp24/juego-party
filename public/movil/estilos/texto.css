@@ -12,6 +12,9 @@
 .area-texto { resize: none; min-height: 120px; border: var(--borde); background: white; }
 .area-texto.temblor { border-color: var(--error); }
 .contador-texto { text-align: right; }
+/* Con numero: true, el número en grande y debajo cómo queda escrito */
+.area-texto.area-numero { min-height: 0; height: 84px; text-align: center; font: 400 2.4rem/1.2 var(--titulo); }
+.contador-numero { text-align: center; font: 400 1.4rem/1.2 var(--titulo); overflow-wrap: anywhere; }
 
 @media (max-height: 390px) {
   .area-texto { min-height: 80px; height: 90px; padding-block: 6px; }
